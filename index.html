@@ -3,62 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#f1f3f2" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="化学烧杯" />
-  <title>化学烧杯 · BEAKER</title>
+  <title>化学烧杯 · BEAKER LAB</title>
   <style>
     /* ==================================================================
-       BEAKER LAB · PRECISION INSTRUMENT STYLESHEET (single consolidated layer)
-       Language : Apple HIG + Braun / Dieter Rams — white bench, hairline frames,
-                  one instrument-blue accent, warm orange-red reserved for heat.
-       Grid     : 4 px rhythm · radius 6 / 8 / 10 / 12 · 1 px hairlines
-       Fit      : iPhone SE 375×667 → Pro Max 430×932, safe areas, zero overflow
+       BEAKER LAB · ANALYTICAL INSTRUMENT & ELN STYLESHEET
+       Language : Metrohm / Agilent Workstation + ELN + Journal Charts
+                  Lab paper & reagent-label neutral surfaces, 1 px hairlines,
+                  Okabe-Ito colorblind-safe analytical channels, zero heavy shadows.
+       Grid     : 4 px rhythm · radius 2 / 4 px · tabular-nums readouts
+       Fit      : iPhone SE 375×667 → Pro Max 430×932 & 1280/1440 desktop, zero overflow
        ================================================================== */
     :root {
-      /* surfaces */
-      --bg: #ffffff;
-      --panel: #f5f7fa;
-      --panel-glass: rgba(245, 247, 250, 0.94);
-      --card-glass: rgba(255, 255, 255, 0.94);
-      --press: #eceff3;
-      /* hairlines */
-      --hair: #e1e5ea;
-      --hair-2: #cdd3db;
-      /* ink */
-      --ink: #0e1520;
-      --ink-2: #3a4453;
-      --ink-3: #6b7583;
-      --ink-4: #98a1ad;
-      /* signal colours */
-      --accent: #0b5cad;
-      --accent-press: #08478a;
-      --accent-tint: rgba(11, 92, 173, 0.08);
-      --alert: #c62a22;
-      --alert-tint: #fdf3f2;
-      --heat: #db4e0b;
-      --heat-edge: #b53f08;
+      /* 1. Bench & ELN Surfaces (实验室纸张 / 试剂标签灰) */
+      --color-bg: #f1f3f2;
+      --color-panel: #fafbfa;
+      --color-well: #e4e8e6;
+      --color-ink: #131917;
+      --color-ink-secondary: #46544f;
+      --color-ink-muted: #6d7b75;
+      --color-rule: #c8d1cd;
+      --color-rule-strong: #87968f;
+
+      /* 2. Analytical Channels & Process Signals (Okabe-Ito 思路微调，兼顾色盲区分) */
+      --color-ch-signal: #0f5c8a;     /* 主检测信号：吸光度 / 电位 / 热流 / pH */
+      --color-ch-deriv: #8a4b08;      /* 一阶导数 / 微分曲线 / 参比 */
+      --color-ch-blank: #3f6212;      /* 空白 / 标样 / 基线 */
+      --color-temp-set: #b45309;      /* 设定温度 / 加热套 */
+      --color-interlock: #991b1b;     /* 联锁报警 / 超温 / 泄压 */
+      --color-status-ok: #166534;
+
+      /* 3. Typography (等宽读数 + 严谨无衬线 + 化学式/期刊衬线，离线安全回退) */
+      --font-ui: "IBM Plex Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      --font-chem: "Source Serif 4", "Noto Serif SC", "Songti SC", Georgia, serif;
+
+      --text-micro: 0.6875rem;   /* 11px: 通道、单位、批号、稀释倍数 */
+      --text-xs: 0.75rem;        /* 12px: 坐标刻度、时间戳、CAS/Lot */
+      --text-sm: 0.875rem;       /* 14px: 滴定体积、流速、方法步骤 */
+      --text-base: 1rem;         /* 16px: 实验记录、异常说明 */
+      --text-readout: 1.5rem;    /* 24px: pH / mV / T / 转化率主读数 */
+      --measure: 68ch;
+
+      /* 4. Cadence & Geometry */
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+
+      --radius-instrument: 2px;
+      --radius-control: 4px;
+      --border-hairline: 1px solid var(--color-rule);
+      --shadow-none: none;
+
+      /* Semantic surface tints (restrained, high-contrast) */
+      --panel-glass: rgba(250, 251, 250, 0.96);
+      --card-glass: rgba(250, 251, 250, 0.96);
+      --press: #dfe5e2;
+      --accent-press: #0b466a;
+      --accent-tint: rgba(15, 92, 138, 0.10);
+      --deriv-tint: rgba(138, 75, 8, 0.10);
+      --blank-tint: rgba(63, 98, 18, 0.10);
+      --alert-tint: #f9eded;
+      --heat-tint: #fbf1e6;
+      --ok-tint: #ebf4ee;
       --cobalt: #1d3f9e;
-      /* geometry */
-      --r-xs: 4px;
-      --r-s: 8px;
-      --r: 10px;
-      --r-l: 12px;
-      --shadow-panel: 0 0 0 0.5px rgba(14, 21, 32, 0.04), 0 1px 2px rgba(14, 21, 32, 0.05), 0 6px 16px -10px rgba(14, 21, 32, 0.18);
-      --shadow-ctrl: 0 1px 1.5px rgba(14, 21, 32, 0.06);
-      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
-      /* legacy aliases kept for any runtime lookups */
-      --text: var(--ink);
-      --text-sub: var(--ink-2);
-      --text-muted: var(--ink-3);
-      --primary: var(--accent);
-      --danger: var(--alert);
+
+      /* Legacy token aliases mapped strictly to Chemistry Lab Tokens */
+      --bg: var(--color-bg);
+      --panel: var(--color-panel);
+      --hair: var(--color-rule);
+      --hair-2: var(--color-rule-strong);
+      --ink: var(--color-ink);
+      --ink-2: var(--color-ink-secondary);
+      --ink-3: var(--color-ink-muted);
+      --ink-4: var(--color-ink-muted);
+      --accent: var(--color-ch-signal);
+      --alert: var(--color-interlock);
+      --heat: var(--color-temp-set);
+      --heat-edge: #8a4b08;
+      --r-xs: var(--radius-instrument);
+      --r-s: var(--radius-control);
+      --r: var(--radius-control);
+      --r-l: var(--radius-control);
+      --shadow-panel: var(--shadow-none);
+      --shadow-ctrl: var(--shadow-none);
+      --mono: var(--font-mono);
+      --sans: var(--font-ui);
+      --text: var(--color-ink);
+      --text-sub: var(--color-ink-secondary);
+      --text-muted: var(--color-ink-muted);
+      --primary: var(--color-ch-signal);
+      --danger: var(--color-interlock);
       --glass-bg: var(--panel-glass);
-      --glass-border: var(--hair);
-      /* viewport */
+      --glass-border: var(--color-rule);
+
+      /* Viewport safe areas */
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
@@ -75,7 +121,7 @@
 
     html {
       color-scheme: light;
-      background: #ffffff;
+      background: var(--color-bg);
       -webkit-text-size-adjust: 100%;
     }
 
@@ -88,28 +134,52 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
-      background: #ffffff;
-      color: var(--ink);
-      font-family: var(--sans);
+      background: var(--color-bg);
+      color: var(--color-ink);
+      font-family: var(--font-ui);
       -webkit-font-smoothing: antialiased;
       touch-action: manipulation;
     }
 
     button { font-family: inherit; }
 
+    /* Keyboard accessibility: crisp instrument focus ring */
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--color-ch-signal);
+      outline-offset: 1px;
+    }
+
+    /* Respect prefers-reduced-motion across all transitions and animations */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
     /* ---------- Inline monochrome icons (stroke 1.6) ---------- */
     .ic { width: 16px; height: 16px; flex: none; display: inline-block; vertical-align: -3px; }
-    .ic.ic-s { width: 12px; height: 12px; vertical-align: -2px; margin-left: 1px; opacity: 0.6; }
+    .ic.ic-s { width: 12px; height: 12px; vertical-align: -2px; margin-left: 1px; opacity: 0.65; }
 
     /* ---------- Instrument readouts: tabular monospace digits ---------- */
     #tempVal, #appTempDisp, #appPhDisp, #electroVoltDisp, #electroAmpDisp, #electroVoltTxt,
     #nucRodTxt, #nucTempTxt, #appVolDisp, .calc-v, .air-pct, .pt-z, .pt-state,
-    #nucStat1Val, #nucStat2Val, #nucStat3Val, #nucStat4Val, #elCalcQ, #elCalcNe, #flameWaveBadge {
-      font-family: var(--mono);
+    #nucStat1Val, #nucStat2Val, #nucStat3Val, #nucStat4Val, #elCalcQ, #elCalcNe, #flameWaveBadge,
+    .lab-ribbon, .eln-time, .eln-lot-table td, .plot-cursor-readout, .plot-ep-badge {
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       letter-spacing: 0;
     }
-    .air-row, .electro-eq-val, .flame-spec-lbl, .preset-tag, .reagent-formula, .flame-el-sym { font-variant-numeric: tabular-nums; }
+    .air-row, .electro-eq-val, .flame-spec-lbl, .preset-tag, .reagent-formula, .flame-el-sym,
+    .ion-chip, .eq-formula { font-variant-numeric: tabular-nums; }
+
+    /* Chemical formula serif styling (journal-grade) */
+    .eq-formula, .electro-eq-val, .reagent-formula, .inspect-title {
+      font-family: var(--font-chem);
+    }
 
     /* ==================================================================
        PAGER · four full-screen benches
@@ -121,14 +191,14 @@
       height: var(--app-h, 100%);
       overflow: hidden;
       overscroll-behavior: none;
-      background: #ffffff;
+      background: var(--color-bg);
     }
 
     .pager-track {
       display: flex;
       width: 400%;
       height: 100%;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
     .pager-track.page-0 { transform: translateX(0%); }
@@ -140,8 +210,8 @@
       position: relative;
       width: 25%;
       height: 100%;
-      background: #ffffff;
-      color: var(--ink);
+      background: var(--color-bg);
+      color: var(--color-ink);
       overflow: hidden;
       flex-shrink: 0;
     }
@@ -191,41 +261,42 @@
       gap: 4px;
       min-width: 28px;
       padding: 12px 6px;
-      background: rgba(245, 247, 250, 0.96);
-      color: var(--ink-2);
-      border: 1px solid var(--hair-2);
-      box-shadow: var(--shadow-ctrl);
+      background: var(--color-panel);
+      color: var(--color-ink-secondary);
+      border: var(--border-hairline);
+      border-color: var(--color-rule-strong);
+      box-shadow: var(--shadow-none);
       font-size: 13px;
       font-weight: 600;
       letter-spacing: 1px;
       writing-mode: vertical-rl;
       cursor: pointer;
-      transition: background-color 0.12s;
+      transition: transform 0.08s ease, opacity 0.12s ease;
     }
-    .page-switch-pill .ic { width: 14px; height: 14px; color: var(--accent); }
+    .page-switch-pill .ic { width: 14px; height: 14px; color: var(--color-ch-signal); }
     .page-switch-pill:active { background-color: var(--press); }
     .page-switch-pill.to-apparatus, .page-switch-pill.to-electro, .page-switch-pill.to-nuclear {
       right: 0;
       border-right: none;
-      border-radius: var(--r-s) 0 0 var(--r-s);
+      border-radius: var(--radius-control) 0 0 var(--radius-control);
     }
     .page-switch-pill.to-beaker {
       left: 0;
       border-left: none;
-      border-radius: 0 var(--r-s) var(--r-s) 0;
+      border-radius: 0 var(--radius-control) var(--radius-control) 0;
     }
 
     /* ==================================================================
-       CONTROLS · buttons, readout pills, chips (one family)
+       CONTROLS · buttons, readout pills, chips (hairline instrument family)
        ================================================================== */
     .ctrl-btn, .temp-pill {
       height: 40px;
       min-height: 40px;
       padding: 0 9px;
-      border-radius: var(--r);
-      border: 1px solid var(--hair);
-      background: #ffffff;
-      color: var(--ink);
+      border-radius: var(--radius-control);
+      border: var(--border-hairline);
+      background: var(--color-panel);
+      color: var(--color-ink);
       font-size: 14px;
       font-weight: 600;
       letter-spacing: 0;
@@ -235,36 +306,34 @@
       gap: 4px;
       white-space: nowrap;
       cursor: pointer;
-      box-shadow: var(--shadow-ctrl);
-      transition: transform 0.08s ease, background-color 0.12s, border-color 0.12s, color 0.12s;
+      box-shadow: var(--shadow-none);
+      transition: transform 0.08s ease, opacity 0.12s ease;
     }
     .ctrl-btn:active, .temp-pill:active { transform: scale(0.97); background-color: var(--press); }
 
     .ctrl-btn.icon-only { width: 39px; min-width: 39px; padding: 0; }
     .ctrl-btn.icon-only .ic { width: 19px; height: 19px; vertical-align: middle; }
 
-    .ctrl-btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .ctrl-btn.primary { background: var(--color-ch-signal); border-color: var(--color-ch-signal); color: #fafbfa; }
     .ctrl-btn.primary:active { background: var(--accent-press); }
-    .ctrl-btn.danger { background: #ffffff; color: var(--alert); border-color: rgba(198, 42, 34, 0.32); }
+    .ctrl-btn.danger { background: var(--color-panel); color: var(--color-interlock); border-color: var(--color-interlock); }
     .ctrl-btn.danger:active { background: var(--alert-tint); }
-    .ctrl-btn.sensor-on { background: var(--accent-tint); color: var(--accent); border-color: var(--accent); }
-    .ctrl-btn.match-on { background: #fff3ec; color: var(--heat); border-color: var(--heat); }
+    .ctrl-btn.sensor-on { background: var(--accent-tint); color: var(--color-ch-signal); border-color: var(--color-ch-signal); }
+    .ctrl-btn.match-on { background: var(--heat-tint); color: var(--color-temp-set); border-color: var(--color-temp-set); }
 
     /* readout pill (temperature / pH / V·A / reactor status) */
     .temp-pill {
       background: var(--panel-glass);
-      border-color: var(--hair);
+      border-color: var(--color-rule-strong);
       font-size: 14.5px;
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
     }
-    .temp-pill .ic { width: 16px; height: 16px; color: var(--ink-3); }
+    .temp-pill .ic { width: 16px; height: 16px; color: var(--color-ink-muted); }
     .temp-pill .ic.ic-s { width: 13px; height: 13px; }
-    .temp-pill .unit { font-size: 12px; color: var(--ink-3); font-weight: 500; margin-left: 1px; }
-    .temp-pill .sep { color: var(--ink-4); margin: 0 3px; }
-    .temp-pill.hot { color: var(--alert); border-color: rgba(198, 42, 34, 0.42); background: var(--alert-tint); }
-    .temp-pill.hot .ic { color: var(--alert); }
-    .temp-pill.explosive { border-color: var(--alert); box-shadow: 0 0 0 1px var(--alert) inset; }
+    .temp-pill .unit { font-size: 12px; color: var(--color-ink-muted); font-weight: 500; margin-left: 1px; }
+    .temp-pill .sep { color: var(--color-rule-strong); margin: 0 3px; }
+    .temp-pill.hot { color: var(--color-interlock); border-color: var(--color-interlock); background: var(--alert-tint); }
+    .temp-pill.hot .ic { color: var(--color-interlock); }
+    .temp-pill.explosive { border-color: var(--color-interlock); border-style: dashed; border-width: 1.5px; background: var(--alert-tint); color: var(--color-interlock); }
     span.temp-pill { cursor: default; }
     span.temp-pill:active { transform: none; background-color: var(--panel-glass); }
     #electroAmpPill, #nucStatusPill { padding: 0 10px; font-weight: 600; }
@@ -392,22 +461,22 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 9px;
-      border-radius: var(--r-xs);
-      border: 1px solid var(--hair);
-      background: #ffffff;
+      padding: 3px 8px;
+      border-radius: var(--radius-instrument);
+      border: var(--border-hairline);
+      background: var(--color-panel);
       font-size: 12.5px;
       line-height: 1.35;
-      color: var(--ink);
+      color: var(--color-ink);
     }
-    .ion-chip .ion-sym { font-family: var(--mono); font-weight: 700; }
-    .ion-chip.cation { border-color: rgba(11, 92, 173, 0.34); background: #eff6ff; }
-    .ion-chip.cation .ion-sym { color: #0b5cad; }
-    .ion-chip.anion { border-color: rgba(198, 42, 34, 0.32); background: #fef2f2; }
-    .ion-chip.anion .ion-sym { color: #b91c1c; }
-    .ion-chip.complex { border-color: rgba(67, 56, 202, 0.34); background: #eef2ff; }
-    .ion-chip.complex .ion-sym { color: #3730a3; }
-    .ion-chip .ion-zh { color: var(--ink-2); font-weight: 500; }
+    .ion-chip .ion-sym { font-family: var(--font-mono); font-weight: 700; }
+    .ion-chip.cation { border-color: var(--color-ch-signal); border-style: solid; background: var(--accent-tint); }
+    .ion-chip.cation .ion-sym { color: var(--color-ch-signal); }
+    .ion-chip.anion { border-color: var(--color-ch-deriv); border-style: dashed; background: var(--deriv-tint); }
+    .ion-chip.anion .ion-sym { color: var(--color-ch-deriv); }
+    .ion-chip.complex { border-color: var(--color-ch-blank); border-style: dotted; background: var(--blank-tint); }
+    .ion-chip.complex .ion-sym { color: var(--color-ch-blank); }
+    .ion-chip .ion-zh { color: var(--color-ink-secondary); font-weight: 500; }
 
     /* live equation banner */
     .equation-card {
@@ -489,7 +558,7 @@
       white-space: nowrap;
     }
 
-    /* heating-coil edge handles: matte at rest, high-contrast warm orange-red when live */
+    /* heating-coil edge handles: matte at rest, dual-encoded high-contrast amber when live */
     .coil-tab {
       position: absolute;
       bottom: calc(var(--safe-bottom) + 12px);
@@ -499,52 +568,52 @@
       gap: 6px;
       height: 42px;
       min-height: 42px;
-      padding: 0 14px;
-      background: rgba(245, 247, 250, 0.96);
-      color: var(--ink-2);
-      border: 1px solid var(--hair-2);
-      box-shadow: var(--shadow-ctrl);
-      font-size: 14.5px;
+      padding: 0 13px;
+      background: var(--color-panel);
+      color: var(--color-ink-secondary);
+      border: 1px solid var(--color-rule-strong);
+      box-shadow: var(--shadow-none);
+      font-size: 14px;
       font-weight: 600;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       cursor: pointer;
-      transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+      transition: transform 0.08s ease, opacity 0.12s ease;
     }
-    .coil-tab .ic { width: 18px; height: 18px; }
-    .coil-tab.left { left: 0; border-left: none; border-radius: 0 var(--r) var(--r) 0; }
-    .coil-tab.right { right: 0; border-right: none; border-radius: var(--r) 0 0 var(--r); }
+    .coil-tab .ic { width: 17px; height: 17px; }
+    .coil-tab.left { left: 0; border-left: none; border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+    .coil-tab.right { right: 0; border-right: none; border-radius: var(--radius-control) 0 0 var(--radius-control); }
     .coil-tab:active { background-color: var(--press); }
     .coil-tab.active, .coil-tab.active:active {
-      background: var(--heat);
-      border-color: var(--heat-edge);
-      color: #ffffff;
-      box-shadow: 0 2px 12px rgba(219, 78, 11, 0.38);
+      background: var(--color-temp-set);
+      border-color: var(--color-ink);
+      color: #fafbfa;
+      box-shadow: var(--shadow-none);
     }
 
-    /* tap-to-inspect callout — guaranteed >=12:1 WCAG AAA contrast over ANY solution/solid color */
+    /* tap-to-inspect callout — guaranteed high contrast, hairline frame, zero heavy blur */
     .inspect-tip {
       position: absolute;
       z-index: 34;
       max-width: min(88vw, 330px);
-      padding: 9px 14px;
+      padding: 8px 13px;
       text-align: center;
       white-space: normal;
       line-height: 1.4;
-      background: #0f172a;
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
-      border-radius: var(--r);
-      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92), 0 10px 26px rgba(14, 21, 32, 0.34);
-      color: #ffffff;
+      background: var(--color-ink);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-control);
+      box-shadow: var(--shadow-none);
+      color: var(--color-panel);
       pointer-events: none;
       opacity: 0;
       transform: translate(-50%, -115%) scale(0.96);
-      transition: opacity 0.18s ease, transform 0.18s ease;
+      transition: opacity 0.16s ease, transform 0.16s ease;
     }
     .inspect-tip.show { opacity: 1; transform: translate(-50%, -125%) scale(1); }
-    .inspect-title { font-size: 15.5px; font-weight: 700; color: #ffffff; letter-spacing: 0.1px; }
+    .inspect-title { font-size: 15.5px; font-weight: 700; color: #fafbfa; letter-spacing: 0.1px; }
     .inspect-title sub { font-size: 0.72em; vertical-align: -0.2em; }
     .inspect-title sup { font-size: 0.72em; vertical-align: 0.35em; }
-    .inspect-sub { margin-top: 3px; font-size: 13px; font-weight: 500; color: #e2e8f0; word-break: break-word; }
+    .inspect-sub { margin-top: 3px; font-size: 13px; font-weight: 500; color: #d5ddd9; word-break: break-word; }
 
     .toast {
       position: absolute;
@@ -552,11 +621,12 @@
       bottom: calc(var(--safe-bottom) + 62px);
       z-index: 70;
       max-width: calc(100vw - 24px);
-      padding: 9px 15px;
-      border-radius: var(--r-s);
-      background: rgba(14, 21, 32, 0.92);
-      color: #ffffff;
-      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--color-rule-strong);
+      background: var(--color-ink);
+      color: var(--color-panel);
+      font-size: 13.5px;
       font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
@@ -564,21 +634,21 @@
       opacity: 0;
       pointer-events: none;
       transform: translateX(-50%) translateY(8px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.18s ease, transform 0.18s ease;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     /* ==================================================================
-       REAGENT DRAWER (#reagentSheet) · native iOS sheet
+       REAGENT DRAWER (#reagentSheet) · crisp ELN drawer
        ================================================================== */
     .sheet-backdrop {
       position: absolute;
       inset: 0;
       z-index: 35;
-      background: rgba(14, 21, 32, 0.18);
+      background: rgba(19, 25, 23, 0.28);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.2s ease;
     }
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
 
@@ -588,33 +658,33 @@
       right: 0;
       bottom: 0;
       z-index: 40;
-      max-width: 520px;
-      max-height: calc(var(--app-h, 100dvh) * 0.60);
+      max-width: 560px;
+      max-height: calc(var(--app-h, 100dvh) * 0.62);
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       padding: 8px max(10px, var(--safe-right)) calc(var(--safe-bottom) + 12px) max(10px, var(--safe-left));
-      background: #ffffff;
-      color: var(--ink);
-      border: 1px solid var(--hair);
+      background: var(--color-panel);
+      color: var(--color-ink);
+      border: 1px solid var(--color-rule-strong);
       border-bottom: none;
-      border-radius: 14px 14px 0 0;
-      box-shadow: 0 -1px 0 rgba(14, 21, 32, 0.03), 0 -10px 30px -12px rgba(14, 21, 32, 0.22);
+      border-radius: var(--radius-control) var(--radius-control) 0 0;
+      box-shadow: var(--shadow-none);
       transform: translateY(105%);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .sheet.open { transform: translateY(0); }
     .sheet-handle {
       flex-shrink: 0;
       width: 36px;
-      height: 5px;
-      margin: 0 auto 10px;
-      border-radius: 3px;
-      background: #d3d8df;
+      height: 4px;
+      margin: 0 auto 8px;
+      border-radius: var(--radius-instrument);
+      background: var(--color-rule-strong);
     }
     .sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-shrink: 0; }
 
-    /* 5-segment control (iOS UISegmentedControl) */
+    /* 5-segment control */
     .segmented {
       flex: 1;
       min-width: 0;
@@ -622,17 +692,18 @@
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 2px;
       padding: 2px;
-      border-radius: 9px;
-      background: #eef0f3;
+      border-radius: var(--radius-control);
+      border: var(--border-hairline);
+      background: var(--color-well);
       overflow: hidden;
     }
     .seg-btn {
       min-height: 36px;
       padding: 0 2px;
-      border: none;
-      border-radius: 7px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-instrument);
       background: transparent;
-      color: var(--ink-3);
+      color: var(--color-ink-secondary);
       font-size: 13.5px;
       font-weight: 500;
       text-align: center;
@@ -640,28 +711,27 @@
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: pointer;
-      transition: background-color 0.15s, color 0.15s;
     }
     .seg-btn.active {
-      background: #ffffff;
-      color: var(--ink);
+      background: var(--color-panel);
+      border-color: var(--color-rule-strong);
+      color: var(--color-ink);
       font-weight: 600;
-      box-shadow: 0 0 0 0.5px rgba(14, 21, 32, 0.08), 0 2px 5px -1px rgba(14, 21, 32, 0.14);
+      box-shadow: var(--shadow-none);
     }
     .sheet-close {
       flex-shrink: 0;
       min-height: 40px;
       padding: 0 12px;
-      border-radius: var(--r);
-      border: 1px solid var(--hair);
-      background: #ffffff;
-      color: var(--ink);
+      border-radius: var(--radius-control);
+      border: 1px solid var(--color-rule-strong);
+      background: var(--color-panel);
+      color: var(--color-ink);
       font-size: 14px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
-      box-shadow: var(--shadow-ctrl);
-      transition: background-color 0.12s;
+      box-shadow: var(--shadow-none);
     }
     .sheet-close:active { background: var(--press); }
 
@@ -672,15 +742,15 @@
       min-height: 40px;
       margin-bottom: 10px;
       padding: 0 12px 0 36px;
-      border-radius: var(--r);
-      border: 1px solid transparent;
+      border-radius: var(--radius-control);
+      border: var(--border-hairline);
       outline: none;
-      background-color: #eef0f3;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7583' stroke-width='1.6' stroke-linecap='round'><circle cx='11' cy='11' r='6.5'/><path d='M16 16l4.5 4.5'/></svg>");
+      background-color: var(--color-well);
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2346544f' stroke-width='1.6' stroke-linecap='round'><circle cx='11' cy='11' r='6.5'/><path d='M16 16l4.5 4.5'/></svg>");
       background-repeat: no-repeat;
       background-position: 11px 50%;
       background-size: 17px;
-      color: var(--ink);
+      color: var(--color-ink);
       font-family: inherit;
       font-size: 16px;
       line-height: 1.2;
@@ -688,10 +758,9 @@
       -webkit-user-select: text;
       -webkit-appearance: none;
       appearance: none;
-      transition: background-color 0.15s, border-color 0.15s;
     }
-    .sheet-search::placeholder { color: var(--ink-4); }
-    .sheet-search:focus { background-color: #ffffff; border-color: var(--accent); }
+    .sheet-search::placeholder { color: var(--color-ink-muted); }
+    .sheet-search:focus { background-color: var(--color-panel); border-color: var(--color-ch-signal); }
     .sheet-search::-webkit-search-decoration { -webkit-appearance: none; }
 
     .reagent-grid {
@@ -761,7 +830,7 @@
       text-align: center;
     }
     .reagent-visual { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
-    .reagent-visual svg { width: 44px; height: 44px; overflow: visible; filter: drop-shadow(0 2px 3px rgba(14, 21, 32, 0.16)); }
+    .reagent-visual svg { width: 44px; height: 44px; overflow: visible; }
     .reagent-formula { font-size: 17px; font-weight: 600; line-height: 1.15; letter-spacing: 0.2px; color: var(--ink); }
     .reagent-name { font-size: 12.5px; line-height: 1.25; color: var(--ink-2); }
     .preset-card {
@@ -937,8 +1006,9 @@
     }
     .e-pill .ic { width: 14px; height: 14px; }
     .e-pill:active { transform: scale(0.97); background-color: var(--press); }
-    .e-pill.active { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
-    .e-pill.anode-active { background: var(--alert); border-color: var(--alert); color: #ffffff; font-weight: 600; }
+    .e-pill.active { background: var(--color-ch-signal); border-color: var(--color-ch-signal); color: #fafbfa; font-weight: 600; }
+    .e-pill.anode-active { background: var(--color-ch-deriv); border-color: var(--color-ink); border-style: dashed; color: #fafbfa; font-weight: 600; }
+    .e-pill.valve-open { background: var(--color-temp-set); border-color: var(--color-ink); color: #fafbfa; font-weight: 600; }
     .slider-val {
       flex-shrink: 0;
       min-width: 54px;
@@ -976,9 +1046,9 @@
       height: 24px;
       margin-top: 2px;
       border-radius: 3px;
-      background: #ffffff;
-      border: 1px solid var(--accent);
-      box-shadow: inset 0 0 0 4px #ffffff, inset 0 0 0 5.5px var(--accent), 0 1px 3px rgba(14, 21, 32, 0.22);
+      background: var(--color-panel);
+      border: 1px solid var(--color-ch-signal);
+      box-shadow: inset 0 0 0 4px var(--color-panel), inset 0 0 0 5.5px var(--color-ch-signal);
     }
     input[type="range"]::-moz-range-track { height: 1px; background: #8f99a6; }
     input[type="range"]::-moz-range-thumb { width: 12px; height: 24px; border-radius: 3px; background: #ffffff; border: 1px solid var(--accent); }
@@ -1061,9 +1131,9 @@
       flex: 1 1 auto;
       min-height: 155px;
       background: #04060a;
-      border: 1px solid #0e1520;
-      border-radius: var(--r-l);
-      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.12), inset 0 0 40px rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--color-ink);
+      border-radius: var(--radius-control);
+      box-shadow: var(--shadow-none);
       overflow: hidden;
       touch-action: none;
     }
@@ -1172,6 +1242,388 @@
       .electro-dock { padding: 6px 8px; gap: 4px; }
       .e-pill { height: 31px; min-height: 31px; font-size: 12.5px; padding: 0 9px; }
     }
+
+    /* ==================================================================
+       CHEMISTRY INSTRUMENT RIBBON · ELN AUDIT / INTERLOCK / TITRATION PLOT
+       ================================================================== */
+    .lab-ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      width: 100%;
+      min-height: 24px;
+      padding: 2px 6px;
+      background: var(--color-panel);
+      border: var(--border-hairline);
+      border-radius: var(--radius-instrument);
+      color: var(--color-ink-secondary);
+      font-size: var(--text-micro);
+      line-height: 1.2;
+      pointer-events: auto;
+      overflow: hidden;
+    }
+    .lab-ribbon-left, .lab-ribbon-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .lab-method-id {
+      font-weight: 700;
+      color: var(--color-ink);
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+    }
+    .lab-ref-cond {
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* Dual-encoded run state pill (color + geometric glyph + label) */
+    .run-state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 5px;
+      border-radius: var(--radius-instrument);
+      border: 1px solid var(--color-rule-strong);
+      background: var(--color-well);
+      color: var(--color-ink);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .run-state-badge[data-state="standby"] { border-color: var(--color-rule-strong); background: var(--color-well); color: var(--color-ink-secondary); }
+    .run-state-badge[data-state="calibrating"] { border-color: var(--color-ch-deriv); border-style: dashed; background: var(--deriv-tint); color: var(--color-ch-deriv); }
+    .run-state-badge[data-state="acquiring"],
+    .run-state-badge[data-state="dosing"] { border-color: var(--color-ch-signal); background: var(--accent-tint); color: var(--color-ch-signal); }
+    .run-state-badge[data-state="endpoint"],
+    .run-state-badge[data-state="hold"] { border-color: var(--color-status-ok); background: var(--ok-tint); color: var(--color-status-ok); }
+    .run-state-badge[data-state="out-of-spec"] { border-color: var(--color-temp-set); border-style: dashed; background: var(--heat-tint); color: var(--color-temp-set); }
+    .run-state-badge[data-state="sensor-fault"],
+    .run-state-badge[data-state="interlock"] { border-color: var(--color-interlock); border-width: 1.5px; background: var(--alert-tint); color: var(--color-interlock); }
+
+    .ribbon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-instrument);
+      border: 1px solid var(--color-rule-strong);
+      background: var(--color-bg);
+      color: var(--color-ink);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .ribbon-btn:active { background: var(--press); }
+    .ribbon-btn.estop {
+      border-color: var(--color-interlock);
+      color: var(--color-interlock);
+      background: var(--alert-tint);
+    }
+    .ribbon-btn.estop.tripped {
+      background: var(--color-interlock);
+      color: #fafbfa;
+      border-style: dashed;
+    }
+
+    /* Safety interlock / calibration fault banner */
+    .interlock-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: var(--radius-instrument);
+      border: 1.5px dashed var(--color-interlock);
+      background: var(--alert-tint);
+      color: var(--color-interlock);
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: auto;
+    }
+    .interlock-banner.show { display: flex; }
+    .interlock-banner.warn {
+      border-color: var(--color-temp-set);
+      background: var(--heat-tint);
+      color: var(--color-temp-set);
+    }
+    .interlock-reset-btn {
+      flex-shrink: 0;
+      padding: 2px 7px;
+      border-radius: var(--radius-instrument);
+      border: 1px solid currentColor;
+      background: var(--color-panel);
+      color: inherit;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Analytical Potentiometric Titration Curve Card (Page 2) */
+    .titration-plot-card {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+      padding: 6px 8px;
+      background: var(--color-panel);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-control);
+      pointer-events: auto;
+    }
+    .titration-plot-card.open { display: flex; }
+    .plot-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: var(--text-micro);
+      color: var(--color-ink-secondary);
+    }
+    .plot-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .leg-line { width: 14px; height: 0; display: inline-block; }
+    .leg-line.sig { border-top: 2px solid var(--color-ch-signal); }
+    .leg-line.deriv { border-top: 2px dashed var(--color-ch-deriv); }
+    .leg-line.blank { border-top: 1.5px dotted var(--color-ch-blank); }
+    .plot-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 126px;
+      background: #ffffff;
+      border: var(--border-hairline);
+      border-radius: var(--radius-instrument);
+      overflow: hidden;
+      touch-action: none;
+    }
+    #titrationPlotCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .plot-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--color-ink-secondary);
+    }
+    .plot-cursor-readout { color: var(--color-ink); font-weight: 600; }
+    .plot-ep-badge {
+      padding: 1px 5px;
+      border-radius: var(--radius-instrument);
+      border: 1px solid var(--color-ch-blank);
+      background: var(--blank-tint);
+      color: var(--color-ch-blank);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    /* ELN Traceability / Audit / Calibration / Export Drawer */
+    .eln-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background: rgba(19, 25, 23, 0.34);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .eln-backdrop.open { opacity: 1; pointer-events: auto; }
+    .eln-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 960;
+      max-width: 680px;
+      max-height: calc(var(--app-h, 100dvh) * 0.78);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 8px max(12px, var(--safe-right)) calc(var(--safe-bottom) + 12px) max(12px, var(--safe-left));
+      background: var(--color-panel);
+      color: var(--color-ink);
+      border: 1px solid var(--color-rule-strong);
+      border-bottom: none;
+      border-radius: var(--radius-control) var(--radius-control) 0 0;
+      transform: translateY(105%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .eln-sheet.open { transform: translateY(0); }
+    .eln-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: var(--border-hairline);
+    }
+    .eln-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .eln-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      padding: 2px;
+      margin-bottom: 8px;
+      background: var(--color-well);
+      border: var(--border-hairline);
+      border-radius: var(--radius-control);
+    }
+    .eln-tab-btn {
+      min-height: 34px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-instrument);
+      background: transparent;
+      color: var(--color-ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .eln-tab-btn.active {
+      background: var(--color-panel);
+      border-color: var(--color-rule-strong);
+      color: var(--color-ink);
+    }
+    .eln-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+    .eln-pane { display: none; flex-direction: column; gap: 8px; }
+    .eln-pane.active { display: flex; }
+    .eln-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .eln-kv {
+      padding: 6px 8px;
+      background: var(--color-bg);
+      border: var(--border-hairline);
+      border-radius: var(--radius-instrument);
+    }
+    .eln-kv-k { font-size: var(--text-micro); color: var(--color-ink-muted); font-family: var(--font-mono); }
+    .eln-kv-v { font-size: 13px; font-weight: 700; color: var(--color-ink); font-family: var(--font-mono); margin-top: 2px; }
+    .eln-section-hd {
+      font-size: var(--text-xs);
+      font-weight: 700;
+      color: var(--color-ink-secondary);
+      padding-bottom: 4px;
+      border-bottom: var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .eln-log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+    .eln-log-item {
+      display: grid;
+      grid-template-columns: 62px 56px 1fr;
+      gap: 6px;
+      align-items: baseline;
+      padding: 5px 7px;
+      background: var(--color-bg);
+      border-left: 2.5px solid var(--color-ch-signal);
+      border-top: var(--border-hairline);
+      border-right: var(--border-hairline);
+      border-bottom: var(--border-hairline);
+      border-radius: var(--radius-instrument);
+    }
+    .eln-log-item.sev-warn { border-left-color: var(--color-temp-set); background: var(--heat-tint); }
+    .eln-log-item.sev-alarm { border-left-color: var(--color-interlock); background: var(--alert-tint); }
+    .eln-log-item.sev-ok { border-left-color: var(--color-status-ok); background: var(--ok-tint); }
+    .eln-time { font-size: 11px; color: var(--color-ink-muted); }
+    .eln-cat { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--color-ink-secondary); }
+    .eln-msg { color: var(--color-ink); line-height: 1.35; word-break: break-word; }
+    .eln-lot-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .eln-lot-table th, .eln-lot-table td {
+      padding: 5px 6px;
+      border: var(--border-hairline);
+      text-align: left;
+    }
+    .eln-lot-table th {
+      background: var(--color-well);
+      color: var(--color-ink-secondary);
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .eln-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .eln-action-btn {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--color-rule-strong);
+      background: var(--color-bg);
+      color: var(--color-ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .eln-action-btn.primary { background: var(--color-ch-signal); border-color: var(--color-ch-signal); color: #fafbfa; }
+    .eln-action-btn.danger { border-color: var(--color-interlock); color: var(--color-interlock); background: var(--alert-tint); }
+    .eln-action-btn.active { border-color: var(--color-ch-deriv); background: var(--deriv-tint); color: var(--color-ch-deriv); }
+
+    /* Desktop workstation comfort (1280px / 1440px): centered readable HUD width, zero overflow */
+    @media (min-width: 900px) {
+      .top-overlay, .electro-top {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      .electro-dock {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      .plot-canvas-wrap { height: 158px; }
+    }
+    @media (max-width: 405px) {
+      .lab-ref-cond { display: none; }
+      .lab-ribbon { padding: 2px 5px; }
+    }
   </style>
 </head>
 <body>
@@ -1191,9 +1643,24 @@
 
     <!-- Floating Top Controls & Equation Overlay -->
     <div class="top-overlay">
+      <div class="lab-ribbon" data-bench="beaker">
+        <div class="lab-ribbon-left">
+          <span class="lab-method-id">MTH-BKR-01 v2.4</span>
+          <span class="run-state-badge" id="beakerStateBadge" data-state="standby">● STANDBY</span>
+          <span class="lab-ref-cond" id="beakerRefCond">25.0°C · 101.3 kPa · CAL OK</span>
+        </div>
+        <div class="lab-ribbon-right">
+          <button class="ribbon-btn" data-open-eln="log" title="打开实验记录本 ELN 与审计日志">ELN</button>
+          <button class="ribbon-btn estop" data-estop-btn title="安全互锁急停 (E-STOP)">✕ 急停</button>
+        </div>
+      </div>
+      <div class="interlock-banner" id="beakerInterlockBanner" role="alert">
+        <span class="interlock-text"></span>
+        <button class="interlock-reset-btn" data-interlock-reset>复位</button>
+      </div>
       <div class="top-bar">
         <div class="status-group">
-          <button class="temp-pill" id="tempPill" title="点击查看杯内空气成分"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/></svg><span id="tempVal">25</span><span class="unit">°C</span><svg class="ic ic-s" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button class="temp-pill" id="tempPill" title="点击查看杯内物质清单与计量基准"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/></svg><span id="tempVal">25.0</span><span class="unit">°C</span><svg class="ic ic-s" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
           <button class="ctrl-btn" id="shakeBtn">轻摇</button>
           <button class="ctrl-btn danger" id="clearBtn">清空</button>
         </div>
@@ -1280,8 +1747,24 @@
         <canvas id="apparatusCanvas"></canvas>
 
         <div class="electro-top">
+          <div class="lab-ribbon" data-bench="apparatus">
+            <div class="lab-ribbon-left">
+              <span class="lab-method-id">MTH-TITR-02</span>
+              <span class="run-state-badge" id="appStateBadge" data-state="standby">● STANDBY</span>
+              <span class="lab-ref-cond" id="appRefCond">0.100 mol·L⁻¹ · 25.0°C · E-pH-04 OK</span>
+            </div>
+            <div class="lab-ribbon-right">
+              <button class="ribbon-btn" id="appPlotToggleBtn" title="显示/隐藏电位滴定曲线与一阶导数">曲线</button>
+              <button class="ribbon-btn" data-open-eln="cal" title="打开标定与溯源面板">ELN</button>
+              <button class="ribbon-btn estop" data-estop-btn title="安全互锁急停 (E-STOP)">✕ 急停</button>
+            </div>
+          </div>
+          <div class="interlock-banner" id="appInterlockBanner" role="alert">
+            <span class="interlock-text"></span>
+            <button class="interlock-reset-btn" data-interlock-reset>复位</button>
+          </div>
           <div class="electro-bar">
-            <span class="temp-pill" id="appReadoutPill"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/></svg><span id="appTempDisp">25</span><span class="unit">°C</span><span class="sep">·</span><span class="unit">pH</span> <span id="appPhDisp">13.0</span></span>
+            <span class="temp-pill" id="appReadoutPill"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/></svg><span id="appTempDisp">25.0</span><span class="unit">°C</span><span class="sep">·</span><span class="unit">pH</span> <span id="appPhDisp">13.00</span></span>
             <div class="action-group">
               <button class="ctrl-btn" id="appStirBtn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3L8.5 16.5"/><circle cx="7.5" cy="18.5" r="2.2"/></svg>搅拌</button>
               <button class="ctrl-btn danger" id="appResetBtn">重置</button>
@@ -1292,9 +1775,28 @@
           <div class="electro-eq-card">
             <div class="electro-eq-row">
               <span class="electro-eq-tag" id="appTitleTag">酸碱中和滴定</span>
-              <span class="electro-eq-val" id="appVolDisp">滴定管已滴：0.00 mL</span>
+              <span class="electro-eq-val" id="appVolDisp">V = 0.00 / 40.00 mL</span>
             </div>
-            <div class="eq-hint" id="appHintDisp">点击下方「滴加1滴 / 连续滴流」操作滴定管，或点胶头滴管加指示剂、点酒精灯加热蒸发！</div>
+            <div class="eq-hint" id="appHintDisp">基准：20.00 mL 0.100 mol·L⁻¹ 底液 · 0.100 mol·L⁻¹ 滴定液（25.0 °C，101.3 kPa）；可点右上「曲线」查看 pH 与 dpH/dV 微分峰。</div>
+          </div>
+
+          <!-- Analytical Dual-Axis Titration Curve (pH + dpH/dV + pH 7.00 Baseline + Interactive Cursor) -->
+          <div class="titration-plot-card" id="titrationPlotCard" aria-label="电位滴定曲线与一阶导数">
+            <div class="plot-header">
+              <div class="plot-legend">
+                <span class="leg-item"><span class="leg-line sig"></span>● pH (0–14)</span>
+                <span class="leg-item"><span class="leg-line deriv"></span>▲ |dpH/dV| (mL⁻¹)</span>
+                <span class="leg-item"><span class="leg-line blank"></span>REF pH 7.00</span>
+              </div>
+              <span class="plot-ep-badge" id="plotEpBadge">EP1: 待检测</span>
+            </div>
+            <div class="plot-canvas-wrap">
+              <canvas id="titrationPlotCanvas"></canvas>
+            </div>
+            <div class="plot-footer">
+              <span class="plot-cursor-readout" id="plotCursorReadout">游标：V = 0.00 mL · pH = 13.00 · dpH/dV = 0.00 mL⁻¹</span>
+              <span>点/滑图查看游标</span>
+            </div>
           </div>
         </div>
 
@@ -1310,18 +1812,19 @@
           <div class="electro-row">
             <span class="electro-lbl">底液</span>
             <div class="electro-pills" id="appBasePills">
-              <button class="e-pill active" data-base="NaOH">NaOH(碱)</button>
-              <button class="e-pill" data-base="HCl">HCl(酸)</button>
-              <button class="e-pill" data-base="CuSO4">CuSO₄(结晶)</button>
-              <button class="e-pill" data-base="NaCl">NaCl(结晶)</button>
-              <button class="e-pill" data-base="FeCl3">FeCl₃</button>
+              <button class="e-pill active" data-base="NaOH">NaOH [OH⁻ 碱]</button>
+              <button class="e-pill" data-base="HCl">HCl [H⁺ 酸]</button>
+              <button class="e-pill" data-base="CuSO4">CuSO₄ [结晶]</button>
+              <button class="e-pill" data-base="NaCl">NaCl [结晶]</button>
+              <button class="e-pill" data-base="FeCl3">FeCl₃ [Fe³⁺]</button>
             </div>
           </div>
           <div class="electro-row">
             <span class="electro-lbl">滴定管</span>
             <div class="electro-pills">
-              <button class="e-pill active" id="appDropOneBtn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>滴加 1.0 mL</button>
-              <button class="e-pill" id="appStreamBtn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7M8 10h8M10 10v4h4v-4M12 14v7"/></svg>打开旋塞</button>
+              <button class="e-pill active" id="appDropOneBtn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>+1.00 mL</button>
+              <button class="e-pill" id="appDropFineBtn">+0.10 mL 微滴</button>
+              <button class="e-pill" id="appStreamBtn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7M8 10h8M10 10v4h4v-4M12 14v7"/></svg>V-01 关 ○</button>
             </div>
           </div>
           <div class="electro-row">
@@ -1343,6 +1846,21 @@
         <canvas id="electroCanvas"></canvas>
 
         <div class="electro-top">
+          <div class="lab-ribbon" data-bench="electro">
+            <div class="lab-ribbon-left">
+              <span class="lab-method-id">MTH-ELC-03</span>
+              <span class="run-state-badge" id="electroStateBadge" data-state="standby">● STANDBY</span>
+              <span class="lab-ref-cond">DC 0.0–12.0 V · F=96485 C·mol⁻¹ · 25.0°C</span>
+            </div>
+            <div class="lab-ribbon-right">
+              <button class="ribbon-btn" data-open-eln="log" title="打开实验记录本 ELN">ELN</button>
+              <button class="ribbon-btn estop" data-estop-btn title="安全互锁急停 (E-STOP)">✕ 急停</button>
+            </div>
+          </div>
+          <div class="interlock-banner" id="electroInterlockBanner" role="alert">
+            <span class="interlock-text"></span>
+            <button class="interlock-reset-btn" data-interlock-reset>复位</button>
+          </div>
           <div class="electro-bar">
             <span class="temp-pill" id="electroAmpPill"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg><span id="electroVoltDisp">6.0</span><span class="unit">V</span><span class="sep">·</span><span id="electroAmpDisp">0.00</span><span class="unit">A</span></span>
             <div class="action-group">
@@ -1413,6 +1931,21 @@
         <canvas id="nuclearCanvas"></canvas>
 
         <div class="electro-top">
+          <div class="lab-ribbon" data-bench="nuclear">
+            <div class="lab-ribbon-left">
+              <span class="lab-method-id">MTH-NUC-04</span>
+              <span class="run-state-badge" id="nucStateBadge" data-state="standby">● STANDBY</span>
+              <span class="lab-ref-cond">1 u = 931.5 MeV/c² · SCRAM 互锁就绪</span>
+            </div>
+            <div class="lab-ribbon-right">
+              <button class="ribbon-btn" data-open-eln="log" title="打开实验记录本 ELN">ELN</button>
+              <button class="ribbon-btn estop" data-estop-btn title="反应堆 SCRAM 急停联锁">✕ SCRAM</button>
+            </div>
+          </div>
+          <div class="interlock-banner" id="nucInterlockBanner" role="alert">
+            <span class="interlock-text"></span>
+            <button class="interlock-reset-btn" data-interlock-reset>复位</button>
+          </div>
           <div class="electro-bar">
             <span class="temp-pill" id="nucStatusPill"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M5 16.5l6-3.5M19 16.5l-6-3.5"/></svg><span id="nucStatusTxt">核反应堆就绪</span></span>
             <div class="action-group">
@@ -1499,6 +2032,99 @@
       <button class="flame-act-btn" id="flameSplitBtn" style="display:none;"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 5v14"/></svg>半遮</button>
     </div>
     <div class="flame-el-grid" id="flameElGrid"></div>
+  </div>
+
+  <!-- Electronic Lab Notebook (ELN) · Audit Trail / Calibration & Traceability / Export Drawer -->
+  <div class="eln-backdrop" id="elnBackdrop"></div>
+  <div class="eln-sheet" id="elnSheet" role="dialog" aria-modal="true" aria-label="电子实验记录本与安全联锁">
+    <div class="sheet-handle"></div>
+    <div class="eln-title-row">
+      <span class="eln-title">ELN 电子实验记录本 · 计量溯源与联锁</span>
+      <button class="sheet-close" id="closeElnBtn">收起</button>
+    </div>
+    <div class="eln-tabs" role="tablist">
+      <button class="eln-tab-btn active" data-eln-tab="log" role="tab" aria-selected="true">审计日志</button>
+      <button class="eln-tab-btn" data-eln-tab="cal" role="tab" aria-selected="false">标定 · 批号 · 联锁</button>
+      <button class="eln-tab-btn" data-eln-tab="export" role="tab" aria-selected="false">导出与复现</button>
+    </div>
+    <div class="eln-body">
+      <!-- Pane 1: Audit Trail -->
+      <div class="eln-pane active" id="elnPaneLog">
+        <div class="eln-section-hd">
+          <span>实时事件审计流 (本地时间戳 · 不可篡改追加)</span>
+          <span id="elnLogCount" style="font-family:var(--font-mono);">0 条</span>
+        </div>
+        <div class="eln-log-list" id="elnLogList"></div>
+      </div>
+
+      <!-- Pane 2: Traceability, Calibration & Safety Interlock -->
+      <div class="eln-pane" id="elnPaneCal">
+        <div class="eln-kv-grid">
+          <div class="eln-kv">
+            <div class="eln-kv-k">RUN BATCH / METHOD</div>
+            <div class="eln-kv-v" id="elnBatchId">RUN-20261221-01</div>
+          </div>
+          <div class="eln-kv">
+            <div class="eln-kv-k">REF BASELINE (T / P)</div>
+            <div class="eln-kv-v">25.0 ±0.2 °C · 101.3 kPa</div>
+          </div>
+          <div class="eln-kv">
+            <div class="eln-kv-k">PROBE / ELECTRODE</div>
+            <div class="eln-kv-v" id="elnProbeStatus">E-pH-04 · 98.6% · 42/500次</div>
+          </div>
+          <div class="eln-kv">
+            <div class="eln-kv-k">CAL VALIDITY / BLANK</div>
+            <div class="eln-kv-v" id="elnCalStatus">有效至 2027-03-01 · 空白已扣</div>
+          </div>
+        </div>
+
+        <div class="eln-section-hd">
+          <span>仪器状态与故障演练槽位（全状态机验证）</span>
+        </div>
+        <div class="eln-btn-row">
+          <button class="eln-action-btn" id="elnSimCalBtn">执行两点标定 (Calibrating)</button>
+          <button class="eln-action-btn" id="elnSimExpiredBtn">模拟标定过期</button>
+          <button class="eln-action-btn danger" id="elnSimFaultBtn">模拟传感器断线 (Fault)</button>
+          <button class="eln-action-btn" id="elnToggleBlankBtn">空白扣除：已启用</button>
+          <button class="eln-action-btn primary" id="elnRestoreOkBtn">恢复正常标定</button>
+        </div>
+
+        <div class="eln-section-hd">
+          <span>当前运行试剂批号与溯源表 (CAS / Lot / Exp)</span>
+        </div>
+        <table class="eln-lot-table" aria-label="试剂批号溯源表">
+          <thead>
+            <tr><th>试剂</th><th>CAS 号</th><th>批号 Lot</th><th>规格 / 浓度</th><th>有效期</th></tr>
+          </thead>
+          <tbody id="elnLotBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Pane 3: Export & Reproducibility -->
+      <div class="eln-pane" id="elnPaneExport">
+        <div class="eln-section-hd">
+          <span>原始数据与可复现报告导出（纯离线本地生成）</span>
+        </div>
+        <div class="eln-kv-grid">
+          <div class="eln-kv">
+            <div class="eln-kv-k">TITRATION POINTS</div>
+            <div class="eln-kv-v" id="elnExpPoints">0 点 (0.00–40.00 mL)</div>
+          </div>
+          <div class="eln-kv">
+            <div class="eln-kv-k">AUDIT EVENTS</div>
+            <div class="eln-kv-v" id="elnExpEvents">0 条记录</div>
+          </div>
+        </div>
+        <div class="eln-btn-row">
+          <button class="eln-action-btn primary" id="elnExportCsvBtn">导出滴定/审计 CSV</button>
+          <button class="eln-action-btn" id="elnExportJsonBtn">导出完整方法与数据 JSON</button>
+          <button class="eln-action-btn" id="elnExportSvgBtn">导出滴定曲线 SVG 矢量图</button>
+        </div>
+        <div style="font-size:12px; color:var(--color-ink-secondary); line-height:1.5;">
+          导出文件自动携带方法版本号、批次号、环境基准（25.0 °C / 101.325 kPa）、电极斜率、空白扣除状态与完整试剂 Lot 列表，可用于期刊复现或实验报告归档。
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -2780,11 +3406,19 @@
       const matchBtn = document.getElementById('matchBtn');
 
       function setHeater(on, side = state.heater.side) {
+        if (on && window.ChemLabELN && window.ChemLabELN.isInterlocked()) {
+          showToast('安全联锁已触发：请先复位急停后再开启加热丝');
+          return;
+        }
         state.heater.on = on;
         state.heater.side = side;
         // Both left and right heating tabs light up together when heater is active!
         coilLeftBtn.classList.toggle('active', on);
         coilRightBtn.classList.toggle('active', on);
+        if (window.ChemLabELN) {
+          window.ChemLabELN.log('HEAT', on ? `加热丝开启 (${side === 'left' ? '左侧' : '右侧'} · 温控上限 1200.0 °C)` : '加热丝关闭收起', on ? 'warn' : 'info');
+          window.ChemLabELN.syncAllStates();
+        }
         showToast(on ? '加热丝已开启（两侧点亮），正在持续升温' : '加热丝已关闭收起');
       }
 
@@ -2902,6 +3536,10 @@
           }
         } else if (!state.solutes.H2O) {
           state.solutes.H2O = { total: sol.molPerPour, remaining: sol.molPerPour, reacted: 0 };
+        }
+        if (window.ChemLabELN) {
+          window.ChemLabELN.recordReagent(solId, sol.sortKey || solId, `${sol.molPerPour.toFixed(2)} mol / ${addVol} mL`);
+          window.ChemLabELN.log('DOSE', `加入溶液 ${sol.name} (${sol.sortKey || solId}) +${addVol}.0 mL (${sol.molPerPour.toFixed(2)} mol)`, 'info');
         } else {
           state.solutes.H2O.total += sol.molPerPour;
           state.solutes.H2O.remaining += sol.molPerPour;
@@ -3533,6 +4171,10 @@
           spawnAcc: 0
         });
         showToast(`正在通入 ${g.name} ${g.formula} (+${g.molPerShot.toFixed(2)} mol · ${dirHint})`);
+        if (window.ChemLabELN) {
+          window.ChemLabELN.recordReagent(gasId, g.formula || gasId, `气体 +${g.molPerShot.toFixed(2)} mol (101.3 kPa)`);
+          window.ChemLabELN.log('GAS', `通入气体 ${g.name} (${g.formula || gasId}) +${g.molPerShot.toFixed(2)} mol`, 'info');
+        }
       }
 
       function stepGasDiffusionAndReactions(dt) {
@@ -3855,6 +4497,10 @@
         }
 
         const oxProf = OXIDE_PROFILES[metalId];
+        if (window.ChemLabELN) {
+          window.ChemLabELN.recordReagent(metalId, m.symbol || metalId, `固体 +${addMol.toFixed(3)} mol`);
+          window.ChemLabELN.log('DOSE', `投入固体 ${m.name} (${m.symbol || metalId}) +${addMol.toFixed(3)} mol`, 'info');
+        }
         for (let i = 0; i < m.dropCount; i++) {
           const offsetX = (Math.random() - 0.5) * (W * 0.56);
           state.pellets.push({
@@ -4289,8 +4935,10 @@
       function updateTempUI() {
         const pill = document.getElementById('tempPill');
         const val = document.getElementById('tempVal');
-        val.textContent = Math.round(state.temperature);
-        pill.classList.toggle('hot', state.temperature >= 38);
+        const fault = window.ChemLabELN && window.ChemLabELN.getSensorFault();
+        val.textContent = fault ? '---.-' : state.temperature.toFixed(1);
+        pill.classList.toggle('hot', !fault && state.temperature >= 38);
+        if (window.ChemLabELN) window.ChemLabELN.syncBeakerState();
       }
 
       // ============================================================
@@ -7665,7 +8313,7 @@
       // Horizontal swipe gesture across all 4 pages
       let pageSwipeStart = null;
       document.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('.sheet') || e.target.closest('.electro-dock') || e.target.closest('input')) return;
+        if (e.target.closest('.sheet') || e.target.closest('.electro-dock') || e.target.closest('.eln-sheet') || e.target.closest('.titration-plot-card') || e.target.closest('input')) return;
         pageSwipeStart = { x: e.clientX, y: e.clientY };
       }, { passive: true });
 
@@ -7765,34 +8413,45 @@
 
       function updateAppUI() {
         const ph = getAppPH();
-        document.getElementById('appTempDisp').textContent = Math.round(appState.temp);
-        document.getElementById('appPhDisp').textContent = ph.toFixed(1);
-        document.getElementById('appVolDisp').textContent = `滴定管已滴：${appState.buretteVol.toFixed(2)} mL`;
+        const fault = window.ChemLabELN && window.ChemLabELN.getSensorFault();
+        document.getElementById('appTempDisp').textContent = fault ? '---.-' : appState.temp.toFixed(1);
+        document.getElementById('appPhDisp').textContent = fault ? '--.--' : ph.toFixed(2);
+        document.getElementById('appVolDisp').textContent = `V = ${appState.buretteVol.toFixed(2)} / 40.00 mL`;
         const lBtn = document.getElementById('appLampBtn');
-        lBtn.innerHTML = labIcon('flame') + (appState.lampOn ? '盖帽熄灭' : '点酒精灯');
+        lBtn.innerHTML = labIcon('flame') + (appState.lampOn ? '熄灭酒精灯' : '点酒精灯');
         lBtn.classList.toggle('danger', appState.lampOn);
         lBtn.classList.toggle('primary', !appState.lampOn);
-        document.getElementById('appStreamBtn').classList.toggle('active', appState.streamOn);
-        document.getElementById('appStreamBtn').innerHTML = labIcon(appState.streamOn ? 'stop' : 'valve') + (appState.streamOn ? '关闭旋塞' : '打开旋塞');
+        const sBtn = document.getElementById('appStreamBtn');
+        sBtn.classList.toggle('valve-open', appState.streamOn);
+        sBtn.classList.toggle('active', false);
+        sBtn.innerHTML = labIcon(appState.streamOn ? 'stop' : 'valve') + (appState.streamOn ? 'V-01 开 ●' : 'V-01 关 ○');
 
-        if ((appState.baseSol === 'NaOH' || appState.baseSol === 'HCl') && Math.abs(appState.buretteVol - 20.0) < 0.6) {
-          document.getElementById('appTitleTag').textContent = '已达滴定终点';
-          document.getElementById('appHintDisp').textContent = `恰好完全中和！消耗标准液 ${appState.buretteVol.toFixed(2)} mL，溶液 pH 发生突变 (7.0)！`;
+        const isTitration = (appState.baseSol === 'NaOH' || appState.baseSol === 'HCl');
+        const atEndpoint = isTitration && Math.abs(appState.buretteVol - 20.0) < 0.35;
+        if (atEndpoint) {
+          document.getElementById('appTitleTag').textContent = '■ 已达滴定终点 (EP1)';
+          document.getElementById('appHintDisp').textContent = `完全中和：V_eq = ${appState.buretteVol.toFixed(2)} mL（0.100 mol·L⁻¹），pH 突跃点 ${ph.toFixed(2)}。`;
         } else if (appState.evapProgress > 0.35 && (appState.baseSol === 'CuSO4' || appState.baseSol === 'NaCl')) {
-          document.getElementById('appTitleTag').textContent = '蒸发结晶中';
+          document.getElementById('appTitleTag').textContent = '▶ 蒸发结晶进行中';
           document.getElementById('appHintDisp').textContent = appState.baseSol === 'CuSO4'
-            ? '水分不断蒸发，底部析出湛蓝色硫酸铜晶体 (CuSO₄·5H₂O)！'
-            : '水分不断蒸发，底部析出白色氯化钠食盐晶体 (NaCl)！';
+            ? '持续加热蒸发（100.0 °C），底部析出 CuSO₄·5H₂O 蓝色晶体。'
+            : '持续加热蒸发（100.0 °C），底部析出 NaCl 白色立方晶体。';
         } else if (appState.hasKSCN && appState.baseSol === 'FeCl3') {
-          document.getElementById('appTitleTag').textContent = 'Fe³⁺ 血红检验';
-          document.getElementById('appHintDisp').textContent = '胶头滴管滴入 KSCN 后，溶液瞬间变为深血红色 Fe(SCN)₃！';
+          document.getElementById('appTitleTag').textContent = '■ Fe³⁺ 络合检出';
+          document.getElementById('appHintDisp').textContent = '滴入 KSCN 后生成血红色 [Fe(SCN)]²⁺ 络合离子，确认 Fe³⁺ 存在。';
         } else if (appState.hasAgCl) {
-          document.getElementById('appTitleTag').textContent = 'Cl⁻ 白色沉淀';
-          document.getElementById('appHintDisp').textContent = '胶头滴管滴入 AgNO₃，容器中立刻析出白色 AgCl↓ 沉淀！';
+          document.getElementById('appTitleTag').textContent = '■ Cl⁻ 沉淀检出';
+          document.getElementById('appHintDisp').textContent = '滴入 AgNO₃ 析出白色 AgCl↓ 沉淀，确认 Cl⁻ 存在。';
         } else {
-          document.getElementById('appTitleTag').textContent = appState.vessel === 'dish' ? '蒸发结晶台' : '酸碱滴定 / 加热台';
-          document.getElementById('appHintDisp').textContent = '操作滴定管旋塞、胶头滴管、玻璃棒搅拌或点燃底部酒精灯自由实验！';
+          document.getElementById('appTitleTag').textContent = appState.vessel === 'dish' ? '蒸发结晶台 (0–100 °C)' : '自动电位滴定 / 加热台';
+          document.getElementById('appHintDisp').textContent = '基准：20.00 mL 0.100 mol·L⁻¹ 底液 · 0.100 mol·L⁻¹ 滴定液（25.0 °C，101.3 kPa）；点「曲线」查看 pH 与 dpH/dV。';
         }
+
+        if (window.TitrationPlot) {
+          window.TitrationPlot.recordPoint(appState.buretteVol, ph, appState.baseSol);
+          window.TitrationPlot.render();
+        }
+        if (window.ChemLabELN) window.ChemLabELN.syncApparatusState(atEndpoint);
       }
 
       function resetAppState() {
@@ -7808,6 +8467,11 @@
         appState.droplets = [];
         appState.steams = [];
         appState.indicator = (appState.baseSol === 'NaOH' || appState.baseSol === 'HCl') ? 'phenol' : 'none';
+        if (window.TitrationPlot) window.TitrationPlot.reset(appState.baseSol, getAppPH());
+        if (window.ChemLabELN) {
+          window.ChemLabELN.recordReagent(appState.baseSol, appState.baseSol, '0.100 mol·L⁻¹ (20.00 mL)');
+          window.ChemLabELN.log('TITR', `滴定台复位 · 底液 ${appState.baseSol} (20.00 mL, 0.100 mol·L⁻¹)`, 'info');
+        }
         updateAppUI();
       }
 
@@ -7824,19 +8488,32 @@
         resetAppState();
       });
       document.getElementById('appDropOneBtn').addEventListener('click', () => {
+        if (window.ChemLabELN && window.ChemLabELN.isInterlocked()) return showToast('安全联锁触发中：请先复位后再加样');
         if (appState.buretteVol >= 40) return;
-        appState.buretteVol = Math.min(40, appState.buretteVol + 1.0);
+        appState.buretteVol = Math.min(40, Number((appState.buretteVol + 1.0).toFixed(2)));
+        appState.droplets.push({ x: aW * 0.5, y: aH * 0.41, vy: 110, color: 'rgba(150, 160, 172, 0.14)' });
+        playClinkSound(true);
+        updateAppUI();
+      });
+      document.getElementById('appDropFineBtn').addEventListener('click', () => {
+        if (window.ChemLabELN && window.ChemLabELN.isInterlocked()) return showToast('安全联锁触发中：请先复位后再加样');
+        if (appState.buretteVol >= 40) return;
+        appState.buretteVol = Math.min(40, Number((appState.buretteVol + 0.10).toFixed(2)));
         appState.droplets.push({ x: aW * 0.5, y: aH * 0.41, vy: 110, color: 'rgba(150, 160, 172, 0.14)' });
         playClinkSound(true);
         updateAppUI();
       });
       document.getElementById('appStreamBtn').addEventListener('click', () => {
+        if (!appState.streamOn && window.ChemLabELN && window.ChemLabELN.isInterlocked()) return showToast('安全联锁触发中：V-01 旋塞已锁定');
         appState.streamOn = !appState.streamOn;
+        if (window.ChemLabELN) window.ChemLabELN.log('VALVE', appState.streamOn ? 'V-01 滴定管旋塞开启 (连续滴定)' : `V-01 旋塞关闭 · V = ${appState.buretteVol.toFixed(2)} mL`, 'info');
         updateAppUI();
       });
       document.getElementById('appLampBtn').addEventListener('click', () => {
+        if (!appState.lampOn && window.ChemLabELN && window.ChemLabELN.isInterlocked()) return showToast('安全联锁触发中：禁止点火');
         appState.lampOn = !appState.lampOn;
         if (appState.lampOn) playMatchStrikeSound();
+        if (window.ChemLabELN) window.ChemLabELN.log('HEAT', appState.lampOn ? '酒精灯点燃 (蒸发加热模式)' : `酒精灯熄灭 · 当前温度 ${appState.temp.toFixed(1)} °C`, appState.lampOn ? 'warn' : 'info');
         updateAppUI();
       });
       document.getElementById('appStirBtn').addEventListener('click', () => {
@@ -8573,6 +9250,7 @@
         pBtn.classList.toggle('primary', !elState.powerOn);
         document.getElementById('electroPhenolBtn').classList.toggle('sensor-on', elState.phenol);
         updateElectroCalcUI();
+        if (window.ChemLabELN) window.ChemLabELN.syncElectroState();
       }
 
       function resetElectroProgress(fromSwitch = false) {
@@ -8626,11 +9304,19 @@
       });
 
       document.getElementById('electroPowerBtn').addEventListener('click', () => {
+        if (!elState.powerOn && window.ChemLabELN && window.ChemLabELN.isInterlocked()) {
+          showElectroInspectTip(eW * 0.5, eH * 0.44, '安全联锁已断开直流电源', '请点击顶部「复位」解除 E-STOP 后再通电');
+          return;
+        }
         if (!elState.powerOn && elState.anode !== 'C' && elState.anodeRemMol <= 0.0001) {
           showElectroInspectTip(eW * 0.5, eH * 0.44, '活性阳极已完全溶解', '请点击「重置」或更换阳极后再通电');
           return;
         }
         elState.powerOn = !elState.powerOn;
+        if (window.ChemLabELN) {
+          window.ChemLabELN.recordReagent(elState.solution, elState.solution, `电解液 · ${elState.anode}(+)/${elState.cathode}(-)`);
+          window.ChemLabELN.log('ELC', elState.powerOn ? `直流电源接通 (${elState.voltage.toFixed(1)} V · ${elState.solution})` : `直流电源断开 · 累计电量 ${elState.chargeC.toFixed(1)} C`, elState.powerOn ? 'info' : 'ok');
+        }
         updateElectroUI();
       });
 
@@ -9365,39 +10051,37 @@
             nCtx.fillRect(wallX - wWidth / 2, topB + 10, wWidth, botB - topB - 20);
           }
 
-          // Nuclei (high-contrast text color picked per nucleus fill so labels NEVER blend!)
+          // Nuclei (crisp non-glowing scientific particles with high-contrast outlines)
           for (const nuc of nucState.nuclei) {
             nCtx.beginPath();
             nCtx.arc(nuc.x, nuc.y, nuc.r, 0, Math.PI * 2);
             nCtx.fillStyle = nuc.color;
-            nCtx.shadowColor = nuc.color;
-            nCtx.shadowBlur = 10;
             nCtx.fill();
-            nCtx.shadowBlur = 0;
+            nCtx.lineWidth = 1.4;
+            nCtx.strokeStyle = '#131917';
+            nCtx.stroke();
             const isLightFill = nuc.color === '#facc15' || nuc.color === '#fde047' || nuc.color === '#38bdf8' || nuc.color === '#a3e635';
-            nCtx.font = '800 13px -apple-system, sans-serif';
+            nCtx.font = '700 12.5px "IBM Plex Mono", ui-monospace, monospace';
             nCtx.textAlign = 'center';
             nCtx.textBaseline = 'middle';
             if (!isLightFill) {
-              nCtx.lineWidth = 2.4;
-              nCtx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
+              nCtx.lineWidth = 2.2;
+              nCtx.strokeStyle = 'rgba(19, 25, 23, 0.78)';
               nCtx.strokeText(nuc.label, nuc.x, nuc.y + 0.5);
-              nCtx.fillStyle = '#ffffff';
+              nCtx.fillStyle = '#fafbfa';
             } else {
-              nCtx.fillStyle = '#0f172a';
+              nCtx.fillStyle = '#131917';
             }
             nCtx.fillText(nuc.label, nuc.x, nuc.y + 0.5);
           }
 
-          // Particles (neutrons, alpha, beta, gamma wave)
+          // Particles (neutrons, alpha, beta, gamma wave — crisp scientific stroke, no neon glow)
           for (const p of nucState.particles) {
             nCtx.save();
             nCtx.fillStyle = p.color;
-            nCtx.shadowColor = p.color;
-            nCtx.shadowBlur = 10;
             if (p.kind === 'gamma') {
               nCtx.strokeStyle = p.color;
-              nCtx.lineWidth = 2.2;
+              nCtx.lineWidth = 2.0;
               nCtx.beginPath();
               for (let s = -14; s <= 0; s += 2) {
                 const gy = p.y + Math.sin((p.x + s) * 0.6) * 4;
@@ -9408,6 +10092,9 @@
               nCtx.beginPath();
               nCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
               nCtx.fill();
+              nCtx.lineWidth = 1.0;
+              nCtx.strokeStyle = '#131917';
+              nCtx.stroke();
             }
             nCtx.restore();
           }
@@ -9430,6 +10117,628 @@
         requestAnimationFrame(stepNuclear);
       }
       requestAnimationFrame(stepNuclear);
+
+      // ============================================================
+      // 15. DECOUPLED ANALYTICAL TITRATION PLOT LAYER (pH + dpH/dV)
+      // ============================================================
+      const TitrationPlot = (() => {
+        const card = document.getElementById('titrationPlotCard');
+        const toggleBtn = document.getElementById('appPlotToggleBtn');
+        const canvas = document.getElementById('titrationPlotCanvas');
+        const ctx = canvas.getContext('2d');
+        const cursorOut = document.getElementById('plotCursorReadout');
+        const epBadge = document.getElementById('plotEpBadge');
+
+        let points = []; // { v, ph }
+        let cursorV = null;
+        let lastBase = appState.baseSol;
+
+        function reset(baseSol, initPh) {
+          lastBase = baseSol;
+          points = [{ v: 0, ph: initPh }];
+          cursorV = null;
+          render();
+        }
+
+        function recordPoint(v, ph, baseSol) {
+          if (baseSol !== lastBase) {
+            reset(baseSol, ph);
+            return;
+          }
+          const last = points[points.length - 1];
+          if (!last || Math.abs(v - last.v) >= 0.08) {
+            points.push({ v: Number(v.toFixed(2)), ph: Number(ph.toFixed(3)) });
+            points.sort((a, b) => a.v - b.v);
+            if (points.length > 420) points.shift();
+          } else {
+            last.ph = Number(ph.toFixed(3));
+          }
+        }
+
+        function computeDerivatives() {
+          const derivs = [];
+          let peak = null;
+          for (let i = 1; i < points.length; i++) {
+            const dv = points[i].v - points[i - 1].v;
+            if (dv < 0.01) continue;
+            const d = Math.abs((points[i].ph - points[i - 1].ph) / dv);
+            const vm = (points[i].v + points[i - 1].v) * 0.5;
+            const pm = (points[i].ph + points[i - 1].ph) * 0.5;
+            const entry = { v: vm, d: Math.min(18, d), ph: pm };
+            derivs.push(entry);
+            if (!peak || entry.d > peak.d) peak = entry;
+          }
+          const hasPeak = peak && peak.d >= 1.2 && (lastBase === 'NaOH' || lastBase === 'HCl');
+          return { derivs, peak: hasPeak ? peak : null };
+        }
+
+        function lookupAtV(targetV, derivs) {
+          if (!points.length) return { v: 0, ph: 7, d: 0 };
+          let best = points[0], minDist = Infinity;
+          for (const p of points) {
+            const dist = Math.abs(p.v - targetV);
+            if (dist < minDist) { minDist = dist; best = p; }
+          }
+          let dVal = 0;
+          if (derivs.length) {
+            let bestD = derivs[0], minD = Infinity;
+            for (const q of derivs) {
+              const dist = Math.abs(q.v - best.v);
+              if (dist < minD) { minD = dist; bestD = q; }
+            }
+            if (minD < 1.5) dVal = bestD.d;
+          }
+          return { v: best.v, ph: best.ph, d: dVal };
+        }
+
+        function render() {
+          if (!card || !canvas) return;
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const w = Math.max(240, Math.round(rect.width || 320));
+          const h = Math.max(110, Math.round(rect.height || 126));
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          const padL = 30, padR = 30, padT = 10, padB = 20;
+          const pw = w - padL - padR;
+          const phH = h - padT - padB;
+          const xOf = (v) => padL + (v / 40) * pw;
+          const yPh = (p) => padT + (1 - Math.max(0, Math.min(14, p)) / 14) * phH;
+          const yDer = (d) => padT + (1 - Math.max(0, Math.min(12, d)) / 12) * phH;
+
+          // 1. Hairline lab paper grid
+          ctx.strokeStyle = '#e4e8e6';
+          ctx.lineWidth = 1;
+          for (let g = 0; g <= 14; g += 3.5) {
+            const y = yPh(g);
+            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+          }
+          for (let vx = 0; vx <= 40; vx += 10) {
+            const x = xOf(vx);
+            ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
+          }
+
+          // 2. Neutral pH 7.00 reference baseline (dotted green --color-ch-blank)
+          ctx.save();
+          ctx.strokeStyle = '#3f6212';
+          ctx.lineWidth = 1.1;
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.moveTo(padL, yPh(7));
+          ctx.lineTo(w - padR, yPh(7));
+          ctx.stroke();
+          ctx.restore();
+
+          // 3. Axes & labels (tabular mono)
+          ctx.strokeStyle = '#87968f';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(padL, padT, pw, phH);
+          ctx.font = '600 9.5px "JetBrains Mono", ui-monospace, monospace';
+          ctx.fillStyle = '#0f5c8a';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          [0, 7, 14].forEach(val => ctx.fillText(String(val), padL - 4, yPh(val)));
+          ctx.fillStyle = '#8a4b08';
+          ctx.textAlign = 'left';
+          [0, 6, 12].forEach(val => ctx.fillText(String(val), w - padR + 4, yDer(val)));
+          ctx.fillStyle = '#46544f';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          [0, 10, 20, 30, 40].forEach(vx => ctx.fillText(vx + 'mL', xOf(vx), h - padB + 4));
+
+          const { derivs, peak } = computeDerivatives();
+
+          // 4. First derivative |dpH/dV| curve (dashed amber --color-ch-deriv)
+          if (derivs.length >= 2) {
+            ctx.save();
+            ctx.strokeStyle = '#8a4b08';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            derivs.forEach((pt, idx) => {
+              const x = xOf(pt.v), y = yDer(pt.d);
+              if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 5. Primary pH signal curve (solid blue --color-ch-signal)
+          if (points.length >= 1) {
+            ctx.strokeStyle = '#0f5c8a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            points.forEach((pt, idx) => {
+              const x = xOf(pt.v), y = yPh(pt.ph);
+              if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            const cur = points[points.length - 1];
+            ctx.fillStyle = '#0f5c8a';
+            ctx.beginPath();
+            ctx.arc(xOf(cur.v), yPh(cur.ph), 3.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 6. Equivalence point EP1 triangle marker
+          if (peak) {
+            const px = xOf(peak.v), py = yDer(peak.d);
+            ctx.fillStyle = '#8a4b08';
+            ctx.beginPath();
+            ctx.moveTo(px, py - 5); ctx.lineTo(px - 4.5, py + 3); ctx.lineTo(px + 4.5, py + 3); ctx.closePath();
+            ctx.fill();
+            epBadge.textContent = `EP1: ${peak.v.toFixed(2)} mL`;
+          } else {
+            epBadge.textContent = 'EP1: 待检测';
+          }
+
+          // 7. Interactive cursor crosshair
+          const activeV = cursorV !== null ? cursorV : (points.length ? points[points.length - 1].v : 0);
+          const sample = lookupAtV(activeV, derivs);
+          const cx = xOf(sample.v);
+          ctx.save();
+          ctx.strokeStyle = '#131917';
+          ctx.lineWidth = 0.9;
+          ctx.setLineDash([2, 2]);
+          ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, h - padB); ctx.stroke();
+          ctx.restore();
+
+          const fault = window.ChemLabELN && window.ChemLabELN.getSensorFault();
+          cursorOut.textContent = fault
+            ? '游标：SENSOR-FAULT · 电极信号中断'
+            : `游标：V=${sample.v.toFixed(2)} mL · pH=${sample.ph.toFixed(2)} · |dpH/dV|=${sample.d.toFixed(2)} mL⁻¹`;
+        }
+
+        function handlePointer(e) {
+          const rect = canvas.getBoundingClientRect();
+          const padL = 30, padR = 30;
+          const pw = Math.max(1, rect.width - padL - padR);
+          const rel = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / pw));
+          cursorV = rel * 40;
+          render();
+        }
+        canvas.addEventListener('pointerdown', (e) => { handlePointer(e); });
+        canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0 || e.pointerType === 'touch') handlePointer(e); });
+
+        toggleBtn.addEventListener('click', () => {
+          const open = card.classList.toggle('open');
+          toggleBtn.classList.toggle('active', open);
+          toggleBtn.textContent = open ? '收起曲线' : '曲线';
+          render();
+        });
+
+        function toSVG() {
+          const w = 640, h = 280, padL = 52, padR = 52, padT = 28, padB = 38;
+          const pw = w - padL - padR, phH = h - padT - padB;
+          const xOf = (v) => (padL + (v / 40) * pw).toFixed(1);
+          const yPh = (p) => (padT + (1 - Math.max(0, Math.min(14, p)) / 14) * phH).toFixed(1);
+          const yDer = (d) => (padT + (1 - Math.max(0, Math.min(12, d)) / 12) * phH).toFixed(1);
+          const { derivs, peak } = computeDerivatives();
+          const phPath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(p.v)},${yPh(p.ph)}`).join(' ');
+          const dPath = derivs.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(p.v)},${yDer(p.d)}`).join(' ');
+          return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+  <rect width="100%" height="100%" fill="#fafbfa"/>
+  <text x="${padL}" y="18" font-family="monospace" font-size="11" fill="#131917">MTH-TITR-02 · ${lastBase} (0.100 mol/L, 25.0 C, 101.3 kPa)${peak ? ' · EP1=' + peak.v.toFixed(2) + ' mL' : ''}</text>
+  <rect x="${padL}" y="${padT}" width="${pw}" height="${phH}" fill="#ffffff" stroke="#87968f" stroke-width="1"/>
+  <line x1="${padL}" y1="${yPh(7)}" x2="${w - padR}" y2="${yPh(7)}" stroke="#3f6212" stroke-width="1" stroke-dasharray="2,3"/>
+  ${dPath ? `<path d="${dPath}" fill="none" stroke="#8a4b08" stroke-width="1.5" stroke-dasharray="5,3"/>` : ''}
+  ${phPath ? `<path d="${phPath}" fill="none" stroke="#0f5c8a" stroke-width="2"/>` : ''}
+  <text x="${padL - 8}" y="${yPh(14)}" font-family="monospace" font-size="10" fill="#0f5c8a" text-anchor="end">14</text>
+  <text x="${padL - 8}" y="${yPh(7)}" font-family="monospace" font-size="10" fill="#0f5c8a" text-anchor="end">7</text>
+  <text x="${padL - 8}" y="${yPh(0)}" font-family="monospace" font-size="10" fill="#0f5c8a" text-anchor="end">0</text>
+  <text x="${w / 2}" y="${h - 10}" font-family="monospace" font-size="11" fill="#46544f" text-anchor="middle">Titrant Volume V (mL) [0.00 - 40.00 mL]</text>
+</svg>`;
+        }
+
+        function getPoints() { return points.slice(); }
+
+        reset(appState.baseSol, getAppPH());
+        return { reset, recordPoint, render, toSVG, getPoints };
+      })();
+      window.TitrationPlot = TitrationPlot;
+
+      // ============================================================
+      // 16. DECOUPLED ELN AUDIT, TRACEABILITY, CALIBRATION & INTERLOCK LAYER
+      // ============================================================
+      const ChemLabELN = (() => {
+        const CAS_DB = {
+          H2O:    { cas: '7732-18-5', lot: 'LOT-W2612-01', exp: '2028-06-30' },
+          NaOH:   { cas: '1310-73-2', lot: 'LOT-B2611-04', exp: '2027-05-15' },
+          HCl:    { cas: '7647-01-0', lot: 'LOT-A2610-12', exp: '2027-04-20' },
+          H2SO4:  { cas: '7664-93-9', lot: 'LOT-A2611-09', exp: '2027-08-01' },
+          HNO3:   { cas: '7697-37-2', lot: 'LOT-A2609-18', exp: '2027-03-31' },
+          CuSO4:  { cas: '7758-98-7', lot: 'LOT-S2612-03', exp: '2028-01-15' },
+          CuCl2:  { cas: '7447-39-4', lot: 'LOT-S2610-07', exp: '2027-11-30' },
+          FeCl3:  { cas: '7705-08-0', lot: 'LOT-S2611-11', exp: '2027-09-20' },
+          AgNO3:  { cas: '7761-88-8', lot: 'LOT-R2612-02', exp: '2027-06-10' },
+          NaCl:   { cas: '7647-14-5', lot: 'LOT-S2610-01', exp: '2029-01-01' },
+          KMnO4:  { cas: '7722-64-7', lot: 'LOT-O2611-05', exp: '2027-07-15' },
+          Na:     { cas: '7440-23-5', lot: 'LOT-M2612-08', exp: '2027-12-31' },
+          Fe:     { cas: '7439-89-6', lot: 'LOT-M2610-04', exp: '2029-12-31' },
+          Cu:     { cas: '7440-50-8', lot: 'LOT-M2610-06', exp: '2029-12-31' },
+          Zn:     { cas: '7440-66-6', lot: 'LOT-M2611-02', exp: '2029-06-30' },
+          H2:     { cas: '1333-74-0', lot: 'LOT-G2612-14', exp: '2027-10-01' },
+          O2:     { cas: '7782-44-7', lot: 'LOT-G2612-15', exp: '2027-10-01' },
+          Cl2:    { cas: '7782-50-5', lot: 'LOT-G2611-03', exp: '2027-04-30' }
+        };
+
+        const STATE_GLYPH = {
+          standby: '● STANDBY',
+          calibrating: '◐ CALIBRATING',
+          acquiring: '▶ ACQUIRING',
+          dosing: '▶ DOSING',
+          endpoint: '■ ENDPOINT',
+          hold: '■ HOLD',
+          'out-of-spec': '▲ OUT-OF-SPEC',
+          'sensor-fault': '✕ SENSOR-FAULT',
+          interlock: '✕ INTERLOCK'
+        };
+
+        const elnState = {
+          batchId: 'RUN-20261221-01',
+          interlocked: false,
+          interlockReason: '',
+          calStatus: 'ok',       // 'ok' | 'calibrating' | 'expired'
+          sensorFault: false,
+          blankSub: true,
+          probeUses: 42,
+          logs: [],
+          reagents: new Map()
+        };
+
+        const elnBackdrop = document.getElementById('elnBackdrop');
+        const elnSheet = document.getElementById('elnSheet');
+        const elnLogList = document.getElementById('elnLogList');
+        const elnLotBody = document.getElementById('elnLotBody');
+
+        function nowStamp() {
+          const d = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${Math.floor(d.getMilliseconds() / 100)}`;
+        }
+
+        function setBadge(id, key) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.dataset.state = key;
+          el.textContent = STATE_GLYPH[key] || key.toUpperCase();
+        }
+
+        function updateInterlockBanners() {
+          const banners = [
+            document.getElementById('beakerInterlockBanner'),
+            document.getElementById('appInterlockBanner'),
+            document.getElementById('electroInterlockBanner'),
+            document.getElementById('nucInterlockBanner')
+          ];
+          const estopBtns = document.querySelectorAll('[data-estop-btn]');
+          estopBtns.forEach(b => b.classList.toggle('tripped', elnState.interlocked));
+
+          let msg = '';
+          let warnOnly = false;
+          if (elnState.interlocked) {
+            msg = `✕ 安全互锁触发 (E-STOP)：${elnState.interlockReason || '已切断加热、电源、滴定阀与核芯'} · 请确认安全后复位`;
+          } else if (elnState.sensorFault) {
+            msg = '✕ SENSOR-FAULT：pH / 温度探头开路断线（读数无效）· 请检查接口或在 ELN 中复位';
+          } else if (elnState.calStatus === 'expired') {
+            msg = '▲ OUT-OF-SPEC：电极标定已过期（超有效期 30 天）· 建议立即执行两点标定';
+            warnOnly = true;
+          }
+
+          banners.forEach(bn => {
+            if (!bn) return;
+            bn.classList.toggle('show', !!msg);
+            bn.classList.toggle('warn', warnOnly);
+            const txt = bn.querySelector('.interlock-text');
+            if (txt) txt.textContent = msg;
+          });
+        }
+
+        function renderELN() {
+          document.getElementById('elnLogCount').textContent = `${elnState.logs.length} 条`;
+          document.getElementById('elnExpEvents').textContent = `${elnState.logs.length} 条记录`;
+          document.getElementById('elnExpPoints').textContent = `${TitrationPlot.getPoints().length} 点 (0.00–40.00 mL)`;
+          document.getElementById('elnProbeStatus').textContent = elnState.sensorFault
+            ? 'E-pH-04 · 断线 FAULT · 信号开路'
+            : `E-pH-04 · 斜率 98.6% · ${elnState.probeUses}/500次`;
+          const calText = elnState.calStatus === 'calibrating'
+            ? '两点标定中 (pH 4.00 / 7.00)...'
+            : (elnState.calStatus === 'expired' ? '已过期 (2026-11-20) · 需复标' : '有效至 2027-03-01');
+          document.getElementById('elnCalStatus').textContent = `${calText} · ${elnState.blankSub ? '空白已扣' : '未扣空白'}`;
+          document.getElementById('elnToggleBlankBtn').textContent = `空白扣除：${elnState.blankSub ? '已启用' : '已关闭'}`;
+
+          const bRef = document.getElementById('beakerRefCond');
+          const aRef = document.getElementById('appRefCond');
+          const calTag = elnState.sensorFault ? 'PROBE FAULT' : (elnState.calStatus === 'expired' ? 'CAL EXP' : (elnState.calStatus === 'calibrating' ? 'CAL...' : 'CAL OK'));
+          if (bRef) bRef.textContent = `25.0°C · 101.3 kPa · ${calTag}`;
+          if (aRef) aRef.textContent = `0.100 mol·L⁻¹ · 25.0°C · E-pH-04 ${calTag}`;
+
+          elnLogList.innerHTML = elnState.logs.slice(0, 80).map(item => `
+            <div class="eln-log-item sev-${item.sev}">
+              <span class="eln-time">${item.time}</span>
+              <span class="eln-cat">[${item.cat}]</span>
+              <span class="eln-msg">${item.msg}</span>
+            </div>
+          `).join('');
+
+          const rows = [...elnState.reagents.values()];
+          elnLotBody.innerHTML = rows.length
+            ? rows.map(r => `<tr><td>${r.formula}</td><td>${r.cas}</td><td>${r.lot}</td><td>${r.spec}</td><td>${r.exp}</td></tr>`).join('')
+            : '<tr><td colspan="5" style="color:var(--color-ink-muted);text-align:center;">暂无已投加试剂记录</td></tr>';
+        }
+
+        function log(cat, msg, sev = 'info') {
+          elnState.logs.unshift({ time: nowStamp(), cat, msg, sev });
+          if (elnState.logs.length > 200) elnState.logs.pop();
+          if (elnSheet.classList.contains('open')) renderELN();
+        }
+
+        function recordReagent(key, formula, spec) {
+          const meta = CAS_DB[key] || {
+            cas: 'N/A',
+            lot: `LOT-${String(key).slice(0, 4).toUpperCase()}-2612`,
+            exp: '2027-12-31'
+          };
+          elnState.reagents.set(key, { formula, spec, cas: meta.cas, lot: meta.lot, exp: meta.exp });
+          elnState.probeUses = Math.min(500, elnState.probeUses + 1);
+          if (elnSheet.classList.contains('open')) renderELN();
+        }
+
+        function syncBeakerState() {
+          if (elnState.interlocked) return setBadge('beakerStateBadge', 'interlock');
+          if (elnState.sensorFault) return setBadge('beakerStateBadge', 'sensor-fault');
+          if (elnState.calStatus === 'calibrating') return setBadge('beakerStateBadge', 'calibrating');
+          const pill = document.getElementById('tempPill');
+          const explosive = pill && pill.classList.contains('explosive');
+          if (explosive || state.temperature >= 85 || elnState.calStatus === 'expired') return setBadge('beakerStateBadge', 'out-of-spec');
+          if (state.heater.on || state.match.active) return setBadge('beakerStateBadge', 'acquiring');
+          setBadge('beakerStateBadge', 'standby');
+        }
+
+        function syncApparatusState(atEndpoint = false) {
+          if (elnState.interlocked) return setBadge('appStateBadge', 'interlock');
+          if (elnState.sensorFault) return setBadge('appStateBadge', 'sensor-fault');
+          if (elnState.calStatus === 'calibrating') return setBadge('appStateBadge', 'calibrating');
+          if (elnState.calStatus === 'expired' || appState.temp >= 95) return setBadge('appStateBadge', 'out-of-spec');
+          if (atEndpoint) return setBadge('appStateBadge', 'endpoint');
+          if (appState.streamOn || appState.lampOn || appState.buretteVol > 0) return setBadge('appStateBadge', 'dosing');
+          setBadge('appStateBadge', 'standby');
+        }
+
+        function syncElectroState() {
+          if (elnState.interlocked) return setBadge('electroStateBadge', 'interlock');
+          if (elnState.sensorFault) return setBadge('electroStateBadge', 'sensor-fault');
+          if (elnState.calStatus === 'calibrating') return setBadge('electroStateBadge', 'calibrating');
+          if (elState.powerOn) return setBadge('electroStateBadge', 'acquiring');
+          if (elState.chargeC > 0) return setBadge('electroStateBadge', 'hold');
+          setBadge('electroStateBadge', 'standby');
+        }
+
+        function syncNuclearState() {
+          if (elnState.interlocked) return setBadge('nucStateBadge', 'interlock');
+          if (nucState.mode === 'fission' && nucState.particles.length >= 14) return setBadge('nucStateBadge', 'out-of-spec');
+          if (nucState.mode === 'fusion' && nucState.fusionTemp >= 100) return setBadge('nucStateBadge', 'acquiring');
+          if (nucState.eventsCount > 0) return setBadge('nucStateBadge', 'acquiring');
+          setBadge('nucStateBadge', 'standby');
+        }
+
+        function syncAllStates() {
+          updateInterlockBanners();
+          syncBeakerState();
+          syncApparatusState(Math.abs(appState.buretteVol - 20.0) < 0.35 && (appState.baseSol === 'NaOH' || appState.baseSol === 'HCl'));
+          syncElectroState();
+          syncNuclearState();
+          renderELN();
+        }
+
+        function tripEstop(reason = '操作员手动按下急停按钮') {
+          elnState.interlocked = true;
+          elnState.interlockReason = reason;
+          // Safely cut energy & valves across all 4 benches
+          if (state.heater.on) {
+            state.heater.on = false;
+            coilLeftBtn.classList.remove('active');
+            coilRightBtn.classList.remove('active');
+          }
+          if (state.match.active) toggleMatch(false);
+          appState.streamOn = false;
+          appState.lampOn = false;
+          elState.powerOn = false;
+          nucState.rodDepth = 1.0;
+          const rodSlider = document.getElementById('nucRodSlider');
+          if (rodSlider) { rodSlider.value = '100'; document.getElementById('nucRodTxt').textContent = '插入100%'; }
+          log('INTERLOCK', `E-STOP 急停触发：${reason}（已切断加热、酒精灯、滴定阀 V-01、直流电源并全插控制棒）`, 'alarm');
+          updateAppUI();
+          updateElectroUI();
+          updateTempUI();
+          syncAllStates();
+          showToast('安全互锁 E-STOP 已触发：全部能量源与阀门已安全切断');
+        }
+
+        function resetInterlock() {
+          elnState.interlocked = false;
+          elnState.interlockReason = '';
+          elnState.sensorFault = false;
+          if (elnState.calStatus === 'expired') elnState.calStatus = 'ok';
+          log('INTERLOCK', '安全互锁与故障告警已人工复核复位', 'ok');
+          updateTempUI();
+          updateAppUI();
+          updateElectroUI();
+          syncAllStates();
+          showToast('安全联锁已复位，仪器恢复 STANDBY');
+        }
+
+        function openELN(tab = 'log') {
+          elnBackdrop.classList.add('open');
+          elnSheet.classList.add('open');
+          switchElnTab(tab);
+          renderELN();
+        }
+        function closeELN() {
+          elnBackdrop.classList.remove('open');
+          elnSheet.classList.remove('open');
+        }
+        function switchElnTab(tab) {
+          document.querySelectorAll('.eln-tab-btn').forEach(b => {
+            const active = b.dataset.elnTab === tab;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          document.getElementById('elnPaneLog').classList.toggle('active', tab === 'log');
+          document.getElementById('elnPaneCal').classList.toggle('active', tab === 'cal');
+          document.getElementById('elnPaneExport').classList.toggle('active', tab === 'export');
+        }
+
+        // Bind ribbon & ELN controls
+        document.querySelectorAll('[data-open-eln]').forEach(btn => {
+          btn.addEventListener('click', () => openELN(btn.dataset.openEln || 'log'));
+        });
+        document.querySelectorAll('[data-estop-btn]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (elnState.interlocked) resetInterlock();
+            else tripEstop('操作员手动按下急停按钮');
+          });
+        });
+        document.querySelectorAll('[data-interlock-reset]').forEach(btn => {
+          btn.addEventListener('click', resetInterlock);
+        });
+        document.getElementById('closeElnBtn').addEventListener('click', closeELN);
+        elnBackdrop.addEventListener('click', closeELN);
+        document.querySelectorAll('.eln-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchElnTab(btn.dataset.elnTab));
+        });
+
+        // Calibration / Fault / Blank controls
+        document.getElementById('elnSimCalBtn').addEventListener('click', () => {
+          elnState.sensorFault = false;
+          elnState.calStatus = 'calibrating';
+          log('CAL', '启动电极两点标定 (缓冲液 pH 4.00 / 7.00 · 25.0 °C)...', 'info');
+          syncAllStates();
+          setTimeout(() => {
+            if (elnState.calStatus === 'calibrating') {
+              elnState.calStatus = 'ok';
+              log('CAL', '两点标定完成：E-pH-04 斜率 98.6%，零点偏移 +1.2 mV (PASS)', 'ok');
+              syncAllStates();
+              showToast('电极两点标定完成 (98.6% PASS)');
+            }
+          }, 1400);
+        });
+        document.getElementById('elnSimExpiredBtn').addEventListener('click', () => {
+          elnState.calStatus = 'expired';
+          log('CAL', '告警：E-pH-04 标定有效期已超期，当前读数标记 OUT-OF-SPEC', 'warn');
+          syncAllStates();
+        });
+        document.getElementById('elnSimFaultBtn').addEventListener('click', () => {
+          elnState.sensorFault = true;
+          log('FAULT', '严重故障：检测到探头 E-pH-04 信号开路 (SENSOR-FAULT)', 'alarm');
+          updateTempUI();
+          updateAppUI();
+          syncAllStates();
+        });
+        document.getElementById('elnToggleBlankBtn').addEventListener('click', () => {
+          elnState.blankSub = !elnState.blankSub;
+          log('CAL', `空白扣除状态切换为：${elnState.blankSub ? '已启用' : '已关闭'}`, 'info');
+          renderELN();
+        });
+        document.getElementById('elnRestoreOkBtn').addEventListener('click', resetInterlock);
+
+        // Offline file download helper
+        function downloadFile(filename, content, mime) {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 400);
+        }
+
+        document.getElementById('elnExportCsvBtn').addEventListener('click', () => {
+          const pts = TitrationPlot.getPoints();
+          const lines = [
+            `# Method,MTH-TITR-02,Batch,${elnState.batchId},RefTemp_C,25.0,RefPress_kPa,101.325,BlankSub,${elnState.blankSub}`,
+            'Volume_mL,pH'
+          ].concat(pts.map(p => `${p.v.toFixed(2)},${p.ph.toFixed(3)}`));
+          downloadFile(`${elnState.batchId}_titration.csv`, lines.join('\n'), 'text/csv;charset=utf-8');
+          log('EXPORT', `已导出原始滴定 CSV (${pts.length} 点)`, 'ok');
+          showToast('已导出 CSV 数据文件');
+        });
+
+        document.getElementById('elnExportJsonBtn').addEventListener('click', () => {
+          const payload = {
+            method: 'MTH-BKR-01 / MTH-TITR-02 v2.4',
+            batchId: elnState.batchId,
+            baseline: { tempC: 25.0, pressureKPa: 101.325, faradayCPerMol: 96485 },
+            calibration: { probe: 'E-pH-04', slopePct: 98.6, status: elnState.calStatus, blankSubtracted: elnState.blankSub },
+            reagentLots: [...elnState.reagents.values()],
+            titrationPoints: TitrationPlot.getPoints(),
+            auditTrail: elnState.logs
+          };
+          downloadFile(`${elnState.batchId}_eln_record.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+          log('EXPORT', '已导出完整 ELN 复现记录 JSON', 'ok');
+          showToast('已导出 JSON 复现报告');
+        });
+
+        document.getElementById('elnExportSvgBtn').addEventListener('click', () => {
+          downloadFile(`${elnState.batchId}_titration_curve.svg`, TitrationPlot.toSVG(), 'image/svg+xml;charset=utf-8');
+          log('EXPORT', '已导出滴定曲线矢量图 SVG', 'ok');
+          showToast('已导出 SVG 滴定曲线');
+        });
+
+        // Initial traceable seed
+        recordReagent('NaOH', 'NaOH', '0.100 mol·L⁻¹ (滴定底液)');
+        recordReagent('HCl', 'HCl', '0.100 mol·L⁻¹ (标准滴定液)');
+        log('SYS', '仪器自检通过：基准 25.0 °C / 101.3 kPa · 电极 E-pH-04 标定有效 (98.6%)', 'ok');
+        syncAllStates();
+
+        return {
+          log,
+          recordReagent,
+          syncBeakerState,
+          syncApparatusState,
+          syncElectroState,
+          syncNuclearState,
+          syncAllStates,
+          tripEstop,
+          resetInterlock,
+          isInterlocked: () => elnState.interlocked,
+          getSensorFault: () => elnState.sensorFault
+        };
+      })();
+      window.ChemLabELN = ChemLabELN;
+      // Sync nuclear state periodically inside updateNuclearUI hook
+      const _origUpdateNuclearUI = updateNuclearUI;
+      updateNuclearUI = function() {
+        _origUpdateNuclearUI();
+        if (window.ChemLabELN) window.ChemLabELN.syncNuclearState();
+      };
     })();
   </script>
 </body>
