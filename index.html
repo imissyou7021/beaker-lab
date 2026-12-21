@@ -2511,6 +2511,7 @@
       // ============================================================
       const canvas = document.getElementById('beakerCanvas');
       const ctx = canvas.getContext('2d');
+      const beakerTopBarEl = document.querySelector('#beakerScreen .top-bar');
 
       const state = {
         liquidVolume: 0,
@@ -5840,22 +5841,27 @@
           ctx.restore();
         }
 
-        // 12. Left-Edge Borosilicate Beaker Graduation Marks (prominent, high-contrast Pyrex-style scale!)
+        // 12. Full-Height Borosilicate Beaker Graduation Scale (bottom-to-top full phone height, 100% calibrated to liquid mL!)
         ctx.save();
         const maxH = getMaxFillHeight();
-        const yTopMark = beakerBotY - maxH;
-        const yBotMark = beakerBotY - (50 / 500) * maxH;
+        const pxPerMl = maxH / 500;
+        const barRect = beakerTopBarEl ? beakerTopBarEl.getBoundingClientRect() : null;
+        const scaleTopLimitY = (barRect && barRect.bottom > 20 ? barRect.bottom : 64) + 12;
+        const maxScaleMl = Math.max(500, Math.floor(((beakerBotY - scaleTopLimitY) / pxPerMl) / 25) * 25);
+        const topMajorMl = Math.floor(maxScaleMl / 100) * 100;
+        const yTopMark = beakerBotY - maxScaleMl * pxPerMl;
+        const yBotMark = beakerBotY - 2;
 
-        // Subtle crisp vertical ruler spine connecting the graduation ticks
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.lineWidth = 4.2;
+        // Crisp vertical ruler spine spanning full height of the phone beaker
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.lineWidth = 4.4;
         ctx.beginPath();
         ctx.moveTo(2, yTopMark);
         ctx.lineTo(2, yBotMark);
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
-        ctx.lineWidth = 2.0;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.78)';
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(2, yTopMark);
         ctx.lineTo(2, yBotMark);
@@ -5865,21 +5871,21 @@
         ctx.textBaseline = 'middle';
         ctx.lineJoin = 'round';
 
-        for (let ml = 50; ml <= 500; ml += 25) {
-          const ty = beakerBotY - (ml / 500) * maxH;
-          const isMajor = (ml % 100 === 0);
-          const isMid = (!isMajor && ml % 50 === 0);
-          const tickLen = isMajor ? 34 : (isMid ? 22 : 13);
+        for (let ml = 0; ml <= maxScaleMl; ml += 25) {
+          const ty = ml === 0 ? yBotMark : (beakerBotY - ml * pxPerMl);
+          const isMajor = (ml > 0 && ml % 100 === 0);
+          const isMid = (ml > 0 && !isMajor && ml % 50 === 0);
+          const tickLen = isMajor ? 42 : (isMid ? 26 : (ml === 0 ? 32 : 14));
 
-          // Crisp white backing stroke so graduation ticks stay razor-sharp over ANY solution color!
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.90)';
-          ctx.lineWidth = isMajor ? 4.6 : (isMid ? 3.6 : 2.6);
+          // White halo backing keeps ticks razor-sharp over ANY colored/dark liquid!
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.lineWidth = isMajor ? 4.8 : (isMid ? 3.8 : 2.6);
           ctx.beginPath();
           ctx.moveTo(2, ty);
           ctx.lineTo(tickLen, ty);
           ctx.stroke();
 
-          ctx.strokeStyle = isMajor ? 'rgba(15, 23, 42, 0.92)' : (isMid ? 'rgba(15, 23, 42, 0.72)' : 'rgba(30, 41, 59, 0.50)');
+          ctx.strokeStyle = isMajor ? 'rgba(15, 23, 42, 0.94)' : (isMid ? 'rgba(15, 23, 42, 0.74)' : 'rgba(30, 41, 59, 0.52)');
           ctx.lineWidth = isMajor ? 2.6 : (isMid ? 1.9 : 1.3);
           ctx.beginPath();
           ctx.moveTo(2, ty);
@@ -5887,20 +5893,20 @@
           ctx.stroke();
 
           if (isMajor) {
-            const label = ml === 500 ? '500 mL' : `${ml}`;
-            ctx.font = '700 16px ui-monospace, "SF Mono", Menlo, monospace';
-            ctx.lineWidth = 4.2;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-            ctx.strokeText(label, 40, ty);
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
-            ctx.fillText(label, 40, ty);
+            const label = ml === topMajorMl ? `${ml} mL` : `${ml}`;
+            ctx.font = '700 17px ui-monospace, "SF Mono", Menlo, monospace';
+            ctx.lineWidth = 4.4;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+            ctx.strokeText(label, 48, ty);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
+            ctx.fillText(label, 48, ty);
           } else if (isMid) {
-            ctx.font = '600 12px ui-monospace, "SF Mono", Menlo, monospace';
-            ctx.lineWidth = 3.2;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.90)';
-            ctx.strokeText(`${ml}`, 28, ty);
-            ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
-            ctx.fillText(`${ml}`, 28, ty);
+            ctx.font = '600 13px ui-monospace, "SF Mono", Menlo, monospace';
+            ctx.lineWidth = 3.4;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.strokeText(`${ml}`, 32, ty);
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.74)';
+            ctx.fillText(`${ml}`, 32, ty);
           }
         }
         ctx.restore();
