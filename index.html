@@ -8214,28 +8214,58 @@
         elapsedSec: 0,
         chargeC: 0,
         electronMol: 0,
+        // Realistic Ion & Electrode Inventories (mol in 250 mL cell)
+        cu2Mol: 0.020,
+        initCu2Mol: 0.020,
+        agMol: 0,
+        initAgMol: 0,
+        clMol: 0.040,
+        initClMol: 0.040,
+        fe2Mol: 0,
+        anodeRemMol: 0.045,
+        initAnodeMol: 0.045,
+        // Exact Cumulative Faraday Products (supports multi-stage electrolysis!)
+        prod: { anCu: 0, anFe: 0, anAg: 0, anCl2: 0, anO2: 0, catCu: 0, catAg: 0, catH2: 0 },
+        lastStageKey: '',
         anodeWear: 0,         // 0..1 active anode dissolution
         cathodePlate: 0,      // 0..1 metal plating thickness on cathode
+        plateColorLast: null, // preserves visible plating color even after entering Stage 2 water electrolysis!
         alkaliCloud: 0,       // 0..1 pink phenolphthalein cloud at cathode
-        solFade: 0,           // 0..1 color fading (e.g. CuSO4 with inert anode)
+        solFade: 0,           // 0..1 color fading as colored ions deplete
         time: 0,
         bubbles: [],
         ions: [],
         electrons: []
       };
 
+      function initElectroInventory() {
+        const s = elState.solution;
+        elState.cu2Mol = (s === 'CuCl2' || s === 'CuSO4') ? 0.020 : 0;
+        elState.initCu2Mol = elState.cu2Mol;
+        elState.agMol = (s === 'AgNO3') ? 0.030 : 0;
+        elState.initAgMol = elState.agMol;
+        elState.clMol = (s === 'CuCl2') ? 0.040 : (s === 'NaCl' ? 0.035 : 0);
+        elState.initClMol = elState.clMol;
+        elState.fe2Mol = 0;
+        elState.anodeRemMol = 0.045;
+        elState.initAnodeMol = 0.045;
+        elState.prod = { anCu: 0, anFe: 0, anAg: 0, anCl2: 0, anO2: 0, catCu: 0, catAg: 0, catH2: 0 };
+        elState.plateColorLast = null;
+        elState.lastStageKey = '';
+      }
+
       const ELECTRO_ION_SPECS = {
         CuCl2: {
           cations: [{ sym: 'Cu²⁺', name: '铜离子', role: '向阴极 (-) 迁移并得电子析出紫红 Cu' }],
-          anions:  [{ sym: 'Cl⁻',  name: '氯离子', role: '向阳极 (+) 迁移并失电子生成 Cl₂↑' }]
+          anions:  [{ sym: 'Cl⁻',  name: '氯离子', role: '向阳极 (+) 迁移并失电子生成黄绿 Cl₂↑' }]
         },
         CuSO4: {
-          cations: [{ sym: 'Cu²⁺', name: '铜离子', role: '向阴极 (-) 迁移并得电子析出紫红 Cu' }, { sym: 'H⁺', name: '氢离子', role: '水电离产生，向阴极迁移' }],
-          anions:  [{ sym: 'SO₄²⁻', name: '硫酸根离子', role: '向阳极 (+) 迁移（惰性阳极由 H₂O 失电子放 O₂）' }]
+          cations: [{ sym: 'Cu²⁺', name: '铜离子', role: '向阴极 (-) 迁移并得电子析出紫红 Cu' }, { sym: 'H⁺', name: '氢离子', role: '水电离产生，Cu²⁺ 耗尽后在阴极放 H₂↑' }],
+          anions:  [{ sym: 'SO₄²⁻', name: '硫酸根离子', role: '向阳极 (+) 迁移（惰性阳极由 H₂O 失电子放 O₂↑）' }]
         },
         NaCl: {
           cations: [{ sym: 'Na⁺', name: '钠离子', role: '向阴极 (-) 迁移（水优先得电子放 H₂ 留 OH⁻）' }],
-          anions:  [{ sym: 'Cl⁻', name: '氯离子', role: '向阳极 (+) 迁移并失电子生成黄绿 Cl₂↑' }, { sym: 'OH⁻', name: '氢氧根离子', role: '阴极附近生成，遇酚酞变红' }]
+          anions:  [{ sym: 'Cl⁻', name: '氯离子', role: '向阳极 (+) 迁移并失电子生成黄绿 Cl₂↑' }, { sym: 'OH⁻', name: '氢氧根离子', role: '阴极附近生成，遇酚酞变红；Cl⁻ 耗尽后在阳极放 O₂↑' }]
         },
         H2SO4: {
           cations: [{ sym: 'H⁺', name: '氢离子', role: '向阴极 (-) 迁移并得电子生成 H₂↑' }],
@@ -8243,25 +8273,42 @@
         },
         AgNO3: {
           cations: [{ sym: 'Ag⁺', name: '银离子', role: '向阴极 (-) 迁移并得电子镀出银白 Ag' }],
-          anions:  [{ sym: 'NO₃⁻', name: '硝酸根离子', role: '向阳极 (+) 迁移（惰性阳极由 H₂O 失电子放 O₂）' }]
+          anions:  [{ sym: 'NO₃⁻', name: '硝酸根离子', role: '向阳极 (+) 迁移（惰性阳极由 H₂O 失电子放 O₂↑）' }]
         }
       };
 
       const ANODE_ION_SPEC = {
         Cu: { sym: 'Cu²⁺', name: '铜离子', role: '活性铜阳极失电子溶解进入溶液，向阴极迁移' },
-        Fe: { sym: 'Fe²⁺', name: '亚铁离子', role: '活性铁阳极失电子溶解进入溶液，向阴极迁移' },
+        Fe: { sym: 'Fe²⁺', name: '亚铁离子', role: '活性铁阳极失电子溶解进入溶液（水溶液中 H⁺ 优先于 Fe²⁺ 放电）' },
         Ag: { sym: 'Ag⁺', name: '银离子', role: '活性银阳极失电子溶解进入溶液，向阴极迁移' }
       };
 
       function getElectroIonMeta(idx, isCation) {
-        const spec = ELECTRO_ION_SPECS[elState.solution] || ELECTRO_ION_SPECS.CuCl2;
+        const s = elState.solution;
+        const EPS = 0.0001;
         if (isCation) {
-          if (elState.anode !== 'C' && ANODE_ION_SPEC[elState.anode] && idx % 3 === 0) {
-            return ANODE_ION_SPEC[elState.anode];
+          const cats = [];
+          if (elState.agMol > EPS) cats.push({ sym: 'Ag⁺', name: '银离子', role: '向阴极 (-) 迁移并优先得电子镀出银白 Ag' });
+          if (elState.cu2Mol > EPS) cats.push({ sym: 'Cu²⁺', name: '铜离子', role: '向阴极 (-) 迁移并得电子析出紫红 Cu' });
+          if (elState.fe2Mol > EPS) cats.push(ANODE_ION_SPEC.Fe);
+          if (s === 'NaCl') cats.push({ sym: 'Na⁺', name: '钠离子', role: '向阴极 (-) 迁移（水优先得电子放 H₂ 留 OH⁻）' });
+          if (cats.length === 0 || s === 'H2SO4' || (s === 'CuSO4' && elState.cu2Mol <= EPS) || (s === 'AgNO3' && elState.agMol <= EPS)) {
+            cats.push({ sym: 'H⁺', name: '氢离子', role: '当前阴极放电主力：得电子生成 H₂↑' });
           }
-          return spec.cations[idx % spec.cations.length];
+          if (elState.anode !== 'C' && elState.anodeRemMol > EPS && ANODE_ION_SPEC[elState.anode] && !cats.some(c => c.sym === ANODE_ION_SPEC[elState.anode].sym)) {
+            cats.push(ANODE_ION_SPEC[elState.anode]);
+          }
+          return cats[idx % cats.length];
+        } else {
+          const ans = [];
+          if (elState.clMol > EPS) ans.push({ sym: 'Cl⁻', name: '氯离子', role: '向阳极 (+) 迁移并失电子生成黄绿 Cl₂↑' });
+          if (s === 'CuSO4' || s === 'H2SO4') ans.push({ sym: 'SO₄²⁻', name: '硫酸根离子', role: '向阳极 (+) 迁移（惰性阳极由 H₂O 失电子放 O₂↑）' });
+          if (s === 'AgNO3') ans.push({ sym: 'NO₃⁻', name: '硝酸根离子', role: '向阳极 (+) 迁移（惰性阳极由 H₂O 失电子放 O₂↑）' });
+          if (s === 'NaCl' || ans.length === 0) {
+            ans.push({ sym: 'OH⁻', name: '氢氧根离子', role: elState.clMol <= EPS ? 'Cl⁻ 已耗尽，当前向阳极迁移并失电子放 O₂↑（遇酚酞变红）' : '阴极附近生成，遇酚酞变红' });
+          }
+          return ans[idx % ans.length];
         }
-        return spec.anions[idx % spec.anions.length];
       }
 
       for (let i = 0; i < 12; i++) {
@@ -8355,98 +8402,121 @@
       function getElectrochemistryRule() {
         const s = elState.solution;
         const an = elState.anode;
+        const EPS = 0.0001;
         let anodeEq = '', cathodeEq = '', totalEq = '';
         let anodeGas = null, cathodeGas = null;
-        let plateColor = null, makesCathodeOH = false, anodeDissolves = false, fadesBlue = false;
+        let plateColor = null, makesCathodeOH = false, anodeDissolves = false, isStage2Water = false;
+        let anodeMode = 'O2', cathodeMode = 'H2';
 
-        // 1. Anode (+) Oxidation: Active metal (Cu/Fe/Ag) oxidizes BEFORE anions!
-        if (an !== 'C') {
+        // 1. Anode (+) Oxidation: Active metal (Cu/Fe/Ag) oxidizes BEFORE anions (until rod depletes!)
+        if (an !== 'C' && elState.anodeRemMol > EPS) {
           anodeDissolves = true;
+          anodeMode = an;
           if (an === 'Cu') anodeEq = 'Cu - 2e⁻ = Cu²⁺（活性阳极溶解）';
           else if (an === 'Fe') anodeEq = 'Fe - 2e⁻ = Fe²⁺（活性阳极溶解）';
           else if (an === 'Ag') anodeEq = 'Ag - e⁻ = Ag⁺（活性阳极溶解）';
+        } else if (elState.clMol > EPS) {
+          // Inert Graphite Anode: Cl- discharges before OH-/H2O while Cl- remains!
+          anodeMode = 'Cl2';
+          anodeEq = '2Cl⁻ - 2e⁻ = Cl₂↑（黄绿色气体）';
+          anodeGas = 'rgba(190, 242, 100, 0.80)';
         } else {
-          // Inert Graphite Anode: Cl- discharges before OH-
-          if (s === 'CuCl2' || s === 'NaCl') {
-            anodeEq = '2Cl⁻ - 2e⁻ = Cl₂↑（黄绿色气体）';
-            anodeGas = 'rgba(190, 242, 100, 0.78)';
-          } else {
-            anodeEq = '2H₂O - 4e⁻ = O₂↑ + 4H⁺';
-            anodeGas = 'rgba(255, 255, 255, 0.82)';
-          }
+          anodeMode = 'O2';
+          anodeEq = (s === 'NaCl')
+            ? '4OH⁻ - 4e⁻ = O₂↑ + 2H₂O（Cl⁻已耗尽）'
+            : '2H₂O - 4e⁻ = O₂↑ + 4H⁺';
+          anodeGas = 'rgba(255, 255, 255, 0.86)';
         }
 
-        // 2. Cathode (-) Reduction: Ag+ > Cu2+ > H+
-        if (s === 'AgNO3' || an === 'Ag') {
+        // 2. Cathode (-) Reduction: Ag+ > Cu2+ > H+/H2O (real live ion-availability order!)
+        if (elState.agMol > EPS || (an === 'Ag' && elState.anodeRemMol > EPS)) {
+          cathodeMode = 'Ag';
           cathodeEq = 'Ag⁺ + e⁻ = Ag（析出银白镀层）';
           plateColor = '#f8fafc';
-        } else if (s === 'CuCl2' || s === 'CuSO4' || an === 'Cu') {
+        } else if (elState.cu2Mol > EPS || (an === 'Cu' && elState.anodeRemMol > EPS)) {
+          cathodeMode = 'Cu';
           cathodeEq = 'Cu²⁺ + 2e⁻ = Cu（析出紫红铜层）';
           plateColor = '#d97745';
-          if (an === 'C') fadesBlue = true;
         } else {
-          cathodeEq = '2H₂O + 2e⁻ = H₂↑ + 2OH⁻';
-          cathodeGas = 'rgba(224, 242, 254, 0.9)';
-          makesCathodeOH = (s === 'NaCl');
+          cathodeMode = 'H2';
+          cathodeEq = (s === 'H2SO4' || s === 'CuSO4' || s === 'AgNO3')
+            ? '2H⁺ + 2e⁻ = H₂↑（氢气气泡）'
+            : '2H₂O + 2e⁻ = H₂↑ + 2OH⁻';
+          cathodeGas = 'rgba(224, 242, 254, 0.92)';
+          makesCathodeOH = (s === 'NaCl' || s === 'CuCl2');
         }
 
-        // 3. Total Equation
-        if (an === 'Cu' && (s === 'CuSO4' || s === 'CuCl2')) {
-          totalEq = '精炼铜 / 电镀铜：阳极 Cu 溶解，阴极析出 Cu';
+        // 3. Total Equation (dynamically reflects Stage 1 vs Stage 2 water electrolysis!)
+        if (an !== 'C' && elState.anodeRemMol <= EPS) {
+          totalEq = `活性 ${an} 阳极已完全溶解耗尽（请重置或换电极）`;
+        } else if (an === 'Cu' && (s === 'CuSO4' || s === 'CuCl2')) {
+          totalEq = '精炼铜 / 电镀铜：阳极 Cu 溶解，阴极析出 Cu（Cu²⁺浓度恒定）';
         } else if (an === 'Ag' && s === 'AgNO3') {
-          totalEq = '电镀银：阳极 Ag 溶解，阴极均匀镀上亮银';
+          totalEq = '电镀银：阳极 Ag 溶解，阴极均匀镀上亮银（Ag⁺浓度恒定）';
+        } else if (an === 'C' && anodeMode === 'O2' && cathodeMode === 'H2' && s !== 'H2SO4') {
+          isStage2Water = true;
+          const stageNote = s === 'NaCl' ? '阶段二(Cl⁻耗尽·电解NaOH溶液)' : '阶段二(溶质耗尽·转电解水)';
+          totalEq = `${stageNote}：2H<sub>2</sub>O =(电解) 2H<sub>2</sub>↑ + O<sub>2</sub>↑`;
         } else if (an === 'C' && s === 'CuCl2') {
-          totalEq = 'CuCl<sub>2</sub> =(电解) Cu + Cl<sub>2</sub>↑';
+          totalEq = '阶段一：CuCl<sub>2</sub> =(电解) Cu + Cl<sub>2</sub>↑';
         } else if (an === 'C' && s === 'CuSO4') {
-          totalEq = '2CuSO<sub>4</sub> + 2H<sub>2</sub>O =(电解) 2Cu + O<sub>2</sub>↑ + 2H<sub>2</sub>SO<sub>4</sub>';
+          totalEq = '阶段一：2CuSO<sub>4</sub> + 2H<sub>2</sub>O =(电解) 2Cu + O<sub>2</sub>↑ + 2H<sub>2</sub>SO<sub>4</sub>';
         } else if (an === 'C' && s === 'NaCl') {
-          totalEq = '2NaCl + 2H<sub>2</sub>O =(电解) 2NaOH + H<sub>2</sub>↑ + Cl<sub>2</sub>↑';
+          totalEq = '阶段一：2NaCl + 2H<sub>2</sub>O =(电解) 2NaOH + H<sub>2</sub>↑ + Cl<sub>2</sub>↑';
         } else if (an === 'C' && s === 'H2SO4') {
           totalEq = '2H<sub>2</sub>O =(电解) 2H<sub>2</sub>↑ + O<sub>2</sub>↑';
         } else if (an === 'C' && s === 'AgNO3') {
-          totalEq = '4AgNO<sub>3</sub> + 2H<sub>2</sub>O =(电解) 4Ag + O<sub>2</sub>↑ + 4HNO<sub>3</sub>';
+          totalEq = '阶段一：4AgNO<sub>3</sub> + 2H<sub>2</sub>O =(电解) 4Ag + O<sub>2</sub>↑ + 4HNO<sub>3</sub>';
         } else {
-          totalEq = `活性 ${an} 阳极溶解 + 阴极还原`;
+          totalEq = `活性 ${an} 阳极溶解 + 阴极${cathodeMode === 'H2' ? '放 H₂↑' : '析出 ' + cathodeMode}`;
         }
 
-        return { anodeEq, cathodeEq, totalEq, anodeGas, cathodeGas, plateColor, makesCathodeOH, anodeDissolves, fadesBlue };
+        const stageKey = `${anodeMode}|${cathodeMode}|${isStage2Water ? 2 : 1}`;
+        return { anodeEq, cathodeEq, totalEq, anodeGas, cathodeGas, plateColor, makesCathodeOH, anodeDissolves, anodeMode, cathodeMode, isStage2Water, stageKey };
+      }
+
+      function fmtElectroGasVol(mol) {
+        const ml = mol * 22.4 * 1000;
+        return ml >= 1000 ? `${(ml / 1000).toFixed(2)}L` : `${Math.round(ml)}mL`;
       }
 
       function updateElectroCalcUI() {
         const ne = elState.electronMol;
+        const p = elState.prod;
+        const rule = getElectrochemistryRule();
         document.getElementById('elCalcQ').textContent = elState.chargeC >= 1000
           ? `${(elState.chargeC / 1000).toFixed(2)} kC`
           : `${Math.round(elState.chargeC)} C`;
         document.getElementById('elCalcNe').textContent = `${ne.toFixed(4)} mol`;
 
-        const s = elState.solution, an = elState.anode;
-        const vm = 22.4; // Standard STP molar volume 22.4 L/mol (high school textbook standard!)
-
-        // Anode quantitative result
+        // Anode quantitative result (exact integrated Faraday products, shows Stage 2 switch!)
         let aLbl = '阳极产物', aVal = '0';
-        if (an === 'Cu') {
-          const n = ne / 2; aLbl = '阳极溶 Cu'; aVal = `${n.toFixed(4)} mol · ${(n * 63.55).toFixed(2)}g`;
-        } else if (an === 'Fe') {
-          const n = ne / 2; aLbl = '阳极溶 Fe'; aVal = `${n.toFixed(4)} mol · ${(n * 55.85).toFixed(2)}g`;
-        } else if (an === 'Ag') {
-          const n = ne; aLbl = '阳极溶 Ag'; aVal = `${n.toFixed(4)} mol · ${(n * 107.87).toFixed(2)}g`;
-        } else if (s === 'CuCl2' || s === 'NaCl') {
-          const n = ne / 2; const ml = n * vm * 1000;
-          aLbl = '阳极 Cl₂'; aVal = `${n.toFixed(4)} mol · ${ml >= 1000 ? (ml/1000).toFixed(2)+'L' : Math.round(ml)+'mL'}`;
+        if (elState.anode === 'Cu') {
+          aLbl = '阳极溶 Cu'; aVal = `${p.anCu.toFixed(4)} mol · ${(p.anCu * 63.55).toFixed(2)}g`;
+        } else if (elState.anode === 'Fe') {
+          aLbl = '阳极溶 Fe'; aVal = `${p.anFe.toFixed(4)} mol · ${(p.anFe * 55.85).toFixed(2)}g`;
+        } else if (elState.anode === 'Ag') {
+          aLbl = '阳极溶 Ag'; aVal = `${p.anAg.toFixed(4)} mol · ${(p.anAg * 107.87).toFixed(2)}g`;
+        } else if (p.anCl2 > 0.00005 && p.anO2 > 0.00005) {
+          aLbl = '阳极 Cl₂+O₂'; aVal = `Cl₂ ${fmtElectroGasVol(p.anCl2)} · O₂ ${fmtElectroGasVol(p.anO2)}`;
+        } else if (rule.anodeMode === 'Cl2' || p.anCl2 > 0.00005) {
+          aLbl = '阳极 Cl₂'; aVal = `${p.anCl2.toFixed(4)} mol · ${fmtElectroGasVol(p.anCl2)}`;
         } else {
-          const n = ne / 4; const ml = n * vm * 1000;
-          aLbl = '阳极 O₂'; aVal = `${n.toFixed(4)} mol · ${ml >= 1000 ? (ml/1000).toFixed(2)+'L' : Math.round(ml)+'mL'}`;
+          aLbl = '阳极 O₂'; aVal = `${p.anO2.toFixed(4)} mol · ${fmtElectroGasVol(p.anO2)}`;
         }
 
-        // Cathode quantitative result
+        // Cathode quantitative result (exact integrated Faraday products, shows Stage 2 switch!)
         let cLbl = '阴极产物', cVal = '0';
-        if (s === 'AgNO3' || an === 'Ag') {
-          const n = ne; cLbl = '阴极析 Ag'; cVal = `${n.toFixed(4)} mol · ${(n * 107.87).toFixed(2)}g`;
-        } else if (s === 'CuCl2' || s === 'CuSO4' || an === 'Cu') {
-          const n = ne / 2; cLbl = '阴极析 Cu'; cVal = `${n.toFixed(4)} mol · ${(n * 63.55).toFixed(2)}g`;
+        if (p.catAg > 0.00005 && p.catH2 > 0.00005) {
+          cLbl = '阴极 Ag+H₂'; cVal = `Ag ${(p.catAg * 107.87).toFixed(2)}g · H₂ ${fmtElectroGasVol(p.catH2)}`;
+        } else if (p.catCu > 0.00005 && p.catH2 > 0.00005) {
+          cLbl = '阴极 Cu+H₂'; cVal = `Cu ${(p.catCu * 63.55).toFixed(2)}g · H₂ ${fmtElectroGasVol(p.catH2)}`;
+        } else if (rule.cathodeMode === 'Ag' || p.catAg > 0.00005) {
+          cLbl = '阴极析 Ag'; cVal = `${p.catAg.toFixed(4)} mol · ${(p.catAg * 107.87).toFixed(2)}g`;
+        } else if (rule.cathodeMode === 'Cu' || p.catCu > 0.00005) {
+          cLbl = '阴极析 Cu'; cVal = `${p.catCu.toFixed(4)} mol · ${(p.catCu * 63.55).toFixed(2)}g`;
         } else {
-          const n = ne / 2; const ml = n * vm * 1000;
-          cLbl = '阴极 H₂'; cVal = `${n.toFixed(4)} mol · ${ml >= 1000 ? (ml/1000).toFixed(2)+'L' : Math.round(ml)+'mL'}`;
+          cLbl = '阴极 H₂'; cVal = `${p.catH2.toFixed(4)} mol · ${fmtElectroGasVol(p.catH2)}`;
         }
 
         document.getElementById('elAnodeAmtLbl').textContent = aLbl;
@@ -8457,6 +8527,7 @@
 
       function updateElectroUI() {
         const rule = getElectrochemistryRule();
+        elState.lastStageKey = rule.stageKey;
         document.getElementById('elAnodeEq').innerHTML = formatChemEq(rule.anodeEq);
         document.getElementById('elCathodeEq').innerHTML = formatChemEq(rule.cathodeEq);
         document.getElementById('elTotalEq').innerHTML = formatChemEq(rule.totalEq);
@@ -8472,7 +8543,10 @@
         updateElectroCalcUI();
       }
 
-      function resetElectroProgress() {
+      function resetElectroProgress(fromSwitch = false) {
+        const wasOn = elState.powerOn;
+        // Real lab safety protocol: always disconnect DC power before swapping electrolyte or electrodes!
+        elState.powerOn = false;
         elState.elapsedSec = 0;
         elState.chargeC = 0;
         elState.electronMol = 0;
@@ -8481,7 +8555,13 @@
         elState.alkaliCloud = 0;
         elState.solFade = 0;
         elState.bubbles = [];
+        initElectroInventory();
+        electroInspectTip.classList.remove('show');
+        clearTimeout(electroInspectTimer);
         updateElectroUI();
+        if (fromSwitch && wasOn) {
+          showElectroInspectTip(eW * 0.5, eH * 0.44, '已自动安全断电并更换实验槽', '确认新组合的方程式与离子后，点击「通电」开始实验');
+        }
       }
 
       document.getElementById('elSolPills').addEventListener('click', (e) => {
@@ -8489,7 +8569,7 @@
         if (!btn) return;
         elState.solution = btn.dataset.sol;
         document.querySelectorAll('#elSolPills .e-pill').forEach(b => b.classList.toggle('active', b === btn));
-        resetElectroProgress();
+        resetElectroProgress(true);
       });
 
       document.getElementById('elAnodePills').addEventListener('click', (e) => {
@@ -8497,7 +8577,7 @@
         if (!btn) return;
         elState.anode = btn.dataset.anode;
         document.querySelectorAll('#elAnodePills .e-pill').forEach(b => b.classList.toggle('anode-active', b === btn));
-        resetElectroProgress();
+        resetElectroProgress(true);
       });
 
       document.getElementById('elCathodePills').addEventListener('click', (e) => {
@@ -8505,7 +8585,7 @@
         if (!btn) return;
         elState.cathode = btn.dataset.cathode;
         document.querySelectorAll('#elCathodePills .e-pill').forEach(b => b.classList.toggle('active', b === btn));
-        resetElectroProgress();
+        resetElectroProgress(true);
       });
 
       document.getElementById('electroVoltSlider').addEventListener('input', (e) => {
@@ -8514,6 +8594,10 @@
       });
 
       document.getElementById('electroPowerBtn').addEventListener('click', () => {
+        if (!elState.powerOn && elState.anode !== 'C' && elState.anodeRemMol <= 0.0001) {
+          showElectroInspectTip(eW * 0.5, eH * 0.44, '活性阳极已完全溶解', '请点击「重置」或更换阳极后再通电');
+          return;
+        }
         elState.powerOn = !elState.powerOn;
         updateElectroUI();
       });
@@ -8523,7 +8607,8 @@
         updateElectroUI();
       });
 
-      document.getElementById('electroResetBtn').addEventListener('click', resetElectroProgress);
+      document.getElementById('electroResetBtn').addEventListener('click', () => resetElectroProgress(false));
+      initElectroInventory();
       updateElectroUI();
 
       let lastETime = performance.now();
@@ -8546,38 +8631,104 @@
           const liqBot = elBounds.bot - 6;
 
           if (current > 0.02) {
-            // Real Faraday's Law: Q = I * t (with 30x lab time acceleration so moles climb visibly), n(e-) = Q / 96485
+            // Real Faraday's Law: Q = I * t (with 30x lab time acceleration so moles & stage transitions are clearly observable!)
             const ampNow = elState.voltage * 1.5;
             const dQ = ampNow * dt * 30.0;
+            const dNe = dQ / 96485.0;
             elState.elapsedSec += dt * 30.0;
             elState.chargeC += dQ;
-            elState.electronMol = elState.chargeC / 96485.0;
-            updateElectroCalcUI();
+            elState.electronMol += dNe;
 
-            if (rule.anodeDissolves) elState.anodeWear = Math.min(0.65, elState.anodeWear + current * dt * 0.055);
-            if (rule.plateColor) elState.cathodePlate = Math.min(1.0, elState.cathodePlate + current * dt * 0.085);
+            // Stepwise Stoichiometric Ion Consumption & Product Integration (Anode + Cathode)
+            if (rule.anodeMode === 'Cu') {
+              const dM = Math.min(dNe / 2, elState.anodeRemMol);
+              elState.anodeRemMol = Math.max(0, elState.anodeRemMol - dM);
+              elState.cu2Mol += dM;
+              elState.prod.anCu += dM;
+            } else if (rule.anodeMode === 'Fe') {
+              const dM = Math.min(dNe / 2, elState.anodeRemMol);
+              elState.anodeRemMol = Math.max(0, elState.anodeRemMol - dM);
+              elState.fe2Mol += dM;
+              elState.prod.anFe += dM;
+            } else if (rule.anodeMode === 'Ag') {
+              const dM = Math.min(dNe, elState.anodeRemMol);
+              elState.anodeRemMol = Math.max(0, elState.anodeRemMol - dM);
+              elState.agMol += dM;
+              elState.prod.anAg += dM;
+            } else if (rule.anodeMode === 'Cl2') {
+              const dCl = Math.min(dNe, elState.clMol);
+              elState.clMol = Math.max(0, elState.clMol - dCl);
+              elState.prod.anCl2 += dCl / 2;
+              const remNe = dNe - dCl;
+              if (remNe > 0) elState.prod.anO2 += remNe / 4;
+            } else {
+              elState.prod.anO2 += dNe / 4;
+            }
+
+            if (rule.cathodeMode === 'Ag') {
+              const dAg = Math.min(dNe, elState.agMol);
+              elState.agMol = Math.max(0, elState.agMol - dAg);
+              elState.prod.catAg += dAg;
+              elState.plateColorLast = '#f8fafc';
+              const remNe = dNe - dAg;
+              if (remNe > 0) elState.prod.catH2 += remNe / 2;
+            } else if (rule.cathodeMode === 'Cu') {
+              const dCu = Math.min(dNe / 2, elState.cu2Mol);
+              elState.cu2Mol = Math.max(0, elState.cu2Mol - dCu);
+              elState.prod.catCu += dCu;
+              elState.plateColorLast = '#d97745';
+              const remNe = dNe - dCu * 2;
+              if (remNe > 0) elState.prod.catH2 += remNe / 2;
+            } else {
+              elState.prod.catH2 += dNe / 2;
+            }
+
+            // Visual wear, plating, color fade & alkali cloud driven directly by REAL moles!
+            if (elState.anode !== 'C') {
+              elState.anodeWear = Math.min(0.82, (1 - elState.anodeRemMol / elState.initAnodeMol) * 0.82);
+              if (elState.anodeRemMol <= 0.0001) {
+                elState.powerOn = false;
+                updateElectroUI();
+                showElectroInspectTip(anX, (liqTop + liqBot) * 0.45, `活性 ${elState.anode} 阳极已完全溶解`, '已自动断电，可点击「重置」更换新电极');
+              }
+            }
+            const platedMol = elState.prod.catCu + elState.prod.catAg * 0.65;
+            elState.cathodePlate = Math.min(1.0, platedMol / 0.020);
             if (rule.makesCathodeOH) elState.alkaliCloud = Math.min(1.0, elState.alkaliCloud + current * dt * 0.14);
-            if (rule.fadesBlue) elState.solFade = Math.min(0.75, elState.solFade + current * dt * 0.04);
+            if (elState.initCu2Mol > 0) {
+              elState.solFade = Math.max(0, Math.min(0.95, 1 - elState.cu2Mol / elState.initCu2Mol));
+            }
+
+            // Detect automatic transition from Stage 1 (Solute) -> Stage 2 (Water Electrolysis)!
+            const nextRule = getElectrochemistryRule();
+            if (nextRule.stageKey !== elState.lastStageKey) {
+              updateElectroUI();
+              if (nextRule.isStage2Water) {
+                showElectroInspectTip(eW * 0.5, liqTop + 34, '进入阶段二 · 溶质已耗尽', '自动转为电解水：阴极放 H₂↑，阳极放 O₂↑');
+              }
+            } else {
+              updateElectroCalcUI();
+            }
 
             // Spawn Anode bubbles (O2 or Cl2)
-            if (rule.anodeGas && Math.random() < current * dt * 16) {
+            if (nextRule.anodeGas && Math.random() < current * dt * 16) {
               elState.bubbles.push({
                 x: anX + (Math.random() - 0.5) * 18,
                 y: liqTop + 18 + Math.random() * (liqBot - liqTop - 36),
                 vy: -(48 + Math.random() * 54),
                 r: 1.8 + Math.random() * 2.8,
-                color: rule.anodeGas
+                color: nextRule.anodeGas
               });
             }
-            // Spawn Cathode bubbles (H2 — 2x rate vs O2 in water electrolysis!)
-            const h2Mult = (elState.solution === 'H2SO4' && elState.anode === 'C') ? 32 : 22;
-            if (rule.cathodeGas && Math.random() < current * dt * h2Mult) {
+            // Spawn Cathode bubbles (H2 — 2x volume rate vs O2 during water electrolysis!)
+            const h2Mult = (nextRule.anodeMode === 'O2' && nextRule.cathodeMode === 'H2') ? 32 : 22;
+            if (nextRule.cathodeGas && Math.random() < current * dt * h2Mult) {
               elState.bubbles.push({
                 x: catX + (Math.random() - 0.5) * 18,
                 y: liqTop + 18 + Math.random() * (liqBot - liqTop - 36),
                 vy: -(54 + Math.random() * 62),
                 r: 1.8 + Math.random() * 3.0,
-                color: rule.cathodeGas
+                color: nextRule.cathodeGas
               });
             }
 
@@ -8609,13 +8760,20 @@
           // Render Electrolytic Cell
           eCtx.clearRect(0, 0, eW, eH);
 
-          // 1. Electrolyte Liquid with gentle wave
-          const baseCol = EL_SOL_BASE_COLOR[elState.solution] || [150, 160, 172, 0.12];
+          // 1. Electrolyte Liquid with gentle wave (tints blue if Cu anode dissolves, pale green if Fe anode dissolves, fades as Cu2+ depletes!)
+          let baseCol = EL_SOL_BASE_COLOR[elState.solution] || [150, 160, 172, 0.12];
+          if (elState.initCu2Mol === 0 && elState.cu2Mol > 0.0005) {
+            const k = Math.min(1, elState.cu2Mol / 0.015);
+            baseCol = [Math.round(150 + (32 - 150) * k), Math.round(160 + (160 - 160) * k), Math.round(172 + (255 - 172) * k), 0.12 + 0.40 * k];
+          } else if (elState.fe2Mol > 0.0005 && elState.cu2Mol <= 0.002) {
+            const k = Math.min(1, elState.fe2Mol / 0.015);
+            baseCol = [Math.round(150 + (110 - 150) * k), Math.round(160 + (214 - 160) * k), Math.round(172 + (156 - 172) * k), 0.12 + 0.32 * k];
+          }
           const fade = elState.solFade;
-          const lr = Math.round(baseCol[0] + (190 - baseCol[0]) * fade);
-          const lg = Math.round(baseCol[1] + (220 - baseCol[1]) * fade);
-          const lb = Math.round(baseCol[2] + (248 - baseCol[2]) * fade);
-          const la = baseCol[3] * (1 - fade * 0.45);
+          const lr = Math.round(baseCol[0] + (150 - baseCol[0]) * fade);
+          const lg = Math.round(baseCol[1] + (160 - baseCol[1]) * fade);
+          const lb = Math.round(baseCol[2] + (172 - baseCol[2]) * fade);
+          const la = baseCol[3] + (0.12 - baseCol[3]) * fade;
 
           eCtx.beginPath();
           eCtx.moveTo(0, liqTop);
@@ -8761,15 +8919,15 @@
           eCtx.fillStyle = catGrad;
           eCtx.fillRect(catX - catW / 2, rodTop, catW, rodH);
 
-          // Metal Plating Layer growing on submerged part of Cathode!
-          // Deposit fades in and thickens gradually (no sudden appearance)
-          if (rule.plateColor && elState.cathodePlate > 0.001) {
+          // Metal Plating Layer growing on submerged part of Cathode (stays visible even after entering Stage 2 water electrolysis!)
+          const activePlateColor = rule.plateColor || elState.plateColorLast;
+          if (activePlateColor && elState.cathodePlate > 0.001) {
             const pp = elState.cathodePlate;
             const t = Math.min(1, pp / 0.5);
             const extra = pp * 7.5;
             eCtx.save();
             eCtx.globalAlpha = t * t * (3 - 2 * t);
-            eCtx.fillStyle = rule.plateColor;
+            eCtx.fillStyle = activePlateColor;
             eCtx.fillRect(catX - catW / 2 - extra, liqTop + 2, catW + extra * 2, rodTop + rodH - liqTop + extra * 0.5);
             eCtx.restore();
           }
