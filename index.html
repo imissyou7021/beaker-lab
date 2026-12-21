@@ -189,20 +189,20 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      min-width: 24px;
-      padding: 10px 5px;
+      min-width: 28px;
+      padding: 12px 6px;
       background: rgba(245, 247, 250, 0.96);
       color: var(--ink-2);
       border: 1px solid var(--hair-2);
       box-shadow: var(--shadow-ctrl);
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 600;
       letter-spacing: 1px;
       writing-mode: vertical-rl;
       cursor: pointer;
       transition: background-color 0.12s;
     }
-    .page-switch-pill .ic { width: 12px; height: 12px; color: var(--accent); }
+    .page-switch-pill .ic { width: 14px; height: 14px; color: var(--accent); }
     .page-switch-pill:active { background-color: var(--press); }
     .page-switch-pill.to-apparatus, .page-switch-pill.to-electro, .page-switch-pill.to-nuclear {
       right: 0;
@@ -219,14 +219,14 @@
        CONTROLS · buttons, readout pills, chips (one family)
        ================================================================== */
     .ctrl-btn, .temp-pill {
-      height: 38px;
-      min-height: 38px;
+      height: 40px;
+      min-height: 40px;
       padding: 0 9px;
       border-radius: var(--r);
       border: 1px solid var(--hair);
       background: #ffffff;
       color: var(--ink);
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 600;
       letter-spacing: 0;
       display: inline-flex;
@@ -240,8 +240,8 @@
     }
     .ctrl-btn:active, .temp-pill:active { transform: scale(0.97); background-color: var(--press); }
 
-    .ctrl-btn.icon-only { width: 38px; min-width: 38px; padding: 0; }
-    .ctrl-btn.icon-only .ic { width: 18px; height: 18px; vertical-align: middle; }
+    .ctrl-btn.icon-only { width: 39px; min-width: 39px; padding: 0; }
+    .ctrl-btn.icon-only .ic { width: 19px; height: 19px; vertical-align: middle; }
 
     .ctrl-btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
     .ctrl-btn.primary:active { background: var(--accent-press); }
@@ -254,13 +254,13 @@
     .temp-pill {
       background: var(--panel-glass);
       border-color: var(--hair);
-      font-size: 13px;
+      font-size: 14.5px;
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
     }
-    .temp-pill .ic { width: 15px; height: 15px; color: var(--ink-3); }
-    .temp-pill .ic.ic-s { width: 12px; height: 12px; }
-    .temp-pill .unit { font-size: 10.5px; color: var(--ink-3); font-weight: 500; margin-left: 1px; }
+    .temp-pill .ic { width: 16px; height: 16px; color: var(--ink-3); }
+    .temp-pill .ic.ic-s { width: 13px; height: 13px; }
+    .temp-pill .unit { font-size: 12px; color: var(--ink-3); font-weight: 500; margin-left: 1px; }
     .temp-pill .sep { color: var(--ink-4); margin: 0 3px; }
     .temp-pill.hot { color: var(--alert); border-color: rgba(198, 42, 34, 0.42); background: var(--alert-tint); }
     .temp-pill.hot .ic { color: var(--alert); }
@@ -268,9 +268,9 @@
     span.temp-pill { cursor: default; }
     span.temp-pill:active { transform: none; background-color: var(--panel-glass); }
     #electroAmpPill, #nucStatusPill { padding: 0 10px; font-weight: 600; }
-    #electroVoltDisp, #electroAmpDisp { font-size: 14px; font-weight: 600; line-height: 1; color: var(--ink); }
-    #electroAmpPill .unit { font-size: 11px; }
-    #nucStatusTxt { font-size: 12.5px; }
+    #electroVoltDisp, #electroAmpDisp { font-size: 15.5px; font-weight: 600; line-height: 1; color: var(--ink); }
+    #electroAmpPill .unit { font-size: 12.5px; }
+    #nucStatusTxt { font-size: 14px; }
 
     /* ==================================================================
        PAGE 0 · BEAKER (pure white immersive bench)
@@ -327,76 +327,76 @@
       padding-bottom: 8px;
       margin-bottom: 8px;
       border-bottom: 1px solid var(--hair);
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 600;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       color: var(--ink-2);
     }
     .seal-tag {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      min-height: 32px;
+      min-height: 34px;
       padding: 0 10px;
       border-radius: var(--r-s);
       border: 1px solid var(--hair);
       background: #ffffff;
       color: var(--accent);
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
     .seal-tag:active { background: var(--press); }
-    .seal-tag .ic { width: 14px; height: 14px; }
+    .seal-tag .ic { width: 15px; height: 15px; }
     .inv-section {
-      margin: 8px 0 5px;
-      padding-top: 7px;
+      margin: 9px 0 6px;
+      padding-top: 8px;
       border-top: 1px solid var(--hair);
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.4px;
       color: var(--ink-3);
     }
     .inv-section:first-child { margin-top: 0; padding-top: 0; border-top: none; }
     .explosive-alert {
       margin-bottom: 8px;
-      padding: 6px 9px;
+      padding: 7px 10px;
       border-radius: var(--r-s);
       background: var(--alert-tint);
       border: 1px solid rgba(198, 42, 34, 0.4);
       color: var(--alert);
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 600;
       text-align: center;
     }
-    .explosive-alert .ic { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
-    .air-row { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font-size: 11px; }
+    .explosive-alert .ic { width: 15px; height: 15px; margin-right: 4px; vertical-align: -2px; }
+    .air-row { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-size: 13px; }
     .air-row:last-child { margin-bottom: 0; }
     .air-label {
       flex-shrink: 0;
-      min-width: 52px;
-      max-width: 82px;
+      min-width: 60px;
+      max-width: 96px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       color: var(--ink-2);
       font-weight: 500;
-      font-size: 11px;
+      font-size: 13px;
     }
-    .air-bar-bg { flex: 1; min-width: 24px; height: 3px; border-radius: 1px; background: #e6e9ee; overflow: hidden; }
-    .air-bar-fill { height: 100%; border-radius: 1px; transition: width 0.2s ease; }
-    .air-pct { flex-shrink: 0; text-align: right; color: var(--ink); font-weight: 500; font-size: 10px; white-space: nowrap; }
-    .ion-chip-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .air-bar-bg { flex: 1; min-width: 20px; height: 4px; border-radius: 2px; background: #e6e9ee; overflow: hidden; }
+    .air-bar-fill { height: 100%; border-radius: 2px; transition: width 0.2s ease; }
+    .air-pct { flex-shrink: 0; text-align: right; color: var(--ink); font-weight: 500; font-size: 12px; white-space: nowrap; }
+    .ion-chip-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
     .ion-chip {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
+      gap: 5px;
+      padding: 3px 9px;
       border-radius: var(--r-xs);
       border: 1px solid var(--hair);
       background: #ffffff;
-      font-size: 10.5px;
+      font-size: 12.5px;
       line-height: 1.35;
       color: var(--ink);
     }
@@ -430,20 +430,20 @@
     .equation-card.empty-state { display: none; }
     .eq-top-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 4px; }
     .eq-badge {
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: var(--r-xs);
       background: #eceff3;
       color: var(--ink-2);
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.4px;
     }
     .eq-badge.active { background: var(--accent-tint); color: var(--accent); }
     .eq-badge.warn { background: #fdf5e2; color: #8a5a00; }
     .eq-badge.done { background: #e9f4ed; color: #1d6b3c; }
     .eq-badge.fire { background: #fdeceb; color: var(--alert); }
     .eq-formula {
-      font-size: 15.5px;
+      font-size: 18px;
       font-weight: 600;
       line-height: 1.35;
       letter-spacing: 0.2px;
@@ -452,8 +452,8 @@
     }
     .eq-formula sub { font-size: 0.72em; vertical-align: -0.22em; }
     .eq-formula sup { font-size: 0.72em; vertical-align: 0.35em; }
-    .eq-desc { margin-top: 3px; font-size: 11.5px; line-height: 1.4; color: var(--ink-3); }
-    .eq-empty { font-size: 12.5px; color: var(--ink-3); }
+    .eq-desc { margin-top: 4px; font-size: 13.5px; line-height: 1.42; color: var(--ink-2); }
+    .eq-empty { font-size: 14px; color: var(--ink-3); }
 
     /* PEP chemistry textbook equation: condition stacked over / under the double bar */
     .chem-eq {
@@ -464,26 +464,26 @@
       vertical-align: middle;
       margin: 0 5px;
       line-height: 1.05;
-      min-width: 26px;
+      min-width: 28px;
     }
     .chem-eq .eq-top {
       padding: 0 3px 2px;
-      font-size: 0.62em;
+      font-size: 0.68em;
       font-weight: 600;
       color: var(--accent);
       white-space: nowrap;
     }
     .chem-eq .eq-bar {
       width: 100%;
-      min-width: 24px;
-      height: 3.5px;
-      border-top: 1.5px solid currentColor;
-      border-bottom: 1.5px solid currentColor;
+      min-width: 26px;
+      height: 4px;
+      border-top: 1.6px solid currentColor;
+      border-bottom: 1.6px solid currentColor;
       box-sizing: border-box;
     }
     .chem-eq .eq-bot {
       padding: 2px 3px 0;
-      font-size: 0.58em;
+      font-size: 0.64em;
       font-weight: 600;
       color: var(--accent);
       white-space: nowrap;
@@ -496,21 +496,21 @@
       z-index: 22;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      height: 38px;
-      min-height: 38px;
-      padding: 0 12px;
+      gap: 6px;
+      height: 42px;
+      min-height: 42px;
+      padding: 0 14px;
       background: rgba(245, 247, 250, 0.96);
       color: var(--ink-2);
       border: 1px solid var(--hair-2);
       box-shadow: var(--shadow-ctrl);
-      font-size: 12.5px;
+      font-size: 14.5px;
       font-weight: 600;
       letter-spacing: 0.4px;
       cursor: pointer;
       transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
     }
-    .coil-tab .ic { width: 16px; height: 16px; }
+    .coil-tab .ic { width: 18px; height: 18px; }
     .coil-tab.left { left: 0; border-left: none; border-radius: 0 var(--r) var(--r) 0; }
     .coil-tab.right { right: 0; border-right: none; border-radius: var(--r) 0 0 var(--r); }
     .coil-tab:active { background-color: var(--press); }
@@ -525,11 +525,11 @@
     .inspect-tip {
       position: absolute;
       z-index: 34;
-      max-width: min(86vw, 310px);
-      padding: 8px 12px;
+      max-width: min(88vw, 330px);
+      padding: 9px 14px;
       text-align: center;
       white-space: normal;
-      line-height: 1.38;
+      line-height: 1.4;
       background: #0f172a;
       border: 1.5px solid rgba(255, 255, 255, 0.28);
       border-radius: var(--r);
@@ -541,22 +541,22 @@
       transition: opacity 0.18s ease, transform 0.18s ease;
     }
     .inspect-tip.show { opacity: 1; transform: translate(-50%, -125%) scale(1); }
-    .inspect-title { font-size: 13.5px; font-weight: 700; color: #ffffff; letter-spacing: 0.1px; }
+    .inspect-title { font-size: 15.5px; font-weight: 700; color: #ffffff; letter-spacing: 0.1px; }
     .inspect-title sub { font-size: 0.72em; vertical-align: -0.2em; }
     .inspect-title sup { font-size: 0.72em; vertical-align: 0.35em; }
-    .inspect-sub { margin-top: 3px; font-size: 11px; font-weight: 500; color: #cbd5e1; word-break: break-word; }
+    .inspect-sub { margin-top: 3px; font-size: 13px; font-weight: 500; color: #e2e8f0; word-break: break-word; }
 
     .toast {
       position: absolute;
       left: 50%;
-      bottom: calc(var(--safe-bottom) + 58px);
+      bottom: calc(var(--safe-bottom) + 62px);
       z-index: 70;
       max-width: calc(100vw - 24px);
-      padding: 8px 14px;
+      padding: 9px 15px;
       border-radius: var(--r-s);
-      background: rgba(14, 21, 32, 0.9);
+      background: rgba(14, 21, 32, 0.92);
       color: #ffffff;
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
@@ -627,13 +627,13 @@
       overflow: hidden;
     }
     .seg-btn {
-      min-height: 34px;
+      min-height: 36px;
       padding: 0 2px;
       border: none;
       border-radius: 7px;
       background: transparent;
       color: var(--ink-3);
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 500;
       text-align: center;
       white-space: nowrap;
@@ -650,13 +650,13 @@
     }
     .sheet-close {
       flex-shrink: 0;
-      min-height: 38px;
-      padding: 0 11px;
+      min-height: 40px;
+      padding: 0 12px;
       border-radius: var(--r);
       border: 1px solid var(--hair);
       background: #ffffff;
       color: var(--ink);
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -709,11 +709,11 @@
     .ptable-hint { display: none; }
     .ptable-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; scrollbar-width: none; }
     .ptable-scroll::-webkit-scrollbar { display: none; }
-    .ptable-grid { display: grid; grid-template-columns: repeat(18, 46px); gap: 3px; width: max-content; }
+    .ptable-grid { display: grid; grid-template-columns: repeat(18, 54px); gap: 4px; width: max-content; }
     .pt-cell {
       position: relative;
-      height: 54px;
-      padding: 3px 3px 4px;
+      height: 64px;
+      padding: 4px 3px 5px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -726,10 +726,10 @@
       transition: filter 0.1s;
     }
     .pt-cell:active { filter: brightness(0.94); }
-    .pt-z { align-self: flex-start; padding-left: 1px; font-size: 8.5px; line-height: 1; font-weight: 500; color: var(--ink-3); }
-    .pt-sym { font-size: 16px; font-weight: 600; line-height: 1.05; color: var(--ink); }
-    .pt-name { font-size: 9.5px; line-height: 1; color: var(--ink-2); }
-    .pt-state { position: absolute; top: 3px; right: 3px; font-size: 8px; font-weight: 500; color: var(--ink-3); }
+    .pt-z { align-self: flex-start; padding-left: 1px; font-size: 10.5px; line-height: 1; font-weight: 600; color: var(--ink-3); }
+    .pt-sym { font-size: 19px; font-weight: 700; line-height: 1.05; color: var(--ink); }
+    .pt-name { font-size: 12px; line-height: 1; font-weight: 500; color: var(--ink-2); }
+    .pt-state { position: absolute; top: 3px; right: 3px; font-size: 10px; font-weight: 600; color: var(--ink-3); }
     .pt-cat-alkali     { background: #fbeceb; border-color: #ecc9c6; }
     .pt-cat-alkaline   { background: #fcf0e4; border-color: #edd3b8; }
     .pt-cat-transition { background: #ebf1f8; border-color: #c9d7e8; }
@@ -751,7 +751,7 @@
     }
     .reagent-card:active, .preset-card:active { transform: scale(0.97); background: var(--panel); border-color: var(--hair-2); }
     .reagent-card {
-      min-height: 82px;
+      min-height: 88px;
       padding: 9px 5px 8px;
       display: flex;
       flex-direction: column;
@@ -762,22 +762,22 @@
     }
     .reagent-visual { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
     .reagent-visual svg { width: 44px; height: 44px; overflow: visible; filter: drop-shadow(0 2px 3px rgba(14, 21, 32, 0.16)); }
-    .reagent-formula { font-size: 15px; font-weight: 600; line-height: 1.15; letter-spacing: 0.2px; color: var(--ink); }
-    .reagent-name { font-size: 10.5px; line-height: 1.25; color: var(--ink-3); }
+    .reagent-formula { font-size: 17px; font-weight: 600; line-height: 1.15; letter-spacing: 0.2px; color: var(--ink); }
+    .reagent-name { font-size: 12.5px; line-height: 1.25; color: var(--ink-2); }
     .preset-card {
-      padding: 10px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 4px;
+      gap: 5px;
       text-align: left;
     }
     .preset-top { display: flex; align-items: center; gap: 8px; width: 100%; }
-    .preset-icon { display: inline-flex; font-size: 18px; color: var(--accent); }
-    .preset-icon .ic { width: 18px; height: 18px; }
-    .preset-title { font-size: 13px; font-weight: 600; color: var(--ink); }
-    .preset-tag { font-family: var(--mono); font-size: 10.5px; color: var(--accent); }
-    .preset-sub { font-size: 10.5px; line-height: 1.35; color: var(--ink-3); }
+    .preset-icon { display: inline-flex; font-size: 19px; color: var(--accent); }
+    .preset-icon .ic { width: 19px; height: 19px; }
+    .preset-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .preset-tag { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+    .preset-sub { font-size: 12.5px; line-height: 1.38; color: var(--ink-3); }
 
     /* onboarding guide (kept in DOM, hidden for free exploration) */
     .guide-overlay {
@@ -830,10 +830,10 @@
     }
 
     /* equation / status card */
-    .electro-eq-card { padding: 7px 10px; font-size: 12px; line-height: 1.5; }
+    .electro-eq-card { padding: 7px 10px; font-size: 13.5px; line-height: 1.48; }
     .electro-eq-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
     .electro-eq-row + .electro-eq-row { border-top: 1px solid #eef0f3; }
-    .electro-eq-tag { flex-shrink: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.4px; color: var(--accent); }
+    .electro-eq-tag { flex-shrink: 0; font-size: 12.5px; font-weight: 600; letter-spacing: 0.3px; color: var(--accent); }
     .electro-eq-tag.anode { color: var(--alert); }
     .electro-eq-tag.cathode { color: var(--accent); }
     .electro-eq-tag.total { color: var(--ink-3); }
@@ -843,12 +843,12 @@
       white-space: nowrap;
       scrollbar-width: none;
       text-align: right;
-      font-size: 12.5px;
+      font-size: 14.5px;
       font-weight: 600;
       color: var(--ink);
     }
     .electro-eq-val::-webkit-scrollbar { display: none; }
-    .eq-hint { margin-top: 2px; font-size: 11px; line-height: 1.35; color: var(--ink-3); }
+    .eq-hint { margin-top: 3px; font-size: 12.5px; line-height: 1.38; color: var(--ink-3); }
 
     /* quantitative readout strip (Faraday / reactor) */
     .electro-calc-card {
@@ -863,18 +863,18 @@
       flex-direction: column;
       align-items: flex-start;
       justify-content: flex-start;
-      gap: 1px;
+      gap: 2px;
       min-width: 0;
       padding: 0 10px;
       white-space: nowrap;
     }
     .calc-cell:nth-child(even) { border-left: 1px solid var(--hair); }
-    .calc-k { font-size: 9.5px; font-weight: 500; letter-spacing: 0.5px; color: var(--ink-3); }
-    .calc-v { font-size: 14px; font-weight: 600; line-height: 1.15; color: var(--ink); }
+    .calc-k { font-size: 11.5px; font-weight: 500; letter-spacing: 0.3px; color: var(--ink-3); }
+    .calc-v { font-size: 15.5px; font-weight: 600; line-height: 1.15; color: var(--ink); }
     .calc-v.cyan { color: var(--accent); }
     .calc-v.red { color: var(--alert); }
     .calc-v.gold { color: var(--ink); }
-    #nucStat4Val { font-size: 13px; }
+    #nucStat4Val { font-size: 14.5px; }
 
     /* single-row horizontal-scroll control dock */
     .electro-dock {
@@ -898,12 +898,12 @@
     .electro-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 6px; }
     .electro-lbl {
       flex-shrink: 0;
-      min-width: 42px;
+      min-width: 48px;
       white-space: nowrap;
-      font-size: 10.5px;
-      font-weight: 500;
-      letter-spacing: 0.4px;
-      color: var(--ink-3);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      color: var(--ink-2);
     }
     .electro-pills {
       flex: 1;
@@ -922,32 +922,32 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      height: 32px;
-      min-height: 32px;
-      padding: 0 9px;
+      height: 35px;
+      min-height: 35px;
+      padding: 0 11px;
       border-radius: var(--r-s);
       border: 1px solid var(--hair);
       background: #ffffff;
       color: var(--ink-2);
-      font-size: 11.5px;
+      font-size: 13.5px;
       font-weight: 500;
       white-space: nowrap;
       cursor: pointer;
       transition: transform 0.08s ease, background-color 0.12s, border-color 0.12s, color 0.12s;
     }
-    .e-pill .ic { width: 13px; height: 13px; }
+    .e-pill .ic { width: 14px; height: 14px; }
     .e-pill:active { transform: scale(0.97); background-color: var(--press); }
     .e-pill.active { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
     .e-pill.anode-active { background: var(--alert); border-color: var(--alert); color: #ffffff; font-weight: 600; }
     .slider-val {
       flex-shrink: 0;
-      min-width: 48px;
+      min-width: 54px;
       text-align: right;
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 600;
       color: var(--ink);
     }
-    #nucTempTxt { min-width: 64px; }
+    #nucTempTxt { min-width: 72px; }
 
     /* graduated-rule range slider */
     .e-slider, input[type="range"] {
@@ -1002,22 +1002,22 @@
     }
     .flame-modal.open { display: flex; }
     .flame-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .flame-title { display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; letter-spacing: 0.3px; color: var(--ink); }
-    .flame-title .ic { width: 18px; height: 18px; margin-right: 7px; color: var(--accent); }
+    .flame-title { display: inline-flex; align-items: center; font-size: 17px; font-weight: 600; letter-spacing: 0.2px; color: var(--ink); }
+    .flame-title .ic { width: 19px; height: 19px; margin-right: 7px; color: var(--accent); }
     .flame-info-card {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      padding: 7px 10px;
+      padding: 8px 11px;
       background: #ffffff;
       border: 1px solid var(--hair);
       border-radius: var(--r-l);
     }
-    .flame-info-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
-    #flameWaveBadge { flex-shrink: 0; font-size: 11px; font-weight: 500; color: var(--accent); }
+    .flame-info-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 600; }
+    #flameWaveBadge { flex-shrink: 0; font-size: 12.5px; font-weight: 500; color: var(--accent); }
     .flame-info-sub { display: none; }
-    .flame-spectrum-wrap { display: flex; align-items: center; gap: 6px; margin-top: 1px; }
-    .flame-spec-lbl { font-family: var(--mono); font-size: 9.5px; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
+    .flame-spectrum-wrap { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .flame-spec-lbl { font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
     .flame-spectrum-bar {
       position: relative;
       flex: 1;
@@ -1076,21 +1076,21 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      height: 40px;
-      min-height: 40px;
+      height: 42px;
+      min-height: 42px;
       padding: 0 6px;
       border-radius: var(--r);
       border: 1px solid var(--hair);
       background: #ffffff;
       color: var(--ink);
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
       box-shadow: var(--shadow-ctrl);
       transition: transform 0.08s ease, background-color 0.12s, border-color 0.12s;
     }
-    .flame-act-btn .ic { width: 14px; height: 14px; }
+    .flame-act-btn .ic { width: 15px; height: 15px; }
     .flame-act-btn:active { transform: scale(0.97); background-color: var(--press); }
     .flame-act-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
     #flameCobaltBtn.active { background: var(--cobalt); border-color: var(--cobalt); }
@@ -1100,7 +1100,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 5px;
-      max-height: 30%;
+      max-height: 31%;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       padding-bottom: 2px;
@@ -1110,7 +1110,7 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      min-height: 48px;
+      min-height: 54px;
       padding: 6px 2px;
       border-radius: var(--r-s);
       border: 1px solid var(--hair);
@@ -1120,51 +1120,57 @@
     }
     .flame-el-btn:active { transform: scale(0.97); background: var(--press); }
     .flame-el-btn.active { border-color: var(--accent); background: #f2f6fb; box-shadow: inset 0 0 0 1px var(--accent); }
-    .flame-dot { width: 18px; height: 5px; border-radius: 1px; border: 1px solid rgba(14, 21, 32, 0.14); }
-    .flame-el-sym { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink); }
-    .flame-el-col { font-size: 9px; font-weight: 500; color: var(--ink-3); }
+    .flame-dot { width: 22px; height: 6px; border-radius: 1px; border: 1px solid rgba(14, 21, 32, 0.14); }
+    .flame-el-sym { font-family: var(--mono); font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .flame-el-col { font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
 
     /* ==================================================================
-       RESPONSIVE · iPhone SE / mini / 12 / 13 / 14  ≤ 392 px
+       RESPONSIVE · standard iPhones SE / mini / 12–16 / 16 Pro  ≤ 405 px
        ================================================================== */
-    @media (max-width: 392px) {
+    @media (max-width: 405px) {
       .top-overlay, .electro-top {
         padding-left: max(6px, var(--safe-left));
         padding-right: max(6px, var(--safe-right));
       }
       .top-bar, .electro-bar, .status-group, .action-group { gap: 3px; }
       .ctrl-btn, .temp-pill, #electroAmpPill, #nucStatusPill {
-        height: 36px;
-        min-height: 36px;
-        padding: 0 7px;
-        font-size: 12px;
+        height: 39px;
+        min-height: 39px;
+        padding: 0 6.5px;
+        font-size: 13.2px;
       }
-      .ctrl-btn.icon-only { width: 35px; min-width: 35px; padding: 0; }
+      .ctrl-btn.icon-only { width: 36px; min-width: 36px; padding: 0; }
       .electro-bar .ctrl-btn .ic { display: none; }
-      #electroVoltDisp, #electroAmpDisp { font-size: 13px; }
-      .flame-act-btn { font-size: 11px; padding: 0 4px; gap: 3px; }
+      #electroVoltDisp, #electroAmpDisp { font-size: 14.5px; }
+      #nucStatusTxt { font-size: 13.2px; }
+      .flame-act-btn { font-size: 12.5px; padding: 0 4px; gap: 3px; }
       .flame-act-btn .ic { display: none; }
     }
+    @media (max-width: 380px) {
+      .ctrl-btn, .temp-pill, #electroAmpPill, #nucStatusPill { padding: 0 5.5px; font-size: 12.8px; }
+      .ctrl-btn.icon-only { width: 34px; min-width: 34px; }
+    }
 
-    /* Plus / Pro Max  ≥ 414 px : full 40 px HIG touch targets */
+    /* Plus / Pro Max  ≥ 414 px : generous HIG touch targets & larger type */
     @media (min-width: 414px) {
-      .ctrl-btn, .temp-pill { height: 40px; min-height: 40px; }
-      .ctrl-btn.icon-only { width: 40px; min-width: 40px; }
+      .ctrl-btn, .temp-pill { height: 42px; min-height: 42px; font-size: 14.5px; }
+      .ctrl-btn.icon-only { width: 42px; min-width: 42px; }
       .top-bar, .electro-bar, .status-group, .action-group { gap: 5px; }
     }
 
-    /* Short screens (SE / mini height ≤ 700 px): compress HUD so canvases breathe */
+    /* Short screens (SE / mini height ≤ 700 px): keep larger legible text while preserving canvas space */
     @media (max-height: 700px) {
       .electro-calc-card { grid-template-columns: repeat(4, 1fr); padding: 5px 0; gap: 4px 0; }
-      .calc-cell { padding: 0 7px; }
+      .calc-cell { padding: 0 6px; }
       .calc-cell:not(:first-child) { border-left: 1px solid var(--hair); }
-      .calc-k { font-size: 8.5px; }
-      .calc-v { font-size: 11.5px; }
-      #nucStat4Val { font-size: 11.5px; }
-      .electro-eq-card { padding: 5px 8px; }
+      .calc-k { font-size: 10px; }
+      .calc-v { font-size: 12.5px; }
+      #nucStat4Val { font-size: 12.5px; }
+      .electro-eq-card { padding: 5px 8px; font-size: 12.5px; }
+      .electro-eq-val { font-size: 13.5px; }
       .eq-hint { display: none; }
       .electro-dock { padding: 6px 8px; gap: 4px; }
-      .e-pill { height: 29px; min-height: 29px; font-size: 11px; }
+      .e-pill { height: 31px; min-height: 31px; font-size: 12.5px; padding: 0 9px; }
     }
   </style>
 </head>
@@ -5834,10 +5840,10 @@
           ctx.restore();
         }
 
-        // 12. Left-Edge Borosilicate Beaker Graduation Marks (single accurate dynamic scale!)
+        // 12. Left-Edge Borosilicate Beaker Graduation Marks (large, crisp, high-contrast laboratory scale!)
         ctx.save();
         const maxH = getMaxFillHeight();
-        ctx.font = '500 9.5px ui-monospace, "SF Mono", Menlo, monospace';
+        ctx.font = '600 13px ui-monospace, "SF Mono", Menlo, monospace';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
 
@@ -5845,15 +5851,30 @@
           const ty = beakerBotY - (ml / 500) * maxH;
           const isMajor = (ml % 100 === 0);
           const isMid = (!isMajor && ml % 50 === 0);
-          ctx.strokeStyle = isMajor ? 'rgba(51, 65, 85, 0.42)' : (isMid ? 'rgba(71, 85, 105, 0.30)' : 'rgba(100, 116, 139, 0.22)');
-          ctx.lineWidth = isMajor ? 1.1 : 0.85;
+          const tickLen = isMajor ? 24 : (isMid ? 15 : 9);
+
+          // Crisp white backing stroke so graduation ticks stay sharp over dark/colored solutions!
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+          ctx.lineWidth = isMajor ? 3.2 : (isMid ? 2.4 : 1.8);
           ctx.beginPath();
           ctx.moveTo(0, ty);
-          ctx.lineTo(isMajor ? 14 : (isMid ? 9 : 5), ty);
+          ctx.lineTo(tickLen, ty);
           ctx.stroke();
+
+          ctx.strokeStyle = isMajor ? 'rgba(15, 23, 42, 0.72)' : (isMid ? 'rgba(30, 41, 59, 0.50)' : 'rgba(51, 65, 85, 0.34)');
+          ctx.lineWidth = isMajor ? 1.8 : (isMid ? 1.3 : 1.0);
+          ctx.beginPath();
+          ctx.moveTo(0, ty);
+          ctx.lineTo(tickLen, ty);
+          ctx.stroke();
+
           if (isMajor) {
-            ctx.fillStyle = 'rgba(51, 65, 85, 0.56)';
-            ctx.fillText(ml === 500 ? '500 mL' : `${ml}`, 18, ty);
+            const label = ml === 500 ? '500 mL' : `${ml}`;
+            ctx.lineWidth = 3.0;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.strokeText(label, 29, ty);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+            ctx.fillText(label, 29, ty);
           }
         }
         ctx.restore();
@@ -8641,12 +8662,12 @@
             ion._sx = ix;
             ion._sy = iy;
 
-            const rIon = meta.sym.length >= 4 ? 14 : 12;
+            const rIon = meta.sym.length >= 4 ? 16 : 14;
             eCtx.save();
             // White outer halo ensures crisp contrast against ANY solution color!
             eCtx.beginPath();
-            eCtx.arc(ix, iy, rIon + 1.5, 0, Math.PI * 2);
-            eCtx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            eCtx.arc(ix, iy, rIon + 1.8, 0, Math.PI * 2);
+            eCtx.fillStyle = 'rgba(255, 255, 255, 0.94)';
             eCtx.fill();
 
             // Solid deep blue (cation) / deep crimson (anion) token
@@ -8658,8 +8679,8 @@
             // Pure white bold ion symbol
             eCtx.fillStyle = '#ffffff';
             eCtx.font = meta.sym.length >= 4
-              ? '700 8.5px ui-monospace, "SF Mono", -apple-system, sans-serif'
-              : '700 10px ui-monospace, "SF Mono", -apple-system, sans-serif';
+              ? '700 10px ui-monospace, "SF Mono", -apple-system, sans-serif'
+              : '700 11.5px ui-monospace, "SF Mono", -apple-system, sans-serif';
             eCtx.textAlign = 'center';
             eCtx.textBaseline = 'middle';
             eCtx.fillText(meta.sym, ix, iy + 0.5);
@@ -8677,14 +8698,14 @@
           eCtx.stroke();
 
           // DC Power Supply Box in center of wire
-          const boxW = 74, boxH = 26;
+          const boxW = 86, boxH = 30;
           eCtx.fillStyle = elState.powerOn ? '#0c4a6e' : '#1e293b';
           eCtx.strokeStyle = elState.powerOn ? '#38bdf8' : '#64748b';
           eCtx.lineWidth = 1.6;
           eCtx.fillRect(eW * 0.5 - boxW / 2, wireTop - boxH / 2, boxW, boxH);
           eCtx.strokeRect(eW * 0.5 - boxW / 2, wireTop - boxH / 2, boxW, boxH);
           eCtx.fillStyle = '#ffffff';
-          eCtx.font = '700 13px -apple-system, sans-serif';
+          eCtx.font = '700 14.5px -apple-system, sans-serif';
           eCtx.textAlign = 'center';
           eCtx.textBaseline = 'middle';
           eCtx.fillText(`DC ${elState.voltage.toFixed(1)}V`, eW * 0.5, wireTop);
@@ -8724,14 +8745,14 @@
 
           // High-contrast Anode label badge
           const anTxt = `阳极 + (${elState.anode})`;
-          eCtx.font = '700 11.5px -apple-system, sans-serif';
-          const anTw = eCtx.measureText(anTxt).width + 12;
+          eCtx.font = '700 13px -apple-system, sans-serif';
+          const anTw = eCtx.measureText(anTxt).width + 14;
           eCtx.fillStyle = '#b91c1c';
-          eCtx.fillRect(anX - anTw / 2, rodTop - 22, anTw, 18);
+          eCtx.fillRect(anX - anTw / 2, rodTop - 25, anTw, 21);
           eCtx.fillStyle = '#ffffff';
           eCtx.textAlign = 'center';
           eCtx.textBaseline = 'middle';
-          eCtx.fillText(anTxt, anX, rodTop - 13);
+          eCtx.fillText(anTxt, anX, rodTop - 14.5);
 
           // Cathode rod
           const catCol = EL_ROD_COLOR[elState.cathode] || ['#475569', '#1e293b'];
@@ -8755,14 +8776,14 @@
 
           // High-contrast Cathode label badge
           const catTxt = `阴极 - (${elState.cathode})`;
-          eCtx.font = '700 11.5px -apple-system, sans-serif';
-          const catTw = eCtx.measureText(catTxt).width + 12;
+          eCtx.font = '700 13px -apple-system, sans-serif';
+          const catTw = eCtx.measureText(catTxt).width + 14;
           eCtx.fillStyle = '#0b5cad';
-          eCtx.fillRect(catX - catTw / 2, rodTop - 22, catTw, 18);
+          eCtx.fillRect(catX - catTw / 2, rodTop - 25, catTw, 21);
           eCtx.fillStyle = '#ffffff';
           eCtx.textAlign = 'center';
           eCtx.textBaseline = 'middle';
-          eCtx.fillText(catTxt, catX, rodTop - 13);
+          eCtx.fillText(catTxt, catX, rodTop - 14.5);
 
           // 5. Electrode Gas Bubbles
           for (const b of elState.bubbles) {
@@ -9164,7 +9185,7 @@
             nCtx.fill();
             nCtx.shadowBlur = 0;
             const isLightFill = nuc.color === '#facc15' || nuc.color === '#fde047' || nuc.color === '#38bdf8' || nuc.color === '#a3e635';
-            nCtx.font = '800 11px -apple-system, sans-serif';
+            nCtx.font = '800 13px -apple-system, sans-serif';
             nCtx.textAlign = 'center';
             nCtx.textBaseline = 'middle';
             if (!isLightFill) {
