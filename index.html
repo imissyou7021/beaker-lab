@@ -10,15 +10,55 @@
   <meta name="apple-mobile-web-app-title" content="化学烧杯" />
   <title>化学烧杯 · BEAKER</title>
   <style>
+    /* ==================================================================
+       BEAKER LAB · PRECISION INSTRUMENT STYLESHEET (single consolidated layer)
+       Language : Apple HIG + Braun / Dieter Rams — white bench, hairline frames,
+                  one instrument-blue accent, warm orange-red reserved for heat.
+       Grid     : 4 px rhythm · radius 6 / 8 / 10 / 12 · 1 px hairlines
+       Fit      : iPhone SE 375×667 → Pro Max 430×932, safe areas, zero overflow
+       ================================================================== */
     :root {
+      /* surfaces */
       --bg: #ffffff;
-      --glass-bg: rgba(255, 255, 255, 0.90);
-      --glass-border: rgba(15, 23, 42, 0.14);
-      --text: #0f172a;
-      --text-sub: #334155;
-      --text-muted: #64748b;
-      --primary: #0284c7;
-      --danger: #dc2626;
+      --panel: #f5f7fa;
+      --panel-glass: rgba(245, 247, 250, 0.94);
+      --card-glass: rgba(255, 255, 255, 0.94);
+      --press: #eceff3;
+      /* hairlines */
+      --hair: #e1e5ea;
+      --hair-2: #cdd3db;
+      /* ink */
+      --ink: #0e1520;
+      --ink-2: #3a4453;
+      --ink-3: #6b7583;
+      --ink-4: #98a1ad;
+      /* signal colours */
+      --accent: #0b5cad;
+      --accent-press: #08478a;
+      --accent-tint: rgba(11, 92, 173, 0.08);
+      --alert: #c62a22;
+      --alert-tint: #fdf3f2;
+      --heat: #db4e0b;
+      --heat-edge: #b53f08;
+      --cobalt: #1d3f9e;
+      /* geometry */
+      --r-xs: 4px;
+      --r-s: 8px;
+      --r: 10px;
+      --r-l: 12px;
+      --shadow-panel: 0 0 0 0.5px rgba(14, 21, 32, 0.04), 0 1px 2px rgba(14, 21, 32, 0.05), 0 6px 16px -10px rgba(14, 21, 32, 0.18);
+      --shadow-ctrl: 0 1px 1.5px rgba(14, 21, 32, 0.06);
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+      /* legacy aliases kept for any runtime lookups */
+      --text: var(--ink);
+      --text-sub: var(--ink-2);
+      --text-muted: var(--ink-3);
+      --primary: var(--accent);
+      --danger: var(--alert);
+      --glass-bg: var(--panel-glass);
+      --glass-border: var(--hair);
+      /* viewport */
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
@@ -49,12 +89,31 @@
       overflow: hidden;
       overscroll-behavior: none;
       background: #ffffff;
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
       touch-action: manipulation;
     }
 
-    /* Four-Page Horizontal Swipe Pager (0: Beaker | 1: Apparatus | 2: Electro | 3: Nuclear) */
+    button { font-family: inherit; }
+
+    /* ---------- Inline monochrome icons (stroke 1.6) ---------- */
+    .ic { width: 16px; height: 16px; flex: none; display: inline-block; vertical-align: -3px; }
+    .ic.ic-s { width: 12px; height: 12px; vertical-align: -2px; margin-left: 1px; opacity: 0.6; }
+
+    /* ---------- Instrument readouts: tabular monospace digits ---------- */
+    #tempVal, #appTempDisp, #appPhDisp, #electroVoltDisp, #electroAmpDisp, #electroVoltTxt,
+    #nucRodTxt, #nucTempTxt, #appVolDisp, .calc-v, .air-pct, .pt-z, .pt-state,
+    #nucStat1Val, #nucStat2Val, #nucStat3Val, #nucStat4Val, #elCalcQ, #elCalcNe, #flameWaveBadge {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+    }
+    .air-row, .electro-eq-val, .flame-spec-lbl, .preset-tag, .reagent-formula, .flame-el-sym { font-variant-numeric: tabular-nums; }
+
+    /* ==================================================================
+       PAGER · four full-screen benches
+       ================================================================== */
     .pager-viewport {
       position: fixed;
       inset: 0;
@@ -72,7 +131,6 @@
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
-
     .pager-track.page-0 { transform: translateX(0%); }
     .pager-track.page-1 { transform: translateX(-25%); }
     .pager-track.page-2 { transform: translateX(-50%); }
@@ -83,111 +141,12 @@
       width: 25%;
       height: 100%;
       background: #ffffff;
+      color: var(--ink);
       overflow: hidden;
       flex-shrink: 0;
     }
 
-    .page-switch-pill.to-apparatus {
-      right: 0;
-      border-right: none;
-      border-radius: 16px 0 0 16px;
-      background: rgba(16, 185, 129, 0.24);
-      border-color: rgba(52, 211, 153, 0.72);
-      color: #d1fae5;
-    }
-
-    #apparatusCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-      touch-action: none;
-    }
-
-    .page-switch-pill.to-nuclear {
-      right: 0;
-      border-right: none;
-      border-radius: 16px 0 0 16px;
-      background: rgba(168, 85, 247, 0.24);
-      border-color: rgba(192, 132, 252, 0.7);
-      color: #f3e8ff;
-    }
-
-    #nuclearCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-      touch-action: none;
-    }
-
-    /* Prominent Swipe Edge Pill */
-    .page-switch-pill {
-      position: absolute;
-      top: 48%;
-      transform: translateY(-50%);
-      z-index: 26;
-      padding: 14px 10px;
-      background: rgba(14, 165, 233, 0.24);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(56, 189, 248, 0.65);
-      color: #e0f2fe;
-      font-size: 13.5px;
-      font-weight: 800;
-      writing-mode: vertical-rl;
-      letter-spacing: 3px;
-      cursor: pointer;
-      box-shadow: 0 0 18px rgba(14, 165, 233, 0.35);
-      animation: swipeHintPulse 2.4s ease-in-out infinite;
-    }
-
-    @keyframes swipeHintPulse {
-      0%, 100% { box-shadow: 0 0 14px rgba(14, 165, 233, 0.28); }
-      50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.62); }
-    }
-
-    .page-switch-pill.to-electro {
-      right: 0;
-      border-right: none;
-      border-radius: 16px 0 0 16px;
-    }
-
-    .page-switch-pill.to-beaker {
-      left: 0;
-      border-left: none;
-      border-radius: 0 16px 16px 0;
-    }
-
-    .electro-calc-card {
-      background: rgba(10, 15, 24, 0.80);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 7px 11px;
-      font-size: 11px;
-      color: #cbd5e1;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px 10px;
-      pointer-events: auto;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .calc-cell { display: flex; justify-content: space-between; gap: 4px; white-space: nowrap; }
-    .calc-k { color: #94a3b8; font-weight: 600; }
-    .calc-v { color: #f8fafc; font-weight: 700; }
-    .calc-v.cyan { color: #38bdf8; }
-    .calc-v.red { color: #fca5a5; }
-    .calc-v.gold { color: #fde047; }
-
-    /* Electrolytic Cell Controls */
-    #electroCanvas {
+    #beakerCanvas, #apparatusCanvas, #electroCanvas, #nuclearCanvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -195,145 +154,10 @@
       display: block;
       z-index: 1;
     }
+    #beakerCanvas, #apparatusCanvas, #nuclearCanvas { touch-action: none; }
 
-    .electro-top {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      padding: calc(var(--safe-top) + 10px) 12px 0;
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      pointer-events: none;
-    }
-
-    .electro-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      pointer-events: auto;
-    }
-
-    .electro-eq-card {
-      background: rgba(12, 16, 24, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 14px;
-      padding: 8px 12px;
-      font-size: 12px;
-      line-height: 1.5;
-      color: #e2e8f0;
-      pointer-events: auto;
-    }
-
-    .electro-eq-row { display: flex; justify-content: space-between; gap: 8px; }
-    .electro-eq-tag { font-weight: 700; flex-shrink: 0; }
-    .electro-eq-tag.anode { color: #f87171; }
-    .electro-eq-tag.cathode { color: #38bdf8; }
-    .electro-eq-tag.total { color: #fde047; }
-    .electro-eq-val { font-weight: 700; color: #ffffff; text-align: right; }
-
-    .electro-dock {
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: calc(var(--safe-bottom) + 12px);
-      z-index: 24;
-      background: rgba(15, 20, 30, 0.86);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 18px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .electro-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .electro-lbl {
-      font-size: 11px;
-      font-weight: 700;
-      color: #94a3b8;
-      min-width: 44px;
-    }
-
-    .electro-pills {
-      display: flex;
-      gap: 5px;
-      flex: 1;
-      flex-wrap: wrap;
-    }
-
-    .e-pill {
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
-      color: #cbd5e1;
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .e-pill.active {
-      background: rgba(14, 165, 233, 0.35);
-      border-color: #38bdf8;
-      color: #ffffff;
-    }
-
-    .e-pill.anode-active {
-      background: rgba(239, 68, 68, 0.32);
-      border-color: #f87171;
-      color: #ffffff;
-    }
-
-    .e-slider {
-      flex: 1;
-      accent-color: #38bdf8;
-      height: 4px;
-    }
-
-    .beaker-screen::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 6;
-      box-shadow:
-        inset 10px 0 22px -12px rgba(255, 255, 255, 0.16),
-        inset -10px 0 22px -12px rgba(255, 255, 255, 0.12),
-        inset 0 -14px 26px -14px rgba(255, 255, 255, 0.14);
-    }
-
-    #beakerCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-      touch-action: none;
-    }
-
-    .beaker-screen.shaking #beakerCanvas {
-      animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
-    }
-
-    .beaker-screen.exploding #beakerCanvas {
-      animation: explodeShake 0.58s cubic-bezier(.36,.07,.19,.97) both;
-    }
+    .beaker-screen.shaking #beakerCanvas { animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
+    .beaker-screen.exploding #beakerCanvas { animation: explodeShake 0.58s cubic-bezier(.36,.07,.19,.97) both; }
 
     @keyframes screenShake {
       0%, 100% { transform: translateX(0); }
@@ -342,7 +166,6 @@
       60% { transform: translateX(-6px); }
       80% { transform: translateX(5px); }
     }
-
     @keyframes explodeShake {
       0%, 100% { transform: translate(0, 0) scale(1); }
       10% { transform: translate(-14px, -10px) scale(1.03); }
@@ -352,267 +175,287 @@
       68% { transform: translate(-7px, 5px) scale(1); }
       84% { transform: translate(5px, -3px) scale(1); }
     }
+    @keyframes popUp {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
 
-    /* Floating Top Overlay */
-    .top-overlay {
+    /* ---------- Edge index tabs (matte side tabs, never cover glassware) ---------- */
+    .page-switch-pill {
+      position: absolute;
+      top: 48%;
+      transform: translateY(-50%);
+      z-index: 26;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 24px;
+      padding: 10px 5px;
+      background: rgba(245, 247, 250, 0.96);
+      color: var(--ink-2);
+      border: 1px solid var(--hair-2);
+      box-shadow: var(--shadow-ctrl);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      writing-mode: vertical-rl;
+      cursor: pointer;
+      transition: background-color 0.12s;
+    }
+    .page-switch-pill .ic { width: 12px; height: 12px; color: var(--accent); }
+    .page-switch-pill:active { background-color: var(--press); }
+    .page-switch-pill.to-apparatus, .page-switch-pill.to-electro, .page-switch-pill.to-nuclear {
+      right: 0;
+      border-right: none;
+      border-radius: var(--r-s) 0 0 var(--r-s);
+    }
+    .page-switch-pill.to-beaker {
+      left: 0;
+      border-left: none;
+      border-radius: 0 var(--r-s) var(--r-s) 0;
+    }
+
+    /* ==================================================================
+       CONTROLS · buttons, readout pills, chips (one family)
+       ================================================================== */
+    .ctrl-btn, .temp-pill {
+      height: 38px;
+      min-height: 38px;
+      padding: 0 9px;
+      border-radius: var(--r);
+      border: 1px solid var(--hair);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: var(--shadow-ctrl);
+      transition: transform 0.08s ease, background-color 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .ctrl-btn:active, .temp-pill:active { transform: scale(0.97); background-color: var(--press); }
+
+    .ctrl-btn.icon-only { width: 38px; min-width: 38px; padding: 0; }
+    .ctrl-btn.icon-only .ic { width: 18px; height: 18px; vertical-align: middle; }
+
+    .ctrl-btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .ctrl-btn.primary:active { background: var(--accent-press); }
+    .ctrl-btn.danger { background: #ffffff; color: var(--alert); border-color: rgba(198, 42, 34, 0.32); }
+    .ctrl-btn.danger:active { background: var(--alert-tint); }
+    .ctrl-btn.sensor-on { background: var(--accent-tint); color: var(--accent); border-color: var(--accent); }
+    .ctrl-btn.match-on { background: #fff3ec; color: var(--heat); border-color: var(--heat); }
+
+    /* readout pill (temperature / pH / V·A / reactor status) */
+    .temp-pill {
+      background: var(--panel-glass);
+      border-color: var(--hair);
+      font-size: 13px;
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    .temp-pill .ic { width: 15px; height: 15px; color: var(--ink-3); }
+    .temp-pill .ic.ic-s { width: 12px; height: 12px; }
+    .temp-pill .unit { font-size: 10.5px; color: var(--ink-3); font-weight: 500; margin-left: 1px; }
+    .temp-pill .sep { color: var(--ink-4); margin: 0 3px; }
+    .temp-pill.hot { color: var(--alert); border-color: rgba(198, 42, 34, 0.42); background: var(--alert-tint); }
+    .temp-pill.hot .ic { color: var(--alert); }
+    .temp-pill.explosive { border-color: var(--alert); box-shadow: 0 0 0 1px var(--alert) inset; }
+    span.temp-pill { cursor: default; }
+    span.temp-pill:active { transform: none; background-color: var(--panel-glass); }
+    #electroAmpPill, #nucStatusPill { padding: 0 10px; font-weight: 600; }
+    #electroVoltDisp, #electroAmpDisp { font-size: 14px; font-weight: 600; line-height: 1; color: var(--ink); }
+    #electroAmpPill .unit { font-size: 11px; }
+    #nucStatusTxt { font-size: 12.5px; }
+
+    /* ==================================================================
+       PAGE 0 · BEAKER (pure white immersive bench)
+       ================================================================== */
+    .top-overlay, .electro-top {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      padding: calc(var(--safe-top) + 10px) 10px 0;
       z-index: 20;
-      pointer-events: none;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      padding: calc(var(--safe-top) + 6px) max(8px, var(--safe-right)) 0 max(8px, var(--safe-left));
+      pointer-events: none;
     }
 
-    .top-bar {
+    .top-bar, .electro-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
+      flex-wrap: nowrap;
+      gap: 4px;
+      width: 100%;
+      max-width: 100%;
       pointer-events: auto;
     }
+    .status-group, .action-group { display: flex; align-items: center; gap: 4px; min-width: 0; }
 
-    .status-group, .action-group {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .temp-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      height: 33px;
-      padding: 0 9px;
-      border-radius: 999px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--glass-border);
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text-sub);
-      transition: all 0.25s;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .temp-pill:active { transform: scale(0.93); }
-
-    .temp-pill.hot {
-      color: #fdba74;
-      border-color: rgba(251, 146, 60, 0.5);
-      background: rgba(124, 45, 18, 0.5);
-    }
-
-    .temp-pill.explosive {
-      border-color: rgba(56, 189, 248, 0.72);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
-    }
-
-    /* Substance Inventory Popover Panel (Adiabatic Sealed System - Moles!) */
+    /* substance inventory popover */
     .air-panel {
+      display: none;
       width: 100%;
-      max-width: 356px;
-      max-height: 54dvh;
+      max-width: 100%;
+      max-height: calc(var(--app-h, 100dvh) * 0.56);
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      background: rgba(12, 17, 26, 0.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      padding: 12px 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      padding: 10px 11px;
+      background: var(--card-glass);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--hair);
+      border-radius: var(--r-l);
+      box-shadow: var(--shadow-panel);
+      color: var(--ink);
       pointer-events: auto;
-      display: none;
     }
-
-    .air-panel.open { display: block; animation: popUp 0.2s ease; }
-
+    .air-panel.open { display: block; animation: popUp 0.18s ease; }
     .air-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
       margin-bottom: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .seal-tag {
-      font-size: 10px;
-      font-weight: 600;
-      color: #94a3b8;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .inv-section {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #64748b;
-      margin: 8px 0 4px;
-      letter-spacing: 0.3px;
-    }
-
-    .inv-section:first-child { margin-top: 0; }
-
-    .explosive-alert {
-      margin-bottom: 8px;
-      padding: 5px 9px;
-      border-radius: 10px;
-      background: rgba(234, 88, 12, 0.22);
-      border: 1px solid rgba(251, 146, 60, 0.5);
-      color: #fdba74;
+      border-bottom: 1px solid var(--hair);
       font-size: 11px;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .air-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      margin-bottom: 5px;
-      font-size: 11.5px;
-    }
-
-    .air-row:last-child { margin-bottom: 0; }
-    .air-label { width: 72px; color: #e2e8f0; font-weight: 600; flex-shrink: 0; white-space: nowrap; }
-    .air-bar-bg { flex: 1; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-    .air-bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
-    .air-pct { min-width: 156px; text-align: right; color: #f8fafc; font-weight: 700; font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-    .ctrl-btn {
-      height: 33px;
-      min-width: 33px;
-      padding: 0 9px;
-      border-radius: 999px;
-      border: 1px solid var(--glass-border);
-      background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12px;
       font-weight: 600;
+      letter-spacing: 0.4px;
+      color: var(--ink-2);
+    }
+    .seal-tag {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 3px;
+      gap: 5px;
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: var(--r-s);
+      border: 1px solid var(--hair);
+      background: #ffffff;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.12s, background 0.15s, border-color 0.15s;
       white-space: nowrap;
     }
-
-    .ctrl-btn:active {
-      transform: scale(0.92);
-      background: rgba(255, 255, 255, 0.18);
+    .seal-tag:active { background: var(--press); }
+    .seal-tag .ic { width: 14px; height: 14px; }
+    .inv-section {
+      margin: 8px 0 5px;
+      padding-top: 7px;
+      border-top: 1px solid var(--hair);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: var(--ink-3);
     }
-
-    .ctrl-btn.icon-only {
-      width: 33px;
-      padding: 0;
-      font-size: 14px;
+    .inv-section:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+    .explosive-alert {
+      margin-bottom: 8px;
+      padding: 6px 9px;
+      border-radius: var(--r-s);
+      background: var(--alert-tint);
+      border: 1px solid rgba(198, 42, 34, 0.4);
+      color: var(--alert);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
     }
-
-    .ctrl-btn.primary {
-      background: rgba(14, 165, 233, 0.88);
-      border-color: rgba(125, 211, 252, 0.5);
-      color: #ffffff;
-      padding: 0 11px;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    .explosive-alert .ic { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
+    .air-row { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font-size: 11px; }
+    .air-row:last-child { margin-bottom: 0; }
+    .air-label {
+      flex-shrink: 0;
+      min-width: 52px;
+      max-width: 82px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink-2);
+      font-weight: 500;
+      font-size: 11px;
     }
-
-    .ctrl-btn.danger {
-      color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.28);
+    .air-bar-bg { flex: 1; min-width: 24px; height: 3px; border-radius: 1px; background: #e6e9ee; overflow: hidden; }
+    .air-bar-fill { height: 100%; border-radius: 1px; transition: width 0.2s ease; }
+    .air-pct { flex-shrink: 0; text-align: right; color: var(--ink); font-weight: 500; font-size: 10px; white-space: nowrap; }
+    .ion-chip-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .ion-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--r-xs);
+      border: 1px solid var(--hair);
+      background: #ffffff;
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: var(--ink);
     }
+    .ion-chip .ion-sym { font-family: var(--mono); font-weight: 700; }
+    .ion-chip.cation { border-color: rgba(11, 92, 173, 0.34); background: #eff6ff; }
+    .ion-chip.cation .ion-sym { color: #0b5cad; }
+    .ion-chip.anion { border-color: rgba(198, 42, 34, 0.32); background: #fef2f2; }
+    .ion-chip.anion .ion-sym { color: #b91c1c; }
+    .ion-chip.complex { border-color: rgba(67, 56, 202, 0.34); background: #eef2ff; }
+    .ion-chip.complex .ion-sym { color: #3730a3; }
+    .ion-chip .ion-zh { color: var(--ink-2); font-weight: 500; }
 
-    .ctrl-btn.sensor-on {
-      color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.55);
-      background: rgba(14, 165, 233, 0.22);
-    }
-
-    .ctrl-btn.match-on {
-      color: #fde047;
-      border-color: rgba(250, 204, 21, 0.6);
-      background: rgba(234, 88, 12, 0.35);
-      box-shadow: 0 0 12px rgba(249, 115, 22, 0.45);
-    }
-
-    /* Equation Display Floating Banner */
+    /* live equation banner */
     .equation-card {
       width: 100%;
       max-width: 460px;
       margin: 0 auto;
-      background: rgba(12, 16, 24, 0.68);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 16px;
-      padding: 10px 14px;
+      padding: 8px 11px;
       text-align: center;
+      background: var(--card-glass);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--hair);
+      border-radius: var(--r-l);
+      box-shadow: var(--shadow-panel);
+      color: var(--ink);
       pointer-events: auto;
-      transition: all 0.25s ease;
+      transition: border-color 0.2s ease;
     }
-
-    .equation-card.reacting {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: rgba(8, 25, 42, 0.78);
-      box-shadow: 0 6px 24px rgba(14, 165, 233, 0.18);
-    }
-
-    .equation-card.empty-state {
-      background: transparent;
-      border-color: transparent;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      padding: 4px 10px;
-    }
-
-    .eq-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-
+    .equation-card.reacting { border-color: rgba(11, 92, 173, 0.38); }
+    .equation-card.empty-state { display: none; }
+    .eq-top-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 4px; }
     .eq-badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.2);
-      color: #cbd5e1;
-      letter-spacing: 0.3px;
+      padding: 2px 7px;
+      border-radius: var(--r-xs);
+      background: #eceff3;
+      color: var(--ink-2);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
     }
-
-    .eq-badge.active { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
-    .eq-badge.warn { background: rgba(251, 191, 36, 0.2); color: #fcd34d; }
-    .eq-badge.done { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
-    .eq-badge.fire { background: rgba(249, 115, 22, 0.26); color: #fdba74; }
-
+    .eq-badge.active { background: var(--accent-tint); color: var(--accent); }
+    .eq-badge.warn { background: #fdf5e2; color: #8a5a00; }
+    .eq-badge.done { background: #e9f4ed; color: #1d6b3c; }
+    .eq-badge.fire { background: #fdeceb; color: var(--alert); }
     .eq-formula {
-      font-size: 18px;
-      font-weight: 700;
-      color: #ffffff;
-      letter-spacing: 0.3px;
+      font-size: 15.5px;
+      font-weight: 600;
       line-height: 1.35;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.2px;
+      color: var(--ink);
+      word-break: break-word;
     }
-
     .eq-formula sub { font-size: 0.72em; vertical-align: -0.22em; }
     .eq-formula sup { font-size: 0.72em; vertical-align: 0.35em; }
+    .eq-desc { margin-top: 3px; font-size: 11.5px; line-height: 1.4; color: var(--ink-3); }
+    .eq-empty { font-size: 12.5px; color: var(--ink-3); }
 
-    /* Standard PRC Chemistry Textbook Stacked Reaction Condition over Double Equals Bar (════) */
+    /* PEP chemistry textbook equation: condition stacked over / under the double bar */
     .chem-eq {
       display: inline-flex;
       flex-direction: column;
@@ -624,10 +467,10 @@
       min-width: 26px;
     }
     .chem-eq .eq-top {
-      font-size: 0.62em;
-      font-weight: 700;
-      color: #fde047;
       padding: 0 3px 2px;
+      font-size: 0.62em;
+      font-weight: 600;
+      color: var(--accent);
       white-space: nowrap;
     }
     .chem-eq .eq-bar {
@@ -639,105 +482,104 @@
       box-sizing: border-box;
     }
     .chem-eq .eq-bot {
-      font-size: 0.58em;
-      font-weight: 700;
-      color: #fb923c;
       padding: 2px 3px 0;
+      font-size: 0.58em;
+      font-weight: 600;
+      color: var(--accent);
       white-space: nowrap;
     }
 
-    .eq-desc {
-      margin-top: 3px;
-      font-size: 12.5px;
-      color: #cbd5e1;
-      line-height: 1.4;
-    }
-
-    .eq-empty {
-      font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.38);
-    }
-
-    /* Bottom Left & Right Slide-Out Heating Coil Edge Handles */
+    /* heating-coil edge handles: matte at rest, high-contrast warm orange-red when live */
     .coil-tab {
       position: absolute;
       bottom: calc(var(--safe-bottom) + 12px);
       z-index: 22;
-      height: 34px;
-      padding: 0 9px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(24, 28, 36, 0.56);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: rgba(255, 255, 255, 0.55);
-      font-size: 11px;
-      font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+      height: 38px;
+      min-height: 38px;
+      padding: 0 12px;
+      background: rgba(245, 247, 250, 0.96);
+      color: var(--ink-2);
+      border: 1px solid var(--hair-2);
+      box-shadow: var(--shadow-ctrl);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
       cursor: pointer;
-      transition: all 0.22s ease;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .coil-tab .ic { width: 16px; height: 16px; }
+    .coil-tab.left { left: 0; border-left: none; border-radius: 0 var(--r) var(--r) 0; }
+    .coil-tab.right { right: 0; border-right: none; border-radius: var(--r) 0 0 var(--r); }
+    .coil-tab:active { background-color: var(--press); }
+    .coil-tab.active, .coil-tab.active:active {
+      background: var(--heat);
+      border-color: var(--heat-edge);
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(219, 78, 11, 0.38);
     }
 
-    .coil-tab.left {
-      left: 0;
-      border-left: none;
-      border-radius: 0 999px 999px 0;
-    }
-
-    .coil-tab.right {
-      right: 0;
-      border-right: none;
-      border-radius: 999px 0 0 999px;
-    }
-
-    .coil-tab.active {
-      background: rgba(194, 65, 12, 0.72);
-      border-color: rgba(251, 146, 60, 0.75);
-      color: #ffedd5;
-      box-shadow: 0 0 18px rgba(249, 115, 22, 0.45);
-    }
-
-    /* Tap-to-Inspect Callout Tooltip */
+    /* tap-to-inspect callout — guaranteed >=12:1 WCAG AAA contrast over ANY solution/solid color */
     .inspect-tip {
       position: absolute;
-      z-index: 30;
-      pointer-events: none;
-      transform: translate(-50%, -115%) scale(0.92);
-      opacity: 0;
-      transition: opacity 0.18s ease, transform 0.18s ease;
-      background: rgba(15, 23, 42, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 12px;
-      padding: 7px 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      z-index: 34;
+      max-width: min(86vw, 310px);
+      padding: 8px 12px;
       text-align: center;
-      white-space: nowrap;
-      max-width: 82vw;
+      white-space: normal;
+      line-height: 1.38;
+      background: #0f172a;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--r);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92), 0 10px 26px rgba(14, 21, 32, 0.34);
+      color: #ffffff;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -115%) scale(0.96);
+      transition: opacity 0.18s ease, transform 0.18s ease;
     }
-
-    .inspect-tip.show {
-      opacity: 1;
-      transform: translate(-50%, -125%) scale(1);
-    }
-
-    .inspect-title { font-size: 13.5px; font-weight: 700; color: #ffffff; }
+    .inspect-tip.show { opacity: 1; transform: translate(-50%, -125%) scale(1); }
+    .inspect-title { font-size: 13.5px; font-weight: 700; color: #ffffff; letter-spacing: 0.1px; }
     .inspect-title sub { font-size: 0.72em; vertical-align: -0.2em; }
-    .inspect-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .inspect-title sup { font-size: 0.72em; vertical-align: 0.35em; }
+    .inspect-sub { margin-top: 3px; font-size: 11px; font-weight: 500; color: #cbd5e1; word-break: break-word; }
 
-    /* Reagent Bottom Sheet */
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--safe-bottom) + 58px);
+      z-index: 70;
+      max-width: calc(100vw - 24px);
+      padding: 8px 14px;
+      border-radius: var(--r-s);
+      background: rgba(14, 21, 32, 0.9);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ==================================================================
+       REAGENT DRAWER (#reagentSheet) · native iOS sheet
+       ================================================================== */
     .sheet-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.25);
+      z-index: 35;
+      background: rgba(14, 21, 32, 0.18);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease;
-      z-index: 35;
     }
-
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .sheet {
@@ -745,1267 +587,585 @@
       left: 0;
       right: 0;
       bottom: 0;
+      z-index: 40;
       max-width: 520px;
+      max-height: calc(var(--app-h, 100dvh) * 0.60);
       margin: 0 auto;
-      background: rgba(17, 22, 31, 0.92);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-      border-top-left-radius: 24px;
-      border-top-right-radius: 24px;
-      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.65);
-      padding: 10px 16px calc(var(--safe-bottom) + 16px);
+      display: flex;
+      flex-direction: column;
+      padding: 8px max(10px, var(--safe-right)) calc(var(--safe-bottom) + 12px) max(10px, var(--safe-left));
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--hair);
+      border-bottom: none;
+      border-radius: 14px 14px 0 0;
+      box-shadow: 0 -1px 0 rgba(14, 21, 32, 0.03), 0 -10px 30px -12px rgba(14, 21, 32, 0.22);
       transform: translateY(105%);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 40;
-      max-height: 46dvh;
-      display: flex;
-      flex-direction: column;
     }
-
     .sheet.open { transform: translateY(0); }
-
     .sheet-handle {
-      width: 38px;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.24);
+      flex-shrink: 0;
+      width: 36px;
+      height: 5px;
       margin: 0 auto 10px;
-      flex-shrink: 0;
+      border-radius: 3px;
+      background: #d3d8df;
     }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-shrink: 0; }
 
-    .sheet-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      flex-shrink: 0;
-    }
-
+    /* 5-segment control (iOS UISegmentedControl) */
     .segmented {
-      display: inline-flex;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 3px;
-      border-radius: 12px;
-      gap: 2px;
-      overflow-x: auto;
-      max-width: calc(100% - 58px);
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .segmented::-webkit-scrollbar { display: none; }
-
-    .seg-btn {
-      border: none;
-      background: transparent;
-      padding: 6px 8px;
-      border-radius: 9px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #94a3b8;
-      cursor: pointer;
-      transition: all 0.18s;
-      white-space: nowrap;
-    }
-
-    .sheet-search {
-      width: 100%;
-      box-sizing: border-box;
-      margin-bottom: 8px;
-      padding: 8px 12px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
-      color: #f8fafc;
-      font-size: 13px;
-      outline: none;
-      flex-shrink: 0;
-    }
-    .sheet-search::placeholder { color: #64748b; }
-
-    .reagent-grid.ptable-mode {
-      display: block;
-      overflow: auto;
-      padding-bottom: 12px;
-    }
-
-    .ptable-hint {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
-    .ptable-scroll {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 6px;
-    }
-
-    .ptable-grid {
+      flex: 1;
+      min-width: 0;
       display: grid;
-      grid-template-columns: repeat(18, 44px);
-      gap: 4px;
-      width: max-content;
-    }
-
-    .pt-cell {
-      height: 50px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      padding: 2px;
       border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
-      color: #f8fafc;
-      padding: 3px 2px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.1s;
+      background: #eef0f3;
+      overflow: hidden;
     }
-    .pt-cell:active { transform: scale(0.90); }
-    .pt-z { font-size: 8.5px; color: rgba(255,255,255,0.62); line-height: 1; align-self: flex-start; padding-left: 2px; }
-    .pt-sym { font-size: 13.5px; font-weight: 800; line-height: 1.05; }
-    .pt-name { font-size: 9px; color: rgba(255,255,255,0.82); line-height: 1; }
-    .pt-state { position: absolute; top: 2px; right: 3px; font-size: 7.5px; opacity: 0.78; font-weight: 700; }
-
-    .pt-cat-alkali { background: rgba(239, 68, 68, 0.22); border-color: rgba(248, 113, 113, 0.55); }
-    .pt-cat-alkaline { background: rgba(249, 115, 22, 0.22); border-color: rgba(251, 146, 60, 0.55); }
-    .pt-cat-transition { background: rgba(59, 130, 246, 0.20); border-color: rgba(96, 165, 250, 0.48); }
-    .pt-cat-post { background: rgba(20, 184, 166, 0.20); border-color: rgba(45, 212, 191, 0.50); }
-    .pt-cat-metalloid { background: rgba(234, 179, 8, 0.20); border-color: rgba(250, 204, 21, 0.50); }
-    .pt-cat-nonmetal { background: rgba(34, 197, 94, 0.22); border-color: rgba(74, 222, 128, 0.55); }
-    .pt-cat-halogen { background: rgba(168, 85, 247, 0.24); border-color: rgba(192, 132, 252, 0.58); }
-    .pt-cat-noble { background: rgba(6, 182, 212, 0.20); border-color: rgba(34, 211, 238, 0.52); }
-    .pt-cat-actinide { background: rgba(236, 72, 153, 0.22); border-color: rgba(244, 114, 182, 0.55); }
-
-    .seg-btn.active {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-    }
-
-    .sheet-close {
+    .seg-btn {
+      min-height: 34px;
+      padding: 0 2px;
       border: none;
-      background: rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
     }
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 0 0 0.5px rgba(14, 21, 32, 0.08), 0 2px 5px -1px rgba(14, 21, 32, 0.14);
+    }
+    .sheet-close {
+      flex-shrink: 0;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: var(--r);
+      border: 1px solid var(--hair);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: var(--shadow-ctrl);
+      transition: background-color 0.12s;
+    }
+    .sheet-close:active { background: var(--press); }
+
+    /* iOS Safari: >= 16px input font prevents automatic zoom on focus */
+    .sheet-search {
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 40px;
+      margin-bottom: 10px;
+      padding: 0 12px 0 36px;
+      border-radius: var(--r);
+      border: 1px solid transparent;
+      outline: none;
+      background-color: #eef0f3;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7583' stroke-width='1.6' stroke-linecap='round'><circle cx='11' cy='11' r='6.5'/><path d='M16 16l4.5 4.5'/></svg>");
+      background-repeat: no-repeat;
+      background-position: 11px 50%;
+      background-size: 17px;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.2;
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .sheet-search::placeholder { color: var(--ink-4); }
+    .sheet-search:focus { background-color: #ffffff; border-color: var(--accent); }
+    .sheet-search::-webkit-search-decoration { -webkit-appearance: none; }
 
     .reagent-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
+      gap: 8px;
+      padding: 1px 1px 6px;
       overflow-y: auto;
-      padding: 2px 1px 6px;
       -webkit-overflow-scrolling: touch;
     }
+    .reagent-grid.presets-grid { grid-template-columns: repeat(2, 1fr); }
+    .reagent-grid.ptable-mode { display: block; overflow: auto; padding-bottom: 12px; }
 
+    /* IUPAC periodic table — restrained family tints */
+    .ptable-hint { display: none; }
+    .ptable-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; scrollbar-width: none; }
+    .ptable-scroll::-webkit-scrollbar { display: none; }
+    .ptable-grid { display: grid; grid-template-columns: repeat(18, 46px); gap: 3px; width: max-content; }
+    .pt-cell {
+      position: relative;
+      height: 54px;
+      padding: 3px 3px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: var(--r-xs);
+      border: 1px solid rgba(14, 21, 32, 0.12);
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+      transition: filter 0.1s;
+    }
+    .pt-cell:active { filter: brightness(0.94); }
+    .pt-z { align-self: flex-start; padding-left: 1px; font-size: 8.5px; line-height: 1; font-weight: 500; color: var(--ink-3); }
+    .pt-sym { font-size: 16px; font-weight: 600; line-height: 1.05; color: var(--ink); }
+    .pt-name { font-size: 9.5px; line-height: 1; color: var(--ink-2); }
+    .pt-state { position: absolute; top: 3px; right: 3px; font-size: 8px; font-weight: 500; color: var(--ink-3); }
+    .pt-cat-alkali     { background: #fbeceb; border-color: #ecc9c6; }
+    .pt-cat-alkaline   { background: #fcf0e4; border-color: #edd3b8; }
+    .pt-cat-transition { background: #ebf1f8; border-color: #c9d7e8; }
+    .pt-cat-post       { background: #e9f3f1; border-color: #c3dcd7; }
+    .pt-cat-metalloid  { background: #f6f2e1; border-color: #e1d7ad; }
+    .pt-cat-nonmetal   { background: #ebf5e9; border-color: #c8e0c3; }
+    .pt-cat-halogen    { background: #f1ebf7; border-color: #d8cae8; }
+    .pt-cat-noble      { background: #e8f3f7; border-color: #c0dde7; }
+    .pt-cat-actinide   { background: #f7ebf2; border-color: #e6c8d9; }
+
+    /* reagent label cards — hairline, no decorative bars */
+    .reagent-card, .preset-card {
+      border: 1px solid var(--hair);
+      border-radius: var(--r);
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.12s, border-color 0.12s;
+    }
+    .reagent-card:active, .preset-card:active { transform: scale(0.97); background: var(--panel); border-color: var(--hair-2); }
     .reagent-card {
-      background: rgba(255, 255, 255, 0.055);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      border-radius: 15px;
-      padding: 10px 6px 9px;
+      min-height: 82px;
+      padding: 9px 5px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      cursor: pointer;
-      transition: transform 0.12s, border-color 0.15s, background 0.15s;
       text-align: center;
     }
-
-    .reagent-card:active {
-      transform: scale(0.93);
-      border-color: rgba(56, 189, 248, 0.7);
-      background: rgba(56, 189, 248, 0.16);
-    }
-
-    .reagent-visual {
-      width: 44px;
-      height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .reagent-visual svg {
-      width: 44px;
-      height: 44px;
-      overflow: visible;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
-    }
-
-    .reagent-grid.presets-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
+    .reagent-visual { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+    .reagent-visual svg { width: 44px; height: 44px; overflow: visible; filter: drop-shadow(0 2px 3px rgba(14, 21, 32, 0.16)); }
+    .reagent-formula { font-size: 15px; font-weight: 600; line-height: 1.15; letter-spacing: 0.2px; color: var(--ink); }
+    .reagent-name { font-size: 10.5px; line-height: 1.25; color: var(--ink-3); }
     .preset-card {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      padding: 10px 10px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       gap: 4px;
-      cursor: pointer;
       text-align: left;
-      transition: transform 0.12s, border-color 0.15s, background 0.15s;
     }
+    .preset-top { display: flex; align-items: center; gap: 8px; width: 100%; }
+    .preset-icon { display: inline-flex; font-size: 18px; color: var(--accent); }
+    .preset-icon .ic { width: 18px; height: 18px; }
+    .preset-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .preset-tag { font-family: var(--mono); font-size: 10.5px; color: var(--accent); }
+    .preset-sub { font-size: 10.5px; line-height: 1.35; color: var(--ink-3); }
 
-    .preset-card:active {
-      transform: scale(0.95);
-      border-color: rgba(56, 189, 248, 0.7);
-      background: rgba(56, 189, 248, 0.16);
-    }
-
-    .preset-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      width: 100%;
-    }
-
-    .preset-icon { font-size: 18px; }
-    .preset-title { font-size: 13px; font-weight: 700; color: #f8fafc; }
-    .preset-sub { font-size: 10.5px; color: #94a3b8; line-height: 1.3; }
-    .preset-tag { font-size: 10px; font-weight: 700; color: #38bdf8; }
-    .reagent-formula { font-size: 13.5px; font-weight: 700; color: #f8fafc; line-height: 1.15; }
-    .reagent-name { font-size: 10.5px; color: #94a3b8; line-height: 1.2; }
-
-    /* Interactive Onboarding Guide */
+    /* onboarding guide (kept in DOM, hidden for free exploration) */
     .guide-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.58);
       z-index: 60;
-      display: flex;
+      display: none;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
       padding: 20px 18px calc(var(--safe-bottom) + 28px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
+      background: rgba(14, 21, 32, 0.4);
     }
-
-    .guide-overlay.visible { opacity: 1; pointer-events: auto; }
-
     .guide-card {
       width: 100%;
       max-width: 380px;
-      background: rgba(20, 26, 36, 0.94);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-radius: 22px;
       padding: 20px 20px 18px;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      animation: popUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      background: #ffffff;
+      border: 1px solid var(--hair);
+      border-radius: 14px;
+      box-shadow: var(--shadow-panel);
+      color: var(--ink);
     }
-
-    @keyframes popUp {
-      from { transform: translateY(18px) scale(0.97); opacity: 0; }
-      to { transform: translateY(0) scale(1); opacity: 1; }
-    }
-
     .guide-step-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .guide-dots { display: flex; gap: 6px; }
-    .guide-dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); transition: all 0.2s; }
-    .guide-dot.active { width: 20px; background: var(--primary); }
-    .guide-skip { border: none; background: transparent; color: #94a3b8; font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 6px; }
-    .guide-icon { font-size: 28px; margin-bottom: 6px; }
-    .guide-title { font-size: 18px; font-weight: 700; color: #ffffff; margin: 0 0 6px; }
-    .guide-text { font-size: 14px; color: #cbd5e1; line-height: 1.55; margin: 0 0 16px; }
+    .guide-dot { width: 7px; height: 7px; border-radius: 4px; background: var(--hair-2); transition: width 0.2s; }
+    .guide-dot.active { width: 20px; background: var(--accent); }
+    .guide-skip { padding: 4px 6px; border: none; background: transparent; color: var(--ink-3); font-size: 13px; font-weight: 500; cursor: pointer; }
+    .guide-icon { margin-bottom: 6px; color: var(--accent); }
+    .guide-icon .ic { width: 28px; height: 28px; }
+    .guide-title { margin: 0 0 6px; font-size: 18px; font-weight: 600; color: var(--ink); }
+    .guide-text { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
     .guide-actions { display: flex; gap: 8px; }
-    .guide-btn-next { flex: 1; height: 44px; border: none; border-radius: 12px; background: #0284c7; color: #ffffff; font-size: 15px; font-weight: 600; cursor: pointer; }
-    .guide-btn-demo { height: 44px; padding: 0 14px; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 12px; background: rgba(56, 189, 248, 0.14); color: #7dd3fc; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .guide-btn-next { flex: 1; height: 44px; border: none; border-radius: var(--r); background: var(--accent); color: #ffffff; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .guide-btn-demo { height: 44px; padding: 0 14px; border: 1px solid var(--hair); border-radius: var(--r); background: #ffffff; color: var(--accent); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .highlight-ring { position: relative; z-index: 65; box-shadow: 0 0 0 2px var(--accent); }
 
-    .highlight-ring {
-      position: relative;
-      z-index: 65 !important;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.75), 0 0 20px rgba(56, 189, 248, 0.45) !important;
+    /* ==================================================================
+       PAGES 1–3 · APPARATUS / ELECTROLYSIS / NUCLEAR  (shared instrument HUD)
+       ================================================================== */
+    .electro-eq-card, .electro-calc-card {
+      background: var(--card-glass);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--hair);
+      border-radius: var(--r-l);
+      box-shadow: var(--shadow-panel);
+      color: var(--ink);
+      pointer-events: auto;
     }
 
-    .toast {
-      position: absolute;
-      bottom: calc(var(--safe-bottom) + 58px);
-      left: 50%;
-      transform: translateX(-50%) translateY(10px);
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #f8fafc;
+    /* equation / status card */
+    .electro-eq-card { padding: 7px 10px; font-size: 12px; line-height: 1.5; }
+    .electro-eq-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .electro-eq-row + .electro-eq-row { border-top: 1px solid #eef0f3; }
+    .electro-eq-tag { flex-shrink: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.4px; color: var(--accent); }
+    .electro-eq-tag.anode { color: var(--alert); }
+    .electro-eq-tag.cathode { color: var(--accent); }
+    .electro-eq-tag.total { color: var(--ink-3); }
+    .electro-eq-val {
+      min-width: 0;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      text-align: right;
       font-size: 12.5px;
       font-weight: 600;
-      padding: 8px 16px;
-      border-radius: 999px;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 70;
-      white-space: nowrap;
+      color: var(--ink);
     }
+    .electro-eq-val::-webkit-scrollbar { display: none; }
+    .eq-hint { margin-top: 2px; font-size: 11px; line-height: 1.35; color: var(--ink-3); }
 
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    /* ============================================================
-       PURE WHITE LAB LIGHT THEME OVERRIDES (HIGH CONTRAST)
-       ============================================================ */
-    .beaker-screen, .apparatus-screen, .electro-screen, .nuclear-screen {
-      background: #ffffff !important;
-      color: #0f172a !important;
-    }
-    .icon-btn, .temp-pill, .heater-tab, .sheet-close {
-      background: rgba(255, 255, 255, 0.92) !important;
-      color: #0f172a !important;
-      border-color: rgba(15, 23, 42, 0.16) !important;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-    }
-    .heater-tab.active {
-      background: linear-gradient(135deg, #f97316, #dc2626) !important;
-      color: #ffffff !important;
-      border-color: #ea580c !important;
-      box-shadow: 0 0 18px rgba(234, 88, 12, 0.55) !important;
-    }
-    .icon-btn.primary {
-      background: #0284c7 !important;
-      color: #ffffff !important;
-      border-color: #0284c7 !important;
-    }
-    .icon-btn.danger {
-      background: #dc2626 !important;
-      color: #ffffff !important;
-      border-color: #dc2626 !important;
-    }
-    .icon-btn.sensor-on {
-      background: rgba(2, 132, 199, 0.14) !important;
-      color: #0369a1 !important;
-      border-color: #0284c7 !important;
-    }
-    .icon-btn.match-on {
-      background: rgba(234, 88, 12, 0.16) !important;
-      color: #c2410c !important;
-      border-color: #ea580c !important;
-    }
-    .equation-card, .air-panel, .inspect-tip, .electro-eq-card, .electro-calc-card, .electro-dock, .apparatus-card, .apparatus-dock, .nuclear-card, .nuclear-dock {
-      background: rgba(255, 255, 255, 0.92) !important;
-      color: #0f172a !important;
-      border-color: rgba(15, 23, 42, 0.14) !important;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10) !important;
-    }
-    .eq-formula, .electro-eq-val, .air-label, .air-pct, .reagent-formula, .preset-title, .guide-title {
-      color: #0f172a !important;
-    }
-    .eq-desc, .eq-empty, .reagent-name, .preset-sub, .guide-text, .electro-row-label {
-      color: #475569 !important;
-    }
-    .chem-eq .eq-top { color: #b45309 !important; }
-    .chem-eq .eq-bot { color: #c2410c !important; }
-    .sheet, .guide-card {
-      background: rgba(255, 255, 255, 0.96) !important;
-      color: #0f172a !important;
-      border-color: rgba(15, 23, 42, 0.14) !important;
-      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.14) !important;
-    }
-    .sheet-handle { background: rgba(15, 23, 42, 0.22) !important; }
-    .segmented { background: rgba(15, 23, 42, 0.07) !important; }
-    .seg-btn { color: #475569 !important; }
-    .seg-btn.active { background: #ffffff !important; color: #0f172a !important; box-shadow: 0 1px 4px rgba(15,23,42,0.12); }
-    .sheet-search {
-      background: #f1f5f9 !important;
-      color: #0f172a !important;
-      border-color: rgba(15, 23, 42, 0.14) !important;
-    }
-    .reagent-card, .preset-card {
-      background: #f8fafc !important;
-      border-color: rgba(15, 23, 42, 0.12) !important;
-      color: #0f172a !important;
-    }
-    .pt-cell { color: #0f172a !important; }
-    .pt-z, .pt-name, .pt-state { color: #334155 !important; }
-    .air-bar-bg { background: rgba(15, 23, 42, 0.10) !important; }
-    .electro-pill {
-      background: #f1f5f9 !important;
-      color: #334155 !important;
-      border-color: rgba(15, 23, 42, 0.14) !important;
-    }
-    .electro-pill.active {
-      background: #0284c7 !important;
-      color: #ffffff !important;
-      border-color: #0284c7 !important;
-    }
-    .page-switch-pill {
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12) !important;
-    }
-    .page-switch-pill.to-apparatus { background: rgba(16, 185, 129, 0.16) !important; color: #047857 !important; border-color: #10b981 !important; }
-    .page-switch-pill.to-electro { background: rgba(2, 132, 199, 0.15) !important; color: #0369a1 !important; border-color: #0284c7 !important; }
-    .page-switch-pill.to-nuclear { background: rgba(147, 51, 234, 0.15) !important; color: #7e22ce !important; border-color: #9333ea !important; }
-    .page-switch-pill.to-beaker { background: rgba(255, 255, 255, 0.92) !important; color: #0f172a !important; border-color: rgba(15, 23, 42, 0.22) !important; }
-    .toast {
-      background: rgba(15, 23, 42, 0.90) !important;
-      color: #ffffff !important;
-    }
-
-    /* ============================================================
-       FREE-EXPLORATION MINIMALISM + LARGE THUMB-FRIENDLY BUTTONS
-       ============================================================ */
-    .equation-card.empty-state, .ptable-hint, .flame-stage-hint, .flame-info-sub, .guide-overlay {
-      display: none !important;
-    }
-    .ctrl-btn {
-      min-height: 42px !important;
-      padding: 0 14px !important;
-      font-size: 14px !important;
-      font-weight: 700 !important;
-      border-radius: 21px !important;
-    }
-    .ctrl-btn.icon-only {
-      width: 42px !important;
-      min-width: 42px !important;
-      height: 42px !important;
-      padding: 0 !important;
-      font-size: 18px !important;
-    }
-    .temp-pill {
-      min-height: 42px !important;
-      padding: 0 13px !important;
-      font-size: 13.5px !important;
-      font-weight: 700 !important;
-      border-radius: 21px !important;
-    }
-    .coil-tab {
-      padding: 12px 18px !important;
-      font-size: 14px !important;
-      font-weight: 800 !important;
-      border-radius: 20px !important;
-    }
-    .coil-tab.left { border-radius: 0 20px 20px 0 !important; }
-    .coil-tab.right { border-radius: 20px 0 0 20px !important; }
-    .page-switch-pill {
-      padding: 16px 11px !important;
-      font-size: 13.5px !important;
-    }
-    .seg-btn {
-      padding: 9px 11px !important;
-      font-size: 13px !important;
-    }
-    .sheet-close {
-      padding: 9px 16px !important;
-      font-size: 14px !important;
-      min-height: 38px !important;
-    }
-    .e-pill {
-      padding: 9px 14px !important;
-      font-size: 13px !important;
-      min-height: 38px !important;
-    }
-    .ptable-grid {
-      grid-template-columns: repeat(18, 52px) !important;
-      gap: 5px !important;
-    }
-    .pt-cell {
-      height: 58px !important;
-      border-radius: 11px !important;
-    }
-    .pt-sym { font-size: 15px !important; }
-    .pt-name { font-size: 10px !important; }
-    .reagent-card {
-      padding: 12px 8px 11px !important;
-      min-height: 92px !important;
-    }
-    .flame-act-btn {
-      padding: 12px 8px !important;
-      font-size: 13.5px !important;
-      min-height: 44px !important;
-    }
-    .flame-el-btn {
-      padding: 10px 4px !important;
-      min-height: 58px !important;
-    }
-    .flame-el-sym { font-size: 14px !important; }
-
-    /* Interactive Flame Test Modal (焰色反应实验台 · 光学暗箱升级版) */
-    .flame-modal {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100dvh;
-      z-index: 999;
-      background: #f8fafc;
-      color: #0f172a;
-      display: none;
-      flex-direction: column;
-      padding: calc(var(--safe-top) + 8px) 12px calc(var(--safe-bottom) + 10px);
-      gap: 8px;
-      overflow: hidden;
-    }
-    .flame-modal.open { display: flex; }
-    .flame-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .flame-title {
-      font-size: 16.5px;
-      font-weight: 800;
-      color: #0f172a;
-      letter-spacing: -0.2px;
-    }
-    .flame-info-card {
-      background: #ffffff;
-      border: 1px solid rgba(15, 23, 42, 0.10);
-      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
-      border-radius: 15px;
-      padding: 9px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .flame-info-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 800;
-      gap: 6px;
-    }
-    .flame-info-sub {
-      font-size: 11.5px;
-      color: #475569;
-      line-height: 1.38;
-    }
-    /* Mini Atomic Emission Spectrum Strip (400 - 780 nm) */
-    .flame-spectrum-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 1px;
-    }
-    .flame-spec-lbl {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: #64748b;
-      white-space: nowrap;
-    }
-    .flame-spectrum-bar {
-      position: relative;
-      flex: 1;
-      height: 12px;
-      border-radius: 6px;
-      background: linear-gradient(90deg, #171026 0%, #111827 45%, #1c1917 75%, #231215 100%);
-      overflow: hidden;
-      border: 1px solid rgba(15, 23, 42, 0.18);
-    }
-    .spec-line {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2.5px;
-      transform: translateX(-50%);
-      border-radius: 1px;
-    }
-    .spec-absorb {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      background: repeating-linear-gradient(45deg, rgba(29,78,216,0.72), rgba(29,78,216,0.72) 3px, rgba(15,23,42,0.82) 3px, rgba(15,23,42,0.82) 6px);
-      border-left: 1px solid #60a5fa;
-      border-right: 1px solid #60a5fa;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 8px;
-      color: #bfdbfe;
-      font-weight: 700;
-    }
-    .flame-stage {
-      position: relative;
-      flex: 1;
-      min-height: 205px;
-      background: radial-gradient(ellipse at 50% 68%, #162138 0%, #0b1120 68%, #060913 100%);
-      border: 1.5px solid rgba(30, 41, 59, 0.35);
-      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.65), 0 4px 14px rgba(15, 23, 42, 0.10);
-      border-radius: 18px;
-      overflow: hidden;
-      touch-action: none;
-    }
-    #flameCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-    .flame-stage-hint {
-      position: absolute;
-      left: 10px;
-      top: 8px;
-      background: rgba(15, 23, 42, 0.68);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0;
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
-      pointer-events: none;
-    }
-    .flame-actions {
-      display: flex;
-      gap: 6px;
-    }
-    .flame-act-btn {
-      flex: 1;
-      padding: 9px 6px;
-      border-radius: 12px;
-      border: 1px solid rgba(15, 23, 42, 0.14);
-      background: #ffffff;
-      color: #0f172a;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
-      white-space: nowrap;
-    }
-    .flame-act-btn.active {
-      background: linear-gradient(135deg, #1d4ed8, #1e40af);
-      color: #ffffff;
-      border-color: #1e40af;
-      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.32);
-    }
-    .flame-el-grid {
+    /* quantitative readout strip (Faraday / reactor) */
+    .electro-calc-card {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      max-height: 33dvh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      flex-shrink: 0;
-      padding-bottom: 2px;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 0;
+      padding: 7px 0;
+      font-variant-numeric: tabular-nums;
     }
-    .flame-el-btn {
-      border: 1.5px solid rgba(15, 23, 42, 0.10);
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 7px 4px;
+    .calc-cell {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
-      transition: transform 0.1s, border-color 0.15s;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 1px;
+      min-width: 0;
+      padding: 0 10px;
+      white-space: nowrap;
     }
-    .flame-el-btn:active { transform: scale(0.94); }
-    .flame-el-btn.active {
-      border-color: #0284c7;
-      background: #f0f9ff;
-      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.22);
-    }
-    .flame-dot {
-      width: 18px;
-      height: 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(15, 23, 42, 0.18);
-    }
-    .flame-el-sym { font-size: 13px; font-weight: 800; color: #0f172a; }
-    .flame-el-col { font-size: 9.5px; color: #475569; font-weight: 600; }
+    .calc-cell:nth-child(even) { border-left: 1px solid var(--hair); }
+    .calc-k { font-size: 9.5px; font-weight: 500; letter-spacing: 0.5px; color: var(--ink-3); }
+    .calc-v { font-size: 14px; font-weight: 600; line-height: 1.15; color: var(--ink); }
+    .calc-v.cyan { color: var(--accent); }
+    .calc-v.red { color: var(--alert); }
+    .calc-v.gold { color: var(--ink); }
+    #nucStat4Val { font-size: 13px; }
 
-    /* ============================================================
-       PRECISION LAB INSTRUMENT SKIN  (Braun / Swiss technical grid)
-       Palette: bench white #FFF / panel #F4F6F8 / hairline #DCE1E7
-                ink #0F172A / instrument blue #0F4C81 / alert red #C81E1E
-       ============================================================ */
-    :root {
-      --bg: #ffffff;
-      --panel: #f4f6f8;
-      --panel-glass: rgba(244, 246, 248, 0.94);
-      --hair: #dce1e7;
-      --ink: #0f172a;
-      --ink-2: #334155;
-      --ink-3: #64748b;
-      --accent: #0f4c81;
-      --alert: #c81e1e;
-      --r: 10px;
-      --r-s: 8px;
-      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-      --glass-bg: rgba(244, 246, 248, 0.94);
-      --glass-border: #dce1e7;
-      --primary: #0f4c81;
-      --danger: #c81e1e;
+    /* single-row horizontal-scroll control dock */
+    .electro-dock {
+      position: absolute;
+      left: max(8px, var(--safe-left));
+      right: max(8px, var(--safe-right));
+      bottom: calc(var(--safe-bottom) + 8px);
+      z-index: 24;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--panel-glass);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--hair);
+      border-radius: var(--r-l);
+      box-shadow: var(--shadow-panel);
+      color: var(--ink);
     }
-
-    /* icons */
-    .ic { width: 16px; height: 16px; flex: none; display: inline-block; vertical-align: -3px; }
-    .ic.ic-s { width: 12px; height: 12px; vertical-align: -2px; margin-left: 2px; opacity: 0.7; }
-    .ctrl-btn .ic, .e-pill .ic, .flame-act-btn .ic, .temp-pill .ic, .coil-tab .ic, .seal-tag .ic, .explosive-alert .ic { margin-right: 0; }
-    .ctrl-btn.icon-only .ic { width: 20px; height: 20px; vertical-align: middle; }
-    .flame-title .ic { width: 18px; height: 18px; margin-right: 7px; vertical-align: -3px; color: var(--accent); }
-    .preset-icon .ic { width: 18px; height: 18px; color: var(--accent); }
-    .guide-icon .ic { width: 28px; height: 28px; }
-
-    /* numeric readouts: tabular monospace */
-    #tempVal, #appTempDisp, #appPhDisp, #electroVoltDisp, #electroAmpDisp, #electroVoltTxt,
-    #nucRodTxt, #nucTempTxt, #appVolDisp, .calc-v, .air-pct, .pt-z, .pt-state,
-    #nucStat1Val, #nucStat2Val, #nucStat3Val, #nucStat4Val, #elCalcQ, #elCalcNe {
-      font-family: var(--mono) !important;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0;
+    .electro-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 6px; }
+    .electro-lbl {
+      flex-shrink: 0;
+      min-width: 42px;
+      white-space: nowrap;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      color: var(--ink-3);
     }
-    .temp-pill .unit { font-size: 10.5px; color: var(--ink-3); font-weight: 600; margin-left: 1px; }
-    .temp-pill .sep { color: #b6bfca; margin: 0 4px; }
-
-    html, body, .pager-viewport, .beaker-screen, .apparatus-screen, .electro-screen, .nuclear-screen { background: #ffffff !important; }
-
-    /* ---- Buttons (8-10px radius, 42px touch height) ---- */
-    .ctrl-btn, .temp-pill, .e-pill, .sheet-close, .flame-act-btn {
-      border-radius: var(--r) !important;
-      box-shadow: none !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
+    .electro-pills {
+      flex: 1;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 5px;
+      min-width: 0;
+      padding-bottom: 1px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
-    .ctrl-btn {
-      min-height: 42px !important; height: 42px;
-      gap: 6px !important; padding: 0 13px !important;
-      font-size: 13.5px !important; font-weight: 600 !important; letter-spacing: 0.2px;
-      background: #ffffff !important; color: var(--ink) !important;
-      border: 1px solid var(--hair) !important;
-      transition: background 0.12s, border-color 0.12s;
-    }
-    .ctrl-btn:active { transform: none !important; background: #e9edf1 !important; }
-    .ctrl-btn.icon-only { width: 42px !important; min-width: 42px !important; padding: 0 !important; }
-    .ctrl-btn.primary { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
-    .ctrl-btn.primary:active { background: #0b3a64 !important; }
-    .ctrl-btn.danger { color: var(--alert) !important; border-color: rgba(200, 30, 30, 0.38) !important; background: #fff !important; }
-    .ctrl-btn.sensor-on { background: rgba(15, 76, 129, 0.09) !important; color: var(--accent) !important; border-color: var(--accent) !important; }
-    .ctrl-btn.match-on { background: rgba(200, 30, 30, 0.08) !important; color: var(--alert) !important; border-color: var(--alert) !important; }
-
-    .temp-pill {
-      min-height: 42px !important; padding: 0 12px !important; gap: 5px !important;
-      background: var(--panel-glass) !important; border: 1px solid var(--hair) !important; color: var(--ink) !important;
-      font-size: 14px !important; font-weight: 600 !important;
-    }
-    .temp-pill:active { transform: none !important; background: #e9edf1 !important; }
-    .temp-pill.hot { color: var(--alert) !important; border-color: rgba(200, 30, 30, 0.45) !important; background: #fff5f5 !important; }
-    .temp-pill.explosive { border-color: var(--alert) !important; box-shadow: none !important; }
-
-    /* ---- Panels ---- */
-    .equation-card, .air-panel, .inspect-tip, .electro-eq-card, .electro-calc-card, .electro-dock,
-    .apparatus-card, .apparatus-dock, .nuclear-card, .nuclear-dock {
-      background: var(--panel-glass) !important;
-      border: 1px solid var(--hair) !important;
-      border-radius: var(--r) !important;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
-      backdrop-filter: blur(10px) !important; -webkit-backdrop-filter: blur(10px) !important;
-      color: var(--ink) !important;
-    }
-    .equation-card.reacting { border-color: rgba(15, 76, 129, 0.45) !important; }
-    .electro-dock { left: 10px; right: 10px; padding: 10px 12px !important; }
-    .air-header { color: var(--ink) !important; font-size: 11px !important; letter-spacing: 0.4px; padding-bottom: 7px; border-bottom: 1px solid var(--hair); }
-    .seal-tag, #thermalModeBtn {
-      border-radius: var(--r-s) !important; min-height: 34px; padding: 0 10px !important;
-      display: inline-flex !important; align-items: center; gap: 5px;
-      background: #fff !important; color: var(--accent) !important; border: 1px solid var(--hair) !important;
-      font-size: 11px !important; font-weight: 600 !important;
-    }
-    .inv-section { color: var(--ink-3) !important; text-transform: none; border-top: 1px solid var(--hair); padding-top: 6px; }
-    .air-label { color: var(--ink-2) !important; }
-    .air-bar-bg { border-radius: 1px !important; height: 4px !important; background: #e3e8ee !important; }
-    .air-bar-fill { border-radius: 1px !important; }
-    .explosive-alert {
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      border-radius: var(--r-s) !important; background: #fff5f5 !important;
-      border: 1px solid rgba(200, 30, 30, 0.5) !important; color: var(--alert) !important; font-weight: 600 !important;
-    }
-    .eq-badge { border-radius: 4px !important; background: #e9edf1 !important; color: var(--ink-2) !important; font-weight: 600 !important; letter-spacing: 0.6px; }
-    .eq-badge.active { background: rgba(15, 76, 129, 0.10) !important; color: var(--accent) !important; }
-    .eq-badge.warn { background: #fff4dc !important; color: #8a5a00 !important; }
-    .eq-badge.done { background: #e4f3ea !important; color: #1b6b3a !important; }
-    .eq-badge.fire { background: #fde8e8 !important; color: var(--alert) !important; }
-    .eq-formula { text-shadow: none !important; color: var(--ink) !important; font-weight: 600 !important; }
-    /* PEP chemistry textbook equation: condition over/under double bar */
-    .chem-eq .eq-top, .chem-eq .eq-bot { color: var(--accent) !important; font-weight: 600; }
-    .chem-eq .eq-bar { border-top-width: 1.5px; border-bottom-width: 1.5px; }
-
-    /* Electro / apparatus / nuclear status cards */
-    .electro-eq-card { border-color: var(--hair) !important; padding: 8px 12px !important; }
-    .electro-eq-tag { font-size: 11px; letter-spacing: 0.4px; }
-    .electro-eq-tag.anode { color: var(--alert) !important; }
-    .electro-eq-tag.cathode { color: var(--accent) !important; }
-    .electro-eq-tag.total { color: var(--ink-2) !important; }
-    #appTitleTag, #nucModeTag { color: var(--accent) !important; font-weight: 700; }
-    #appHintDisp, #nucDescVal { color: var(--ink-3) !important; }
-    .electro-eq-val { color: var(--ink) !important; font-weight: 600 !important; }
-    .electro-calc-card { gap: 8px 10px !important; padding: 8px 12px !important; }
-    .calc-cell { flex-direction: column !important; align-items: flex-start !important; gap: 1px !important; justify-content: flex-start !important; }
-    .calc-k { font-size: 9.5px !important; color: var(--ink-3) !important; font-weight: 600 !important; letter-spacing: 0.5px; }
-    .calc-v { font-size: 14px !important; color: var(--ink) !important; font-weight: 600 !important; }
-    .calc-v.cyan { color: var(--accent) !important; }
-    .calc-v.red { color: var(--alert) !important; }
-    .calc-v.gold { color: var(--ink) !important; }
-    #nucStat3Val { color: var(--ink) !important; }
-    #electroVoltTxt, #nucRodTxt, #nucTempTxt { color: var(--accent) !important; font-size: 12px !important; font-weight: 600 !important; }
-    .electro-lbl { color: var(--ink-3) !important; font-size: 10.5px !important; letter-spacing: 0.4px; font-weight: 600 !important; }
-    .electro-row { gap: 8px !important; }
-
-    /* Segmented pills (dock) */
+    .electro-pills::-webkit-scrollbar { display: none; }
     .e-pill {
-      min-height: 38px !important; padding: 0 11px !important; font-size: 12.5px !important; font-weight: 600 !important;
-      display: inline-flex; align-items: center; gap: 6px;
-      background: #fff !important; color: var(--ink-2) !important; border: 1px solid var(--hair) !important;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      min-height: 32px;
+      padding: 0 9px;
+      border-radius: var(--r-s);
+      border: 1px solid var(--hair);
+      background: #ffffff;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.12s, border-color 0.12s, color 0.12s;
     }
-    .e-pill.active { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
-    .e-pill.anode-active { background: var(--alert) !important; border-color: var(--alert) !important; color: #fff !important; }
+    .e-pill .ic { width: 13px; height: 13px; }
+    .e-pill:active { transform: scale(0.97); background-color: var(--press); }
+    .e-pill.active { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
+    .e-pill.anode-active { background: var(--alert); border-color: var(--alert); color: #ffffff; font-weight: 600; }
+    .slider-val {
+      flex-shrink: 0;
+      min-width: 48px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    #nucTempTxt { min-width: 64px; }
 
-    /* Range slider: graduated rule */
+    /* graduated-rule range slider */
     .e-slider, input[type="range"] {
-      -webkit-appearance: none; appearance: none;
-      flex: 1; height: 28px !important; margin: 0; background: transparent; accent-color: var(--accent);
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      min-width: 0;
+      height: 28px;
+      margin: 0;
+      background: transparent;
+      accent-color: var(--accent);
       background-image:
-        linear-gradient(#9aa5b3, #9aa5b3),
-        repeating-linear-gradient(90deg, #9aa5b3 0 1px, transparent 1px 10%),
-        repeating-linear-gradient(90deg, #c3cad3 0 1px, transparent 1px 2%);
+        linear-gradient(#8f99a6, #8f99a6),
+        repeating-linear-gradient(90deg, #8f99a6 0 1px, transparent 1px 10%),
+        repeating-linear-gradient(90deg, #c8ced6 0 1px, transparent 1px 2%);
       background-size: 100% 1px, calc(100% - 1px) 9px, calc(100% - 1px) 5px;
       background-position: 0 50%, 0 100%, 0 100%;
-      background-repeat: no-repeat, no-repeat, no-repeat;
+      background-repeat: no-repeat;
       touch-action: pan-y;
     }
     input[type="range"]::-webkit-slider-runnable-track { height: 28px; background: transparent; }
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none;
-      width: 12px; height: 24px; margin-top: 2px; border-radius: 3px;
-      background: #ffffff; border: 1.5px solid var(--accent);
-      box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--accent), 0 1px 2px rgba(15, 23, 42, 0.25);
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 24px;
+      margin-top: 2px;
+      border-radius: 3px;
+      background: #ffffff;
+      border: 1px solid var(--accent);
+      box-shadow: inset 0 0 0 4px #ffffff, inset 0 0 0 5.5px var(--accent), 0 1px 3px rgba(14, 21, 32, 0.22);
     }
-    input[type="range"]::-moz-range-track { height: 1px; background: #9aa5b3; }
-    input[type="range"]::-moz-range-thumb { width: 12px; height: 24px; border-radius: 3px; background: #fff; border: 1.5px solid var(--accent); }
+    input[type="range"]::-moz-range-track { height: 1px; background: #8f99a6; }
+    input[type="range"]::-moz-range-thumb { width: 12px; height: 24px; border-radius: 3px; background: #ffffff; border: 1px solid var(--accent); }
 
-    /* ---- Page index tabs: matte instrument side tabs ---- */
-    .page-switch-pill, .page-switch-pill.to-apparatus, .page-switch-pill.to-electro, .page-switch-pill.to-nuclear, .page-switch-pill.to-beaker {
-      animation: none !important;
-      background: #eef1f4 !important;
-      background-image: linear-gradient(90deg, rgba(255,255,255,0.7), rgba(255,255,255,0) 40%) !important;
-      color: var(--ink-2) !important;
-      border: 1px solid #c9d0d9 !important;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10) !important;
-      backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
-      font-size: 12px !important; font-weight: 600 !important; letter-spacing: 2px !important;
-      padding: 14px 7px !important; min-width: 30px;
-      display: flex; align-items: center; gap: 6px;
+    /* ==================================================================
+       FLAME TEST OPTICAL DARK BOX (#flameModal) — white chrome, black chamber
+       ================================================================== */
+    .flame-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      width: 100%;
+      height: var(--app-h, 100dvh);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: calc(var(--safe-top) + 6px) max(10px, var(--safe-right)) calc(var(--safe-bottom) + 8px) max(10px, var(--safe-left));
+      background: var(--panel);
+      color: var(--ink);
+      overflow: hidden;
     }
-    .page-switch-pill .ic { width: 14px; height: 14px; color: var(--accent); }
-    .page-switch-pill.to-apparatus, .page-switch-pill.to-electro, .page-switch-pill.to-nuclear { right: 0; border-right: none !important; border-radius: var(--r-s) 0 0 var(--r-s) !important; }
-    .page-switch-pill.to-beaker { left: 0; border-left: none !important; border-radius: 0 var(--r-s) var(--r-s) 0 !important; background-image: linear-gradient(270deg, rgba(255,255,255,0.7), rgba(255,255,255,0) 40%) !important; }
-    .page-switch-pill:active { background-color: #e1e6ec !important; }
-
-    /* ---- Heater edge tabs (both highlight clearly when active) ---- */
-    .coil-tab {
-      height: 38px !important; min-height: 38px; padding: 0 12px !important; gap: 5px !important;
-      font-size: 12.5px !important; font-weight: 600 !important; letter-spacing: 0.4px;
-      background: #eef1f4 !important; color: var(--ink-2) !important;
-      border: 1px solid #c9d0d9 !important; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10) !important;
-      backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    .flame-modal.open { display: flex; }
+    .flame-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .flame-title { display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; letter-spacing: 0.3px; color: var(--ink); }
+    .flame-title .ic { width: 18px; height: 18px; margin-right: 7px; color: var(--accent); }
+    .flame-info-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px 10px;
+      background: #ffffff;
+      border: 1px solid var(--hair);
+      border-radius: var(--r-l);
     }
-    .coil-tab .ic { width: 16px; height: 16px; }
-    .coil-tab.left { border-left: none !important; border-radius: 0 var(--r) var(--r) 0 !important; }
-    .coil-tab.right { border-right: none !important; border-radius: var(--r) 0 0 var(--r) !important; }
-    .coil-tab.active, #coilLeftBtn.active, #coilRightBtn.active {
-      background: #c2410c !important; border-color: #9a3412 !important; color: #ffffff !important;
-      box-shadow: 0 2px 10px rgba(194, 65, 12, 0.35) !important;
+    .flame-info-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+    #flameWaveBadge { flex-shrink: 0; font-size: 11px; font-weight: 500; color: var(--accent); }
+    .flame-info-sub { display: none; }
+    .flame-spectrum-wrap { display: flex; align-items: center; gap: 6px; margin-top: 1px; }
+    .flame-spec-lbl { font-family: var(--mono); font-size: 9.5px; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
+    .flame-spectrum-bar {
+      position: relative;
+      flex: 1;
+      height: 16px;
+      border-radius: 2px;
+      background: #06080c;
+      border: 1px solid #1c2633;
+      overflow: hidden;
     }
-
-    /* ---- Beaker screen clean border ---- */
-    .beaker-screen::before { box-shadow: none !important; }
-
-    /* ---- Reagent drawer ---- */
-    .sheet, .guide-card {
-      background: #ffffff !important; border: 1px solid var(--hair) !important;
-      border-radius: 12px 12px 0 0 !important; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.10) !important;
-    }
-    .sheet-handle { background: #c9d0d9 !important; border-radius: 2px !important; }
-    .segmented { background: #e9edf1 !important; border: 1px solid var(--hair); border-radius: var(--r-s) !important; padding: 2px !important; gap: 2px !important; }
-    .seg-btn {
-      min-height: 36px; border-radius: 6px !important; padding: 0 12px !important; font-size: 13px !important; font-weight: 600 !important;
-      color: var(--ink-3) !important; background: transparent !important; letter-spacing: 0.3px;
-    }
-    .seg-btn.active { background: #ffffff !important; color: var(--accent) !important; box-shadow: 0 0 0 1px #c9d0d9, 0 1px 2px rgba(15, 23, 42, 0.10) !important; }
-    .sheet-close { min-height: 40px !important; background: #fff !important; border: 1px solid var(--hair) !important; color: var(--ink) !important; font-weight: 600 !important; font-size: 13px !important; padding: 0 14px !important; }
-    .sheet-search {
-      border-radius: var(--r-s) !important; background-color: var(--panel) !important; min-height: 40px;
-      padding: 0 12px 0 36px !important; font-size: 13px !important; border: 1px solid var(--hair) !important; color: var(--ink) !important;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round'><circle cx='11' cy='11' r='6.5'/><path d='M16 16l4.5 4.5'/></svg>");
-      background-repeat: no-repeat; background-position: 11px 50%; background-size: 17px;
-    }
-    .sheet-search::placeholder { color: #8b97a6 !important; }
-    .sheet-search:focus { border-color: var(--accent) !important; background-color: #fff !important; }
-
-    /* IUPAC-style periodic table tiles: pale family colours */
-    .ptable-hint { color: var(--ink-3) !important; font-size: 11px !important; }
-    .ptable-hint span[style] { color: var(--accent) !important; font-family: var(--mono); }
-    .ptable-grid { gap: 3px !important; grid-template-columns: repeat(18, 50px) !important; }
-    .pt-cell {
-      height: 58px !important; border-radius: 4px !important; background: #f4f6f8; color: var(--ink) !important;
-      border: 1px solid rgba(15, 23, 42, 0.16) !important; padding: 3px 3px 4px !important; box-shadow: none !important;
-    }
-    .pt-cell:active { transform: none !important; filter: brightness(0.93); }
-    .pt-z { font-size: 8.5px !important; color: #475569 !important; font-weight: 500; }
-    .pt-sym { font-size: 16px !important; font-weight: 700 !important; color: var(--ink) !important; }
-    .pt-name { font-size: 9.5px !important; color: #475569 !important; }
-    .pt-state { opacity: 1 !important; font-size: 8px !important; color: #64748b !important; font-weight: 600 !important; }
-    .pt-cat-alkali { background: #f8dede !important; }
-    .pt-cat-alkaline { background: #fae6d2 !important; }
-    .pt-cat-transition { background: #dde8f4 !important; }
-    .pt-cat-post { background: #d9ecea !important; }
-    .pt-cat-metalloid { background: #f1ebcb !important; }
-    .pt-cat-nonmetal { background: #dcefd8 !important; }
-    .pt-cat-halogen { background: #e8def2 !important; }
-    .pt-cat-noble { background: #d7edf4 !important; }
-    .pt-cat-actinide { background: #f2dde9 !important; }
-
-    /* Reagent label cards */
-    .reagent-card, .preset-card {
-      background: #ffffff !important; border: 1px solid var(--hair) !important; border-radius: var(--r-s) !important;
-      box-shadow: none !important; color: var(--ink) !important;
-    }
-    .reagent-card:active, .preset-card:active { transform: none !important; background: #eef1f4 !important; }
-    .reagent-card { border-top: 3px solid var(--accent) !important; }
-    .reagent-formula { font-weight: 700 !important; font-size: 15px !important; letter-spacing: 0.2px; }
-    .reagent-name { font-size: 10.5px !important; color: var(--ink-3) !important; }
-    .preset-top { gap: 8px; }
-    .preset-title { font-weight: 700 !important; }
-    .preset-tag { font-family: var(--mono); font-size: 10.5px; color: var(--accent) !important; }
-    .preset-sub { color: var(--ink-3) !important; }
-
-    .toast { border-radius: var(--r-s) !important; background: rgba(15, 23, 42, 0.92) !important; font-size: 12.5px; }
-    .inspect-tip { border-radius: var(--r-s) !important; }
-
-    /* ---- Flame test modal: white chrome, black optical chamber ---- */
-    .flame-modal { background: #f8f9fa !important; }
-    .flame-title { font-size: 15px !important; font-weight: 700 !important; letter-spacing: 0.4px; display: inline-flex; align-items: center; }
-    .flame-info-card { border-radius: var(--r) !important; box-shadow: none !important; border: 1px solid var(--hair) !important; background: #ffffff !important; }
-    #flameWaveBadge { color: var(--accent) !important; font-family: var(--mono); font-weight: 600; }
-    .flame-spec-lbl { font-family: var(--mono); font-size: 9.5px !important; color: var(--ink-3) !important; font-variant-numeric: tabular-nums; }
-    .flame-spectrum-bar { height: 16px !important; border-radius: 2px !important; background: #06080c !important; border: 1px solid #1e293b !important; }
     .flame-spectrum-bar::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; pointer-events: none; z-index: 3;
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 3;
+      height: 6px;
+      pointer-events: none;
       background:
         repeating-linear-gradient(90deg, rgba(226, 232, 240, 0.85) 0 1px, transparent 1px 10.526%) 0 100% / 100% 6px no-repeat,
-        repeating-linear-gradient(90deg, rgba(226, 232, 240, 0.5) 0 1px, transparent 1px 2.632%) 0 100% / 100% 3px no-repeat;
+        repeating-linear-gradient(90deg, rgba(226, 232, 240, 0.45) 0 1px, transparent 1px 2.632%) 0 100% / 100% 3px no-repeat;
     }
-    .spec-absorb { z-index: 2; }
+    .spec-line { position: absolute; top: 0; bottom: 0; width: 2.5px; transform: translateX(-50%); border-radius: 1px; }
+    .spec-absorb {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: repeating-linear-gradient(45deg, rgba(29, 63, 158, 0.78) 0 3px, rgba(6, 8, 12, 0.85) 3px 6px);
+      border-left: 1px solid #6d8fe0;
+      border-right: 1px solid #6d8fe0;
+      font-size: 8px;
+      font-weight: 600;
+      color: #d6e2ff;
+    }
     .flame-stage {
-      background: #04060a !important; border: 1px solid #0f172a !important; border-radius: var(--r) !important;
-      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.12) !important;
-    }
-    .flame-act-btn {
-      min-height: 44px !important; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      background: #ffffff !important; border: 1px solid var(--hair) !important; color: var(--ink) !important;
-      font-size: 13px !important; font-weight: 600 !important;
-    }
-    .flame-act-btn.active { background: var(--accent) !important; border-color: var(--accent) !important; color: #ffffff !important; box-shadow: none !important; }
-    .flame-el-btn { border-radius: var(--r-s) !important; border: 1px solid var(--hair) !important; box-shadow: none !important; background: #ffffff !important; }
-    .flame-el-btn:active { transform: none !important; background: #eef1f4 !important; }
-    .flame-el-btn.active { border-color: var(--accent) !important; box-shadow: inset 0 0 0 1px var(--accent) !important; background: #f1f6fb !important; }
-    .flame-el-sym { font-family: var(--mono); }
-    .flame-dot { border-radius: 2px !important; height: 6px !important; }
-
-    /* ---- Electrolysis / nuclear: balanced instrument readouts ---- */
-    #electroAmpPill, #nucStatusPill { font-size: 13px !important; font-weight: 700 !important; min-height: 38px !important; height: 38px !important; padding: 0 10px !important; }
-    #electroAmpPill .ic, #nucStatusPill .ic { width: 16px; height: 16px; }
-    #electroVoltDisp, #electroAmpDisp { font-size: 14.5px; font-weight: 700; line-height: 1; }
-    #electroAmpPill .unit { font-size: 11px; }
-    #nucStatusTxt { font-size: 12.5px; }
-    .electro-calc-card { padding: 7px 10px !important; gap: 6px 10px !important; }
-    .calc-k { font-size: 9.5px !important; }
-    .calc-v { font-size: 14px !important; font-weight: 700 !important; line-height: 1.15; }
-    #nucStat4Val { font-size: 13px !important; }
-    .electro-eq-card { padding: 7px 10px !important; }
-    .electro-eq-tag { font-size: 11px !important; font-weight: 700 !important; }
-    .electro-eq-val { font-size: 12.5px !important; font-weight: 700 !important; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-    .electro-eq-val::-webkit-scrollbar { display: none; }
-    #appHintDisp, #nucDescVal { font-size: 11px !important; line-height: 1.35; }
-    #electroVoltTxt, #nucRodTxt, #nucTempTxt { font-size: 13px !important; font-weight: 700 !important; min-width: 48px !important; text-align: right; }
-    #nucTempTxt { min-width: 64px !important; }
-    #electroEqCard .electro-eq-val { font-size: 12.5px !important; }
-
-    /* ============================================================
-       IPHONE ALL-MODEL ADAPTATION (SE 375px / 13-16 390-393px / Pro Max 430-440px)
-       Zero horizontal overflow, Dynamic Island + Home Indicator safe areas,
-       prevent iOS input auto-zoom, compact dock & unobstructed canvases
-       ============================================================ */
-    .top-overlay, .electro-top {
-      padding: calc(var(--safe-top) + 6px) max(8px, var(--safe-right)) 0 max(8px, var(--safe-left)) !important;
-      gap: 6px !important;
-    }
-    .top-bar, .electro-bar {
-      width: 100%;
-      max-width: 100%;
-      flex-wrap: nowrap;
-      gap: 4px !important;
-    }
-    .status-group, .action-group {
-      gap: 4px !important;
-      min-width: 0;
-    }
-    .beaker-screen .ctrl-btn, .electro-bar .ctrl-btn {
-      min-height: 38px !important;
-      height: 38px !important;
-      padding: 0 9px !important;
-      font-size: 12.5px !important;
-      gap: 4px !important;
-    }
-    .beaker-screen .ctrl-btn.icon-only {
-      width: 38px !important;
-      min-width: 38px !important;
-      height: 38px !important;
-      padding: 0 !important;
-    }
-    .beaker-screen .ctrl-btn.icon-only .ic {
-      width: 18px !important;
-      height: 18px !important;
-    }
-    .beaker-screen .temp-pill, #appReadoutPill {
-      min-height: 38px !important;
-      height: 38px !important;
-      padding: 0 9px !important;
-      font-size: 13px !important;
-      gap: 4px !important;
-    }
-    .beaker-screen .temp-pill .ic, #appReadoutPill .ic {
-      width: 15px !important;
-      height: 15px !important;
-    }
-
-    /* Ultra-narrow iPhone SE / Mini (<= 389px): tighten slightly so ZERO buttons clip! */
-    @media (max-width: 389px) {
-      .top-overlay, .electro-top {
-        padding-left: max(6px, var(--safe-left)) !important;
-        padding-right: max(6px, var(--safe-right)) !important;
-      }
-      .top-bar, .electro-bar, .status-group, .action-group {
-        gap: 3px !important;
-      }
-      .beaker-screen .ctrl-btn, .electro-bar .ctrl-btn {
-        min-height: 36px !important;
-        height: 36px !important;
-        padding: 0 7px !important;
-        font-size: 12px !important;
-      }
-      .beaker-screen .ctrl-btn.icon-only {
-        width: 35px !important;
-        min-width: 35px !important;
-        height: 36px !important;
-      }
-      .beaker-screen .temp-pill, #appReadoutPill, #electroAmpPill, #nucStatusPill {
-        min-height: 36px !important;
-        height: 36px !important;
-        padding: 0 7px !important;
-        font-size: 12px !important;
-      }
-      .electro-bar .ctrl-btn .ic { display: none; }
-      #electroVoltDisp, #electroAmpDisp { font-size: 13px; }
-    }
-
-    /* Roomier iPhone Plus / Pro Max (>= 414px): full 40-42px Apple HIG touch targets */
-    @media (min-width: 414px) {
-      .beaker-screen .ctrl-btn, .electro-bar .ctrl-btn, .beaker-screen .temp-pill,
-      #appReadoutPill, #electroAmpPill, #nucStatusPill {
-        min-height: 40px !important;
-        height: 40px !important;
-      }
-      .beaker-screen .ctrl-btn.icon-only {
-        width: 40px !important;
-        min-width: 40px !important;
-        height: 40px !important;
-      }
-      .top-bar, .electro-bar, .status-group, .action-group {
-        gap: 5px !important;
-      }
-    }
-
-    /* Substance inventory panel (#airPanel) mobile fit */
-    .air-panel {
-      max-width: 100% !important;
-      max-height: calc(var(--app-h, 100dvh) * 0.56) !important;
-      padding: 10px 11px !important;
-    }
-    .air-label {
-      width: auto !important;
-      min-width: 52px;
-      max-width: 82px;
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 155px;
+      background: #04060a;
+      border: 1px solid #0e1520;
+      border-radius: var(--r-l);
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.12), inset 0 0 40px rgba(0, 0, 0, 0.6);
       overflow: hidden;
-      text-overflow: ellipsis;
-      font-size: 11px;
+      touch-action: none;
     }
-    .air-bar-bg { min-width: 24px; }
-    .air-pct {
-      min-width: auto !important;
-      flex-shrink: 0;
-      font-size: 10px !important;
-    }
-    .equation-card {
-      padding: 8px 11px !important;
-    }
-    .eq-formula {
-      font-size: 15.5px !important;
-      word-break: break-word;
-    }
-    .eq-desc { font-size: 11.5px !important; }
-
-    /* Compact single-row horizontal-scroll docks on Pages 1/2/3 so canvas stays spacious! */
-    .electro-dock {
-      left: max(8px, var(--safe-left)) !important;
-      right: max(8px, var(--safe-right)) !important;
-      bottom: calc(var(--safe-bottom) + 8px) !important;
-      padding: 8px 10px !important;
-      gap: 6px !important;
-    }
-    .electro-row {
-      flex-wrap: nowrap !important;
-      align-items: center !important;
-      gap: 6px !important;
-    }
-    .electro-lbl {
-      min-width: 42px !important;
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-    .electro-pills {
-      flex-wrap: nowrap !important;
-      overflow-x: auto !important;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      gap: 5px !important;
-      padding-bottom: 1px;
-    }
-    .electro-pills::-webkit-scrollbar { display: none; }
-    .e-pill {
-      flex-shrink: 0 !important;
-      min-height: 32px !important;
-      height: 32px !important;
-      padding: 0 9px !important;
-      font-size: 11.5px !important;
-      white-space: nowrap;
-    }
-    .e-pill .ic { width: 13px !important; height: 13px !important; }
-
-    /* Slimmer edge page-switch tabs so they never block glassware or beaker scale */
-    .page-switch-pill {
-      padding: 10px 5px !important;
-      min-width: 24px !important;
-      font-size: 11px !important;
-      letter-spacing: 1px !important;
-      gap: 4px !important;
-    }
-    .page-switch-pill .ic { width: 12px !important; height: 12px !important; }
-
-    /* Reagent bottom sheet: 5 tabs + close fit cleanly on 1 line at 375px, no iOS input zoom! */
-    .sheet {
-      max-height: calc(var(--app-h, 100dvh) * 0.60) !important;
-      padding: 8px max(10px, var(--safe-right)) calc(var(--safe-bottom) + 12px) max(10px, var(--safe-left)) !important;
-    }
-    .sheet-header {
-      gap: 6px !important;
-      margin-bottom: 8px !important;
-    }
-    .segmented {
-      flex: 1 !important;
-      max-width: none !important;
-      min-width: 0 !important;
-      display: grid !important;
-      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-      overflow: hidden !important;
-    }
-    .seg-btn {
-      padding: 0 2px !important;
-      min-height: 36px !important;
-      font-size: 12px !important;
-      text-align: center;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .sheet-close {
-      flex-shrink: 0;
-      min-height: 38px !important;
-      padding: 0 11px !important;
-      font-size: 12.5px !important;
-    }
-    /* CRITICAL iOS Safari rule: font-size >= 16px prevents automatic viewport zoom on focus! */
-    .sheet-search {
-      font-size: 16px !important;
-      min-height: 40px !important;
-      line-height: 1.2;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-    .ptable-grid {
-      grid-template-columns: repeat(18, 46px) !important;
-      gap: 3px !important;
-    }
-    .pt-cell { height: 54px !important; }
-    .reagent-grid { gap: 7px !important; }
-    .reagent-card {
-      padding: 9px 5px 8px !important;
-      min-height: 82px !important;
-    }
-
-    /* Flame test modal: clean fit from iPhone SE (667px) to 16 Pro Max (956px) */
-    .flame-modal {
-      height: var(--app-h, 100dvh) !important;
-      padding: calc(var(--safe-top) + 6px) max(10px, var(--safe-right)) calc(var(--safe-bottom) + 8px) max(10px, var(--safe-left)) !important;
-      gap: 6px !important;
-    }
-    .flame-info-card { padding: 7px 10px !important; gap: 4px !important; }
-    .flame-info-row { font-size: 12.5px !important; }
-    .flame-stage { min-height: 155px !important; flex: 1 1 auto !important; }
-    .flame-actions { gap: 5px !important; flex-shrink: 0; }
+    #flameCanvas { width: 100%; height: 100%; display: block; }
+    .flame-stage-hint { display: none; }
+    .flame-actions { display: flex; gap: 5px; flex-shrink: 0; }
     .flame-act-btn {
-      min-height: 40px !important;
-      height: 40px !important;
-      padding: 0 6px !important;
-      font-size: 12px !important;
-      gap: 4px !important;
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 40px;
+      min-height: 40px;
+      padding: 0 6px;
+      border-radius: var(--r);
+      border: 1px solid var(--hair);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: var(--shadow-ctrl);
+      transition: transform 0.08s ease, background-color 0.12s, border-color 0.12s;
     }
-    .flame-act-btn .ic { width: 14px !important; height: 14px !important; }
-    @media (max-width: 389px) {
-      .flame-act-btn { font-size: 11px !important; padding: 0 4px !important; gap: 3px !important; }
-      .flame-act-btn .ic { display: none; }
-    }
+    .flame-act-btn .ic { width: 14px; height: 14px; }
+    .flame-act-btn:active { transform: scale(0.97); background-color: var(--press); }
+    .flame-act-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    #flameCobaltBtn.active { background: var(--cobalt); border-color: var(--cobalt); }
+    #flameSplitBtn { flex: 0.78; }
     .flame-el-grid {
-      max-height: 30% !important;
-      gap: 5px !important;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      max-height: 30%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
     }
     .flame-el-btn {
-      padding: 6px 2px !important;
-      min-height: 48px !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-height: 48px;
+      padding: 6px 2px;
+      border-radius: var(--r-s);
+      border: 1px solid var(--hair);
+      background: #ffffff;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.12s, border-color 0.12s;
     }
-    .flame-el-sym { font-size: 13px !important; }
-    .flame-el-col { font-size: 9px !important; }
+    .flame-el-btn:active { transform: scale(0.97); background: var(--press); }
+    .flame-el-btn.active { border-color: var(--accent); background: #f2f6fb; box-shadow: inset 0 0 0 1px var(--accent); }
+    .flame-dot { width: 18px; height: 5px; border-radius: 1px; border: 1px solid rgba(14, 21, 32, 0.14); }
+    .flame-el-sym { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink); }
+    .flame-el-col { font-size: 9px; font-weight: 500; color: var(--ink-3); }
 
-    /* Short iPhone screens (iPhone SE / Mini height <= 700px): compact cards further */
-    @media (max-height: 700px) {
-      .electro-calc-card {
-        grid-template-columns: repeat(4, 1fr) !important;
-        padding: 5px 8px !important;
-        gap: 4px !important;
+    /* ==================================================================
+       RESPONSIVE · iPhone SE / mini / 12 / 13 / 14  ≤ 392 px
+       ================================================================== */
+    @media (max-width: 392px) {
+      .top-overlay, .electro-top {
+        padding-left: max(6px, var(--safe-left));
+        padding-right: max(6px, var(--safe-right));
       }
-      .calc-k { font-size: 8.5px !important; }
-      .calc-v { font-size: 11.5px !important; }
-      .electro-eq-card { padding: 5px 8px !important; }
-      #appHintDisp, #nucDescVal { display: none !important; }
-      .electro-dock { padding: 6px 8px !important; gap: 4px !important; }
-      .e-pill { min-height: 29px !important; height: 29px !important; font-size: 11px !important; }
+      .top-bar, .electro-bar, .status-group, .action-group { gap: 3px; }
+      .ctrl-btn, .temp-pill, #electroAmpPill, #nucStatusPill {
+        height: 36px;
+        min-height: 36px;
+        padding: 0 7px;
+        font-size: 12px;
+      }
+      .ctrl-btn.icon-only { width: 35px; min-width: 35px; padding: 0; }
+      .electro-bar .ctrl-btn .ic { display: none; }
+      #electroVoltDisp, #electroAmpDisp { font-size: 13px; }
+      .flame-act-btn { font-size: 11px; padding: 0 4px; gap: 3px; }
+      .flame-act-btn .ic { display: none; }
     }
 
+    /* Plus / Pro Max  ≥ 414 px : full 40 px HIG touch targets */
+    @media (min-width: 414px) {
+      .ctrl-btn, .temp-pill { height: 40px; min-height: 40px; }
+      .ctrl-btn.icon-only { width: 40px; min-width: 40px; }
+      .top-bar, .electro-bar, .status-group, .action-group { gap: 5px; }
+    }
 
+    /* Short screens (SE / mini height ≤ 700 px): compress HUD so canvases breathe */
+    @media (max-height: 700px) {
+      .electro-calc-card { grid-template-columns: repeat(4, 1fr); padding: 5px 0; gap: 4px 0; }
+      .calc-cell { padding: 0 7px; }
+      .calc-cell:not(:first-child) { border-left: 1px solid var(--hair); }
+      .calc-k { font-size: 8.5px; }
+      .calc-v { font-size: 11.5px; }
+      #nucStat4Val { font-size: 11.5px; }
+      .electro-eq-card { padding: 5px 8px; }
+      .eq-hint { display: none; }
+      .electro-dock { padding: 6px 8px; gap: 4px; }
+      .e-pill { height: 29px; min-height: 29px; font-size: 11px; }
+    }
   </style>
 </head>
 <body>
@@ -2035,7 +1195,7 @@
           <button class="ctrl-btn icon-only" id="matchBtn" title="划火柴" aria-label="划火柴"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.2 1 2 2 2 0-3-.5-5 1-8z"/></svg></button>
           <button class="ctrl-btn icon-only" id="motionBtn" title="手机摇晃体感" aria-label="手机摇晃体感"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/></svg></button>
           <button class="ctrl-btn icon-only" id="soundBtn" title="声音开关" aria-label="声音开关"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
-          <button class="ctrl-btn primary" id="addBtn">＋ 添加</button>
+          <button class="ctrl-btn primary" id="addBtn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>添加</button>
         </div>
       </div>
 
@@ -2043,7 +1203,7 @@
       <div class="air-panel" id="airPanel">
         <div class="air-header">
           <span>杯内物质清单 (mol)</span>
-          <button class="seal-tag" id="thermalModeBtn" style="cursor:pointer;border:1px solid rgba(2,132,199,0.35);background:rgba(2,132,199,0.12);color:#0369a1;font-weight:700;"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h10a2.5 2.5 0 1 0-2.5-2.5M4 13h14a2.5 2.5 0 1 1-2.5 2.5"/></svg>自然散热 · 切绝热</button>
+          <button class="seal-tag" id="thermalModeBtn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h10a2.5 2.5 0 1 0-2.5-2.5M4 13h14a2.5 2.5 0 1 1-2.5 2.5"/></svg>自然散热 · 切绝热</button>
         </div>
         <div class="explosive-alert" id="explosiveAlert" style="display:none;"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>H₂ 已达爆炸极限 (4%~74%)，划火柴即可引爆</div>
         <div id="airRows"></div>
@@ -2051,7 +1211,7 @@
 
       <!-- Chemical Equation Floating Banner -->
       <div class="equation-card empty-state" id="equationCard">
-        <div class="eq-empty" id="eqEmpty">点击右上角「＋ 添加」做实验 · <b>往左滑依次进入：器材台 → 电解池 → 核物理 ←</b></div>
+        <div class="eq-empty" id="eqEmpty">点击右上角「添加」做实验 · <b>往左滑依次进入：器材台 → 电解池 → 核物理 ←</b></div>
         <div id="eqContent" style="display:none;">
           <div class="eq-top-row">
             <span class="eq-badge" id="eqBadge">化学反应</span>
@@ -2069,7 +1229,7 @@
     <!-- Reagent Drawer Backdrop -->
     <div class="sheet-backdrop" id="sheetBackdrop"></div>
 
-    <!-- Dark Frosted Bottom Sheet -->
+    <!-- Reagent Bottom Sheet -->
     <div class="sheet" id="reagentSheet" role="dialog" aria-label="添加试剂">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
@@ -2123,12 +1283,12 @@
             </div>
           </div>
 
-          <div class="electro-eq-card" style="border-color:rgba(52,211,153,0.38);">
+          <div class="electro-eq-card">
             <div class="electro-eq-row">
-              <span class="electro-eq-tag" style="color:#34d399;" id="appTitleTag">酸碱中和滴定</span>
+              <span class="electro-eq-tag" id="appTitleTag">酸碱中和滴定</span>
               <span class="electro-eq-val" id="appVolDisp">滴定管已滴：0.00 mL</span>
             </div>
-            <div style="font-size:11px; color:#cbd5e1; margin-top:2px;" id="appHintDisp">点击下方「滴加1滴 / 连续滴流」操作滴定管，或点胶头滴管加指示剂、点酒精灯加热蒸发！</div>
+            <div class="eq-hint" id="appHintDisp">点击下方「滴加1滴 / 连续滴流」操作滴定管，或点胶头滴管加指示剂、点酒精灯加热蒸发！</div>
           </div>
         </div>
 
@@ -2232,8 +1392,12 @@
           <div class="electro-row">
             <span class="electro-lbl">直流电压</span>
             <input type="range" class="e-slider" id="electroVoltSlider" min="0" max="12" step="0.5" value="6" />
-            <span style="font-size:11.5px; font-weight:700; color:#38bdf8; min-width:36px; text-align:right;" id="electroVoltTxt">6.0V</span>
+            <span class="slider-val" id="electroVoltTxt">6.0V</span>
           </div>
+        </div>
+        <div class="inspect-tip" id="electroInspectTip">
+          <div class="inspect-title" id="electroInspectTitle"></div>
+          <div class="inspect-sub" id="electroInspectSub"></div>
         </div>
       </div>
 
@@ -2251,15 +1415,15 @@
             </div>
           </div>
 
-          <div class="electro-eq-card" style="border-color:rgba(192,132,252,0.38);">
-            <div class="electro-eq-row"><span class="electro-eq-tag" style="color:#c084fc;" id="nucModeTag">核裂变</span><span class="electro-eq-val" id="nucEqVal">²³⁵₉₂U + ¹₀n → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3¹₀n + 200 MeV</span></div>
-            <div style="font-size:11px; color:#cbd5e1; margin-top:2px;" id="nucDescVal">点击「发射中子」或轻点屏幕触发链式反应；拉下控制棒吸收中子防止超临界！</div>
+          <div class="electro-eq-card">
+            <div class="electro-eq-row"><span class="electro-eq-tag" id="nucModeTag">核裂变</span><span class="electro-eq-val" id="nucEqVal">²³⁵₉₂U + ¹₀n → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3¹₀n + 200 MeV</span></div>
+            <div class="eq-hint" id="nucDescVal">点击「发射中子」或轻点屏幕触发链式反应；拉下控制棒吸收中子防止超临界！</div>
           </div>
 
           <div class="electro-calc-card">
             <div class="calc-cell"><span class="calc-k" id="nucStat1Lbl">裂变次数</span><span class="calc-v cyan" id="nucStat1Val">0 次</span></div>
             <div class="calc-cell"><span class="calc-k">释放能量 ΔE</span><span class="calc-v gold" id="nucStat2Val">0 MeV</span></div>
-            <div class="calc-cell"><span class="calc-k">质能亏损 Δm</span><span class="calc-v" style="color:#c084fc;" id="nucStat3Val">0.00 u</span></div>
+            <div class="calc-cell"><span class="calc-k">质能亏损 Δm</span><span class="calc-v" id="nucStat3Val">0.00 u</span></div>
             <div class="calc-cell"><span class="calc-k" id="nucStat4Lbl">反应堆状态</span><span class="calc-v red" id="nucStat4Val">待机</span></div>
           </div>
         </div>
@@ -2277,13 +1441,13 @@
           <div class="electro-row" id="nucFissionCtrl">
             <span class="electro-lbl">控制棒</span>
             <input type="range" class="e-slider" id="nucRodSlider" min="0" max="100" step="5" value="30" />
-            <span style="font-size:11.5px; font-weight:700; color:#c084fc; min-width:46px; text-align:right;" id="nucRodTxt">插入30%</span>
+            <span class="slider-val" id="nucRodTxt">插入30%</span>
           </div>
           <!-- Control Row for Fusion (Tokamak Plasma Temp) -->
           <div class="electro-row" id="nucFusionCtrl" style="display:none;">
             <span class="electro-lbl">约束温度</span>
             <input type="range" class="e-slider" id="nucTempSlider" min="10" max="150" step="5" value="40" />
-            <span style="font-size:11.5px; font-weight:700; color:#fb923c; min-width:58px; text-align:right;" id="nucTempTxt">4000万°C</span>
+            <span class="slider-val" id="nucTempTxt">4000万°C</span>
           </div>
           <!-- Control Row for Decay (Shielding Barrier) -->
           <div class="electro-row" id="nucDecayCtrl" style="display:none;">
@@ -2309,7 +1473,7 @@
     <div class="flame-info-card">
       <div class="flame-info-row">
         <span id="flameElTitle">请选择下方金属盐进行灼烧</span>
-        <span id="flameWaveBadge" style="color:#0284c7;font-size:11.5px;">物理变化 · 电子跃迁</span>
+        <span id="flameWaveBadge">物理变化 · 电子跃迁</span>
       </div>
       <div class="flame-info-sub" id="flameElDesc">用铂丝蘸取金属盐在灯焰灼烧；点开「蓝色钴玻璃」后可在画面上左右拖动滤光镜片对比！</div>
       <div class="flame-spectrum-wrap">
@@ -2326,7 +1490,7 @@
       <button class="flame-act-btn" id="flameWireBtn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><circle cx="12" cy="18" r="3"/></svg>移出铂丝</button>
       <button class="flame-act-btn" id="flameWashBtn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6L5 19a1.5 1.5 0 0 0 1.4 2h11.2a1.5 1.5 0 0 0 1.4-2L13.5 9V3"/><path d="M8 15c1.3-1 2.7 1 4 0s2.7 1 4 0"/></svg>盐酸洗净</button>
       <button class="flame-act-btn" id="flameCobaltBtn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>钴玻璃：关</button>
-      <button class="flame-act-btn" id="flameSplitBtn" style="display:none;flex:0.78;"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 5v14"/></svg>半遮</button>
+      <button class="flame-act-btn" id="flameSplitBtn" style="display:none;"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 5v14"/></svg>半遮</button>
     </div>
     <div class="flame-el-grid" id="flameElGrid"></div>
   </div>
@@ -2550,6 +1714,165 @@
       const SORTED_METAL_LIST = Object.values(METALS).sort((a, b) => a.symbol.localeCompare(b.symbol));
       const SORTED_SOLID_LIST = Object.values(SOLIDS).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
       const SORTED_GAS_LIST = Object.values(GASES);
+
+      // Authentic Melting Points (°C) & Molten Appearance for Solids/Metals
+      const MELTING_POINTS = {
+        Cs:        { mp: 28.5,  base: '#fef08a', hi: '#ffffff', sh: '#ca8a04', note: '体温即可熔为金黄色液滴' },
+        Ga:        { mp: 29.8,  base: '#e2e8f0', hi: '#ffffff', sh: '#64748b', note: '略高于室温即熔为镜面液态镓' },
+        Rb:        { mp: 39.3,  base: '#e2e8f0', hi: '#ffffff', sh: '#64748b', note: '微热即熔为银白液态铷' },
+        P:         { mp: 44.1,  base: '#fde68a', hi: '#ffffff', sh: '#b45309', note: '白磷受热熔化为淡黄液滴' },
+        K:         { mp: 63.5,  base: '#f1f5f9', hi: '#ffffff', sh: '#94a3b8', note: '受热熔化为银亮液球' },
+        Na:        { mp: 97.8,  base: '#f8fafc', hi: '#ffffff', sh: '#94a3b8', note: '近沸水温度即熔化为银亮钠球' },
+        I2:        { mp: 113.7, base: '#581c87', hi: '#c084fc', sh: '#1e1b4b', note: '受热熔融并剧烈升华出紫红碘蒸气' },
+        S:         { mp: 115.2, base: '#ea580c', hi: '#fde047', sh: '#7c2d12', note: '黄色硫粉受热熔化为琥珀橙色液硫' },
+        C6H12O6:   { mp: 146.0, base: '#fde68a', hi: '#ffffff', sh: '#b45309', note: '受热熔融为淡黄透明糖浆' },
+        NH4NO3:    { mp: 169.6, base: '#f1f5f9', hi: '#ffffff', sh: '#94a3b8', note: '受热熔融为无色液态硝酸铵' },
+        Li:        { mp: 180.5, base: '#f1f5f9', hi: '#ffffff', sh: '#94a3b8', note: '受热熔化为银白液态锂' },
+        C12H22O11: { mp: 186.0, base: '#d97706', hi: '#fef08a', sh: '#78350f', note: '受热熔融焦糖化为琥珀褐色液态糖' },
+        Sn:        { mp: 231.9, base: '#e5e7eb', hi: '#ffffff', sh: '#6b7280', note: '受热熔化为镜面银白液态锡' },
+        Bi:        { mp: 271.4, base: '#d8b4fe', hi: '#ffffff', sh: '#6b21a8', note: '受热熔化为带彩虹光泽的银亮液态铋' },
+        NaOH_s:    { mp: 318.0, base: '#f8fafc', hi: '#ffffff', sh: '#94a3b8', note: '受热熔融为透明熔融烧碱' },
+        Cd:        { mp: 321.1, base: '#cbd5e1', hi: '#ffffff', sh: '#475569', note: '受热熔化为银白液态镉' },
+        Pb:        { mp: 327.5, base: '#94a3b8', hi: '#e2e8f0', sh: '#334155', note: '受热熔化为灰亮液态铅' },
+        KClO3:     { mp: 356.0, base: '#f1f5f9', hi: '#ffffff', sh: '#94a3b8', note: '受热熔融并伴随分解放氧' },
+        KOH_s:     { mp: 360.0, base: '#f8fafc', hi: '#ffffff', sh: '#94a3b8', note: '受热熔融为透明液态氢氧化钾' },
+        Zn:        { mp: 419.5, base: '#cbd5e1', hi: '#ffffff', sh: '#475569', note: '高温熔化为银亮液态锌' },
+        Mg:        { mp: 650.0, base: '#f1f5f9', hi: '#ffffff', sh: '#64748b', note: '高温熔化为银白液态镁' },
+        Al:        { mp: 660.3, base: '#e2e8f0', hi: '#ffffff', sh: '#64748b', note: '内部铝已熔融，但被高熔点(2072°C) Al₂O₃ 膜兜住不滴落！', shellLocked: true }
+      };
+
+      // Native Room-Temp Oxide Films & Thermal Oxidation Layer Profiles
+      const OXIDE_PROFILES = {
+        // Native oxide film present at room temp
+        Al: { native: 0.58, max: 0.92, formula: 'Al₂O₃', name: '致密氧化铝保护膜', color: '#e2e8f0', rim: '#94a3b8', oxTemp: 80, airRate: 0.008, heatRate: 0.14, desc: '常温即覆盖致密 Al₂O₃ 氧化膜，受热增厚（酸/强碱可溶解）' },
+        Mg: { native: 0.44, max: 0.90, formula: 'MgO',   name: '灰暗氧化镁膜',     color: '#cbd5e1', rim: '#64748b', oxTemp: 75, airRate: 0.014, heatRate: 0.16, desc: '常温表面发暗生成 MgO 氧化膜，入酸即被迅速溶除' },
+        Zn: { native: 0.36, max: 0.85, formula: 'ZnO',   name: '致密氧化锌膜',     color: '#cbd5e1', rim: '#64748b', oxTemp: 95, airRate: 0.008, heatRate: 0.12, desc: '常温表面有致密灰白氧化保护层' },
+        Pb: { native: 0.52, max: 0.88, formula: 'PbO',   name: '暗灰氧化铅膜',     color: '#475569', rim: '#1e293b', oxTemp: 90, airRate: 0.012, heatRate: 0.14, desc: '常温空气中发暗形成 PbO 膜' },
+        Cr: { native: 0.40, max: 0.78, formula: 'Cr₂O₃', name: '三氧化二铬钝化膜', color: '#94a3b8', rim: '#475569', oxTemp: 140, airRate: 0.004, heatRate: 0.08, desc: '常温自带极耐蚀 Cr₂O₃ 钝化膜' },
+        Ti: { native: 0.38, max: 0.75, formula: 'TiO₂',  name: '致密二氧化钛膜',   color: '#cbd5e1', rim: '#64748b', oxTemp: 160, airRate: 0.003, heatRate: 0.08, desc: '常温自带极稳定 TiO₂ 保护膜' },
+        Be: { native: 0.45, max: 0.82, formula: 'BeO',   name: '致密氧化铍膜',     color: '#d1d5db', rim: '#6b7280', oxTemp: 130, airRate: 0.005, heatRate: 0.08, desc: '常温自带致密 BeO 氧化膜' },
+        // Rapid room-temp air tarnishing in O2
+        Na: { native: 0.14, max: 0.84, formula: 'Na₂O',  name: '白色氧化钠层',     color: '#e2e8f0', rim: '#94a3b8', oxTemp: 20, airRate: 0.095, heatRate: 0.24, desc: '暴露空气中迅速失去光泽，表面生成白色 Na₂O 膜' },
+        K:  { native: 0.18, max: 0.86, formula: 'K₂O',   name: '氧化钾/超氧化钾层',color: '#fef3c7', rim: '#d97706', oxTemp: 20, airRate: 0.130, heatRate: 0.28, desc: '暴露空气极快发暗生成氧化膜' },
+        Li: { native: 0.12, max: 0.78, formula: 'Li₂O',  name: '灰暗氧化锂层',     color: '#d4d4d8', rim: '#71717a', oxTemp: 20, airRate: 0.075, heatRate: 0.20, desc: '在空气中迅速变暗生成 Li₂O 膜' },
+        Rb: { native: 0.20, max: 0.88, formula: 'Rb₂O',  name: '氧化铷层',         color: '#fde68a', rim: '#b45309', oxTemp: 20, airRate: 0.150, heatRate: 0.30, desc: '空气中极快氧化失光' },
+        Cs: { native: 0.22, max: 0.90, formula: 'Cs₂O',  name: '氧化铯层',         color: '#fdba74', rim: '#c2410c', oxTemp: 20, airRate: 0.160, heatRate: 0.32, desc: '空气中极快氧化生成暗色壳层' },
+        Ca: { native: 0.24, max: 0.85, formula: 'CaO',   name: '灰白氧化钙层',     color: '#e5e7eb', rim: '#9ca3af', oxTemp: 20, airRate: 0.055, heatRate: 0.18, desc: '在空气中逐渐发暗生成灰白色 CaO 层' },
+        Ba: { native: 0.26, max: 0.86, formula: 'BaO',   name: '灰白氧化钡层',     color: '#d1d5db', rim: '#6b7280', oxTemp: 20, airRate: 0.065, heatRate: 0.20, desc: '空气中较快氧化发暗生成 BaO 层' },
+        Sr: { native: 0.24, max: 0.84, formula: 'SrO',   name: '淡黄氧化锶层',     color: '#fef3c7', rim: '#a16207', oxTemp: 20, airRate: 0.060, heatRate: 0.18, desc: '空气中表面氧化发黄' },
+        // Thermal oxidation layers (form on heating in O2!)
+        Cu: { native: 0.00, max: 0.94, formula: 'CuO',        name: '黑色氧化铜层',     color: '#18181b', rim: '#09090b', oxTemp: 85,  airRate: 0.000, heatRate: 0.24, desc: '紫红铜受热与 O₂ 反应，表面迅速变黑生成 CuO 氧化层！' },
+        Fe: { native: 0.10, max: 0.90, formula: 'Fe₃O₄/Fe₂O₃',name: '暗黑氧化铁皮',     color: '#3b2418', rim: '#1c1917', oxTemp: 100, airRate: 0.004, heatRate: 0.18, desc: '铁受热与 O₂ 反应表面发蓝变黑，生成致密氧化铁层！' },
+        Sn: { native: 0.16, max: 0.82, formula: 'SnO₂',       name: '灰白二氧化锡膜',   color: '#d1d5db', rim: '#6b7280', oxTemp: 110, airRate: 0.003, heatRate: 0.14, desc: '受热表面生成灰白 SnO₂ 氧化膜' },
+        Ni: { native: 0.18, max: 0.78, formula: 'NiO',        name: '灰绿氧化镍层',     color: '#6b7280', rim: '#374151', oxTemp: 130, airRate: 0.002, heatRate: 0.11, desc: '受热表面形成暗灰绿 NiO 膜' },
+        Co: { native: 0.12, max: 0.80, formula: 'CoO',        name: '暗灰氧化钴层',     color: '#475569', rim: '#1e293b', oxTemp: 130, airRate: 0.002, heatRate: 0.12, desc: '受热表面生成暗灰 CoO 层' },
+        Bi: { native: 0.12, max: 0.85, formula: 'Bi₂O₃',      name: '彩虹色氧化铋膜',   color: '#a855f7', rim: '#7e22ce', oxTemp: 110, airRate: 0.003, heatRate: 0.15, desc: '受热表面形成彩虹干涉氧化铋膜！' },
+        Mn: { native: 0.22, max: 0.84, formula: 'MnO',        name: '褐暗氧化锰层',     color: '#57534e', rim: '#292524', oxTemp: 95,  airRate: 0.006, heatRate: 0.14, desc: '表面易氧化发暗形成褐灰氧化层' },
+        Cd: { native: 0.20, max: 0.80, formula: 'CdO',        name: '暗褐氧化镉层',     color: '#78716c', rim: '#44403c', oxTemp: 110, airRate: 0.005, heatRate: 0.13, desc: '受热表面生成暗褐色氧化镉膜' }
+      };
+
+      // Complete Ion Catalog (Formula -> Chinese Name & Charge Class)
+      const ION_CATALOG = {
+        'H⁺':             { name: '氢离子',         type: 'cation'  },
+        'OH⁻':            { name: '氢氧根离子',     type: 'anion'   },
+        'Li⁺':            { name: '锂离子',         type: 'cation'  },
+        'Na⁺':            { name: '钠离子',         type: 'cation'  },
+        'K⁺':             { name: '钾离子',         type: 'cation'  },
+        'NH₄⁺':           { name: '铵根离子',       type: 'cation'  },
+        'Ca²⁺':           { name: '钙离子',         type: 'cation'  },
+        'Ba²⁺':           { name: '钡离子',         type: 'cation'  },
+        'Mg²⁺':           { name: '镁离子',         type: 'cation'  },
+        'Al³⁺':           { name: '铝离子',         type: 'cation'  },
+        'Zn²⁺':           { name: '锌离子',         type: 'cation'  },
+        'Fe²⁺':           { name: '亚铁离子',       type: 'cation'  },
+        'Fe³⁺':           { name: '铁离子',         type: 'cation'  },
+        'Mn²⁺':           { name: '锰离子',         type: 'cation'  },
+        'Cr³⁺':           { name: '铬离子',         type: 'cation'  },
+        'Cu²⁺':           { name: '铜离子',         type: 'cation'  },
+        'Ag⁺':            { name: '银离子',         type: 'cation'  },
+        'Pb²⁺':           { name: '铅离子',         type: 'cation'  },
+        'Hg²⁺':           { name: '汞离子',         type: 'cation'  },
+        'Cl⁻':            { name: '氯离子',         type: 'anion'   },
+        'Br⁻':            { name: '溴离子',         type: 'anion'   },
+        'I⁻':             { name: '碘离子',         type: 'anion'   },
+        'I₃⁻':            { name: '三碘离子',       type: 'anion'   },
+        'F⁻':             { name: '氟离子',         type: 'anion'   },
+        'SO₄²⁻':          { name: '硫酸根离子',     type: 'anion'   },
+        'NO₃⁻':           { name: '硝酸根离子',     type: 'anion'   },
+        'CO₃²⁻':          { name: '碳酸根离子',     type: 'anion'   },
+        'HCO₃⁻':          { name: '碳酸氢根离子',   type: 'anion'   },
+        'S²⁻':            { name: '硫离子',         type: 'anion'   },
+        'SCN⁻':           { name: '硫氰根离子',     type: 'anion'   },
+        'MnO₄⁻':          { name: '高锰酸根离子',   type: 'anion'   },
+        'Cr₂O₇²⁻':        { name: '重铬酸根离子',   type: 'anion'   },
+        'CrO₄²⁻':         { name: '铬酸根离子',     type: 'anion'   },
+        'ClO⁻':           { name: '次氯酸根离子',   type: 'anion'   },
+        'S₂O₃²⁻':         { name: '硫代硫酸根离子', type: 'anion'   },
+        'S₄O₆²⁻':         { name: '连四硫酸根离子', type: 'anion'   },
+        'CH₃COO⁻':        { name: '醋酸根离子',     type: 'anion'   },
+        'PO₄³⁻':          { name: '磷酸根离子',     type: 'anion'   },
+        'H₂PO₄⁻':         { name: '磷酸二氢根离子', type: 'anion'   },
+        'AlO₂⁻':          { name: '偏铝酸根离子',   type: 'anion'   },
+        'ZnO₂²⁻':         { name: '偏锌酸根离子',   type: 'anion'   },
+        'SiO₃²⁻':         { name: '硅酸根离子',     type: 'anion'   },
+        'SiF₆²⁻':         { name: '氟硅酸根离子',   type: 'anion'   },
+        '[Cu(NH₃)₄]²⁺':   { name: '四氨合铜络离子', type: 'complex' },
+        '[Ag(NH₃)₂]⁺':    { name: '银氨络离子',     type: 'complex' },
+        'Fe(SCN)²⁺':      { name: '硫氰合铁络离子', type: 'complex' }
+      };
+
+      const SOLUTE_IONS = {
+        // Solutions catalog
+        AgNO3: ['Ag⁺', 'NO₃⁻'], BaCl2: ['Ba²⁺', 'Cl⁻'], BaOH2: ['Ba²⁺', 'OH⁻'],
+        CH3COOH: ['H⁺', 'CH₃COO⁻'], CaOH2: ['Ca²⁺', 'OH⁻'], CuCl2: ['Cu²⁺', 'Cl⁻'],
+        CuSO4: ['Cu²⁺', 'SO₄²⁻'], FeCl3: ['Fe³⁺', 'Cl⁻'], FeSO4: ['Fe²⁺', 'SO₄²⁻'],
+        H2SO4: ['H⁺', 'SO₄²⁻'], H3PO4: ['H⁺', 'H₂PO₄⁻', 'PO₄³⁻'], HCl: ['H⁺', 'Cl⁻'],
+        HF: ['H⁺', 'F⁻'], HNO3: ['H⁺', 'NO₃⁻'], K2Cr2O7: ['K⁺', 'Cr₂O₇²⁻'],
+        KI: ['K⁺', 'I⁻'], KMnO4: ['K⁺', 'MnO₄⁻'], KOH: ['K⁺', 'OH⁻'],
+        KSCN: ['K⁺', 'SCN⁻'], NH3H2O: ['NH₄⁺', 'OH⁻'], Na2CO3: ['Na⁺', 'CO₃²⁻'],
+        Na2S: ['Na⁺', 'S²⁻'], Na2S2O3: ['Na⁺', 'S₂O₃²⁻'], NaClO: ['Na⁺', 'ClO⁻'],
+        NaOH: ['Na⁺', 'OH⁻'], PbNO32: ['Pb²⁺', 'NO₃⁻'],
+        // Common aqueous products (state.aqProducts keys)
+        'NaCl': ['Na⁺', 'Cl⁻'], 'Na₂SO₄': ['Na⁺', 'SO₄²⁻'], 'NaNO₃': ['Na⁺', 'NO₃⁻'],
+        'KCl': ['K⁺', 'Cl⁻'], 'K₂SO₄': ['K⁺', 'SO₄²⁻'], 'KNO₃': ['K⁺', 'NO₃⁻'], 'LiCl': ['Li⁺', 'Cl⁻'],
+        'MgCl₂': ['Mg²⁺', 'Cl⁻'], 'MgSO₄': ['Mg²⁺', 'SO₄²⁻'], 'Mg(NO₃)₂': ['Mg²⁺', 'NO₃⁻'],
+        'AlCl₃': ['Al³⁺', 'Cl⁻'], 'Al₂(SO₄)₃': ['Al³⁺', 'SO₄²⁻'], 'Al(NO₃)₃': ['Al³⁺', 'NO₃⁻'],
+        'NaAlO₂': ['Na⁺', 'AlO₂⁻'], 'AlO₂⁻': ['AlO₂⁻'], 'Al³⁺': ['Al³⁺'],
+        'ZnCl₂': ['Zn²⁺', 'Cl⁻'], 'ZnSO₄': ['Zn²⁺', 'SO₄²⁻'], 'Zn(NO₃)₂': ['Zn²⁺', 'NO₃⁻'],
+        'Na₂ZnO₂': ['Na⁺', 'ZnO₂²⁻'], 'FeCl₂': ['Fe²⁺', 'Cl⁻'], 'FeCl₃': ['Fe³⁺', 'Cl⁻'],
+        'FeSO₄': ['Fe²⁺', 'SO₄²⁻'], 'Fe₂(SO₄)₃': ['Fe³⁺', 'SO₄²⁻'],
+        'Fe(NO₃)₂': ['Fe²⁺', 'NO₃⁻'], 'Fe(NO₃)₃': ['Fe³⁺', 'NO₃⁻'],
+        'MnCl₂': ['Mn²⁺', 'Cl⁻'], 'CuSO₄': ['Cu²⁺', 'SO₄²⁻'], 'CuCl₂': ['Cu²⁺', 'Cl⁻'],
+        'Cu(NO₃)₂': ['Cu²⁺', 'NO₃⁻'], 'CaCl₂': ['Ca²⁺', 'Cl⁻'], 'Ca(NO₃)₂': ['Ca²⁺', 'NO₃⁻'],
+        'Fe(SCN)₃': ['Fe(SCN)²⁺', 'SCN⁻'], 'Hg(NO₃)₂': ['Hg²⁺', 'NO₃⁻'],
+        'Na₂S₄O₆': ['Na⁺', 'S₄O₆²⁻'], 'Na₂SiO₃': ['Na⁺', 'SiO₃²⁻'], 'H₂SiF₆': ['H⁺', 'SiF₆²⁻'],
+        'KI₃': ['K⁺', 'I₃⁻'], 'NH₄Cl': ['NH₄⁺', 'Cl⁻'], 'NH₄NO₃': ['NH₄⁺', 'NO₃⁻'],
+        'Na₂CO₃': ['Na⁺', 'CO₃²⁻'], 'KMnO₄': ['K⁺', 'MnO₄⁻'], 'K₂Cr₂O₇': ['K⁺', 'Cr₂O₇²⁻'],
+        'H₃PO₄': ['H⁺', 'H₂PO₄⁻'], 'H₂SO₄': ['H⁺', 'SO₄²⁻'], 'HNO₃': ['H⁺', 'NO₃⁻'],
+        '[Cu(NH₃)₄]²⁺': ['[Cu(NH₃)₄]²⁺'], '[Ag(NH₃)₂]⁺': ['[Ag(NH₃)₂]⁺'],
+        'Fe³⁺': ['Fe³⁺'], 'Fe³⁺/Fe²⁺': ['Fe³⁺', 'Fe²⁺'], 'Cr³⁺': ['Cr³⁺'], 'CrO₄²⁻': ['CrO₄²⁻'],
+        'Cu²⁺': ['Cu²⁺'], 'Ca²⁺': ['Ca²⁺'], 'Na⁺': ['Na⁺'], 'K⁺': ['K⁺']
+      };
+
+      function getActiveLiquidIons() {
+        const seen = new Set();
+        const EPS = 0.0005;
+        for (const [id, entry] of Object.entries(state.solutes)) {
+          if (entry && entry.remaining > EPS && SOLUTE_IONS[id]) {
+            for (const ion of SOLUTE_IONS[id]) seen.add(ion);
+          }
+        }
+        for (const [k, mol] of Object.entries(state.aqProducts)) {
+          if (mol > EPS && SOLUTE_IONS[k]) {
+            for (const ion of SOLUTE_IONS[k]) seen.add(ion);
+          }
+        }
+        return [...seen].map(sym => ({
+          sym,
+          name: (ION_CATALOG[sym] && ION_CATALOG[sym].name) || '离子',
+          type: (ION_CATALOG[sym] && ION_CATALOG[sym].type) || 'cation'
+        }));
+      }
 
       // Real Thermochemical & Stoichiometric Reaction Matrix
       // All stoichiometric ratios & deltaH (kJ/mol, negative = exothermic) are per 1.0 mol of metal consumed!
@@ -3417,15 +2740,16 @@
       let inspectTimer = null;
 
       function showInspectTip(x, y, titleHtml, subText) {
-        const clampedX = Math.max(90, Math.min(W - 90, x));
-        const clampedY = Math.max(130, Math.min(H - 42, y));
+        const halfPad = Math.min(135, W * 0.34);
+        const clampedX = Math.max(halfPad, Math.min(W - halfPad, x));
+        const clampedY = Math.max(132, Math.min(H - 50, y));
         inspectTip.style.left = `${clampedX}px`;
         inspectTip.style.top = `${clampedY}px`;
         inspectTitle.innerHTML = titleHtml;
         inspectSub.textContent = subText;
         inspectTip.classList.add('show');
         clearTimeout(inspectTimer);
-        inspectTimer = setTimeout(() => inspectTip.classList.remove('show'), 2400);
+        inspectTimer = setTimeout(() => inspectTip.classList.remove('show'), 3200);
       }
 
       function hideInspectTip() {
@@ -4523,6 +3847,7 @@
           return;
         }
 
+        const oxProf = OXIDE_PROFILES[metalId];
         for (let i = 0; i < m.dropCount; i++) {
           const offsetX = (Math.random() - 0.5) * (W * 0.56);
           state.pellets.push({
@@ -4538,6 +3863,11 @@
             origMol: m.molPerPellet,
             coating: 0,
             coatingColor: null,
+            melt: 0,
+            meltPhase: Math.random() * Math.PI * 2,
+            meltNotified: false,
+            oxide: oxProf ? oxProf.native : 0,
+            oxNotified: false,
             inLiquid: false,
             reacting: false,
             dartAngle: Math.random() * Math.PI * 2,
@@ -4892,6 +4222,15 @@
               <span class="air-pct">${item.depleted ? '0.000 mol · 已耗尽' : `${fmtMol(item.mol)} · ${fmtMassG(item.mol, item.key)}`}</span>
             </div>
           `).join('');
+        }
+
+        // 2.5 Active Aqueous Ions (Formula + Chinese Name)
+        const activeIons = getActiveLiquidIons();
+        if (activeIons.length > 0 && state.liquidVolume > 8) {
+          html += `<div class="inv-section">溶液中主要离子 (Ions) · 符号与名称</div>`;
+          html += `<div class="ion-chip-list">` + activeIons.map(ion =>
+            `<span class="ion-chip ${ion.type}"><span class="ion-sym">${ion.sym}</span><span class="ion-zh">${ion.name}</span></span>`
+          ).join('') + `</div>`;
         }
 
         // 3. Solids (s) — keep depleted solids visible until beaker is cleared!
@@ -5294,6 +4633,63 @@
           const rxSolId = matched ? matched.solId : activeSolId;
           const rxSolEntry = matched ? matched.solEntry : activeSolEntry;
 
+          // 4a. Thermal Melting & Re-Solidification (realistic melting point phase transition!)
+          const mpInfo = MELTING_POINTS[p.metalId];
+          if (mpInfo) {
+            const nearMatchHeat = state.match.active && Math.hypot(p.x - state.match.x, p.y - state.match.y) < 56;
+            const effTemp = nearMatchHeat ? Math.max(state.temperature, mpInfo.mp + 35) : state.temperature;
+            if (effTemp >= mpInfo.mp) {
+              const meltSpeed = Math.min(0.85, 0.22 + (effTemp - mpInfo.mp) * 0.012);
+              p.melt = Math.min(1, (p.melt || 0) + meltSpeed * dt);
+              p.meltPhase = (p.meltPhase || 0) + dt * 4.5;
+              if (!p.meltNotified && p.melt >= 0.45) {
+                p.meltNotified = true;
+                if (!p.reacting && state.pellets.length > 0) {
+                  const symDisp = m.symbol || p.metalId;
+                  setEquationBanner(
+                    `${symDisp}(s) =(△ ${mpInfo.mp}°C) ${symDisp}(l)`,
+                    `${m.name}达到熔点 ${mpInfo.mp}°C，${mpInfo.note}`,
+                    'reacting'
+                  );
+                }
+              }
+            } else if ((p.melt || 0) > 0) {
+              p.melt = Math.max(0, p.melt - 0.28 * dt);
+              if (p.melt <= 0.05) p.meltNotified = false;
+            }
+          }
+
+          // 4b. Native Room-Temp & Thermal Surface Oxide Film Dynamics (in O2 air; stripped by reacting acid/base!)
+          const oxProf = OXIDE_PROFILES[p.metalId];
+          if (oxProf) {
+            if (p.inLiquid && rx && rx.reacts) {
+              // Acid / strong base / water strips surface oxide layer exposing bright metal underneath!
+              p.oxide = Math.max(0, (p.oxide || 0) - 0.55 * dt);
+            } else if (!p.inLiquid && (state.air.O2 || 0) > 0.0005) {
+              const nearMatchOx = state.match.active && Math.hypot(p.x - state.match.x, p.y - state.match.y) < 62;
+              const effOxT = nearMatchOx ? Math.max(state.temperature, oxProf.oxTemp + 45) : state.temperature;
+              let growRate = oxProf.airRate || 0;
+              if (effOxT >= oxProf.oxTemp) {
+                growRate += oxProf.heatRate * Math.min(2.2, 0.75 + (effOxT - oxProf.oxTemp) / 80);
+              }
+              if (growRate > 0 && (p.oxide || 0) < oxProf.max) {
+                const prevOx = p.oxide || 0;
+                p.oxide = Math.min(oxProf.max, prevOx + growRate * dt);
+                const dOx = p.oxide - prevOx;
+                state.air.O2 = Math.max(0, state.air.O2 - dOx * 0.0006);
+                // Show oxide-layer formation banner when thermal oxidation visibly coats the surface
+                if (!p.oxNotified && effOxT >= oxProf.oxTemp && oxProf.oxTemp >= 70 && p.oxide >= 0.45 && prevOx < 0.45 && !p.reacting) {
+                  p.oxNotified = true;
+                  setEquationBanner(
+                    `${m.symbol} + O<sub>2</sub> =(△) ${oxProf.formula}(表面氧化膜)`,
+                    oxProf.desc,
+                    'passivated'
+                  );
+                }
+              }
+            }
+          }
+
           if (rx && rx.reacts) {
             const solRatio = rx.soluteRatio !== undefined ? rx.soluteRatio : 1.0;
             const waterRatio = rx.waterRatio || 0;
@@ -5457,9 +4853,10 @@
           p.x += p.vx * dt;
           p.y += p.vy * dt;
 
-          const leftWall = p.r + 4;
-          const rightWall = W - p.r - 4;
-          const floorY = getBeakerBottomY() - p.r - 3;
+          const leftWall = p.r * (1 + 0.55 * (p.melt || 0)) + 4;
+          const rightWall = W - p.r * (1 + 0.55 * (p.melt || 0)) - 4;
+          const meltEffR = p.r * (1 - 0.52 * (p.melt || 0) * (MELTING_POINTS[p.metalId]?.shellLocked && (p.oxide || 0) > 0.35 ? 0.25 : 1));
+          const floorY = getBeakerBottomY() - meltEffR - 3;
 
           if (p.x < leftWall) { p.x = leftWall; p.vx = Math.abs(p.vx) * 0.55; }
           if (p.x > rightWall) { p.x = rightWall; p.vx = -Math.abs(p.vx) * 0.55; }
@@ -5627,10 +5024,10 @@
 
         // 5. System Temperature: Gradual Heater Warm-up + Reactions + Optional Realistic Newton Cooling toward 25°C!
         if (state.heater.on) {
-          // Realistic thermal ramp: heating wire gradually glows red-hot, raising temp smoothly (~15°C/s dry, ~11°C/s liquid)
+          // Realistic thermal ramp: smooth observable pre-heating up to 180°C, then faster high-temp climb for metal melting (Sn/Pb/Zn/Al)
           const glowPower = state.heater.glow * state.heater.glow;
           const capNow = getHeatCapacityKJ();
-          const targetDegPerSec = hasLiquid ? 11.0 : 15.5;
+          const targetDegPerSec = hasLiquid ? 11.0 : (state.temperature > 180 ? 42.0 : 16.5);
           addAdiabaticHeatKJ(capNow * targetDegPerSec * glowPower * dt);
           if (state.temperature >= 94) playBoilingHumSound();
 
@@ -6102,38 +5499,85 @@
         }
         ctx.globalAlpha = 1;
 
-        // 6. Metal & Solid Pellets (Authentic spheres)
+        // 6. Metal & Solid Pellets (Authentic spheres + Molten droplets + Surface Oxide Patina!)
         for (const p of state.pellets) {
           const m = ALL_SOLID_SUBSTANCES[p.metalId];
+          const mpInfo = MELTING_POINTS[p.metalId];
+          const oxProf = OXIDE_PROFILES[p.metalId];
+          const meltAmt = Math.max(0, Math.min(1, p.melt || 0));
+          const oxAmt = Math.max(0, Math.min(1, p.oxide || 0));
+          const shellHeld = !!(mpInfo && mpInfo.shellLocked && oxAmt > 0.35);
+
           ctx.save();
-          const grad = ctx.createRadialGradient(p.x - p.r * 0.35, p.y - p.r * 0.35, p.r * 0.08, p.x, p.y, p.r);
-          grad.addColorStop(0, m.highlight);
-          grad.addColorStop(0.52, m.baseColor);
-          grad.addColorStop(1, m.shadow);
+          ctx.translate(p.x, p.y);
+
+          // Molten puddle/droplet deformation (unless Al2O3 high-MP shell holds molten Al pouch!)
+          const sx = 1 + meltAmt * (shellHeld ? 0.22 : 0.72) + (meltAmt > 0.15 ? Math.sin((p.meltPhase || 0)) * 0.04 * meltAmt : 0);
+          const sy = 1 - meltAmt * (shellHeld ? 0.16 : 0.54);
+          ctx.scale(sx, sy);
+
+          const baseCol = (meltAmt > 0.35 && mpInfo) ? mpInfo.base : m.baseColor;
+          const hiCol = (meltAmt > 0.35 && mpInfo) ? mpInfo.hi : m.highlight;
+          const shCol = (meltAmt > 0.35 && mpInfo) ? mpInfo.sh : m.shadow;
+
+          const grad = ctx.createRadialGradient(-p.r * 0.35, -p.r * 0.35, p.r * 0.08, 0, 0, p.r);
+          grad.addColorStop(0, hiCol);
+          grad.addColorStop(0.52, baseCol);
+          grad.addColorStop(1, shCol);
 
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.arc(0, 0, p.r, 0, Math.PI * 2);
           ctx.fillStyle = grad;
           ctx.fill();
 
+          // Molten inner shimmer / liquid sheen
+          if (meltAmt > 0.12) {
+            ctx.beginPath();
+            ctx.ellipse(-p.r * 0.18, -p.r * 0.32, p.r * 0.44, p.r * 0.18, -0.15, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${(0.58 * meltAmt).toFixed(2)})`;
+            ctx.fill();
+          }
+
+          // Visible Surface Oxide Layer (matte patina + thickened oxide crust rim!)
+          if (oxAmt > 0.04 && oxProf) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = oxProf.color;
+            ctx.globalAlpha = oxAmt * (p.metalId === 'Cu' ? 0.90 : 0.62);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            // Distinct matte oxide outer crust ring
+            ctx.beginPath();
+            ctx.arc(0, 0, p.r - 0.4, 0, Math.PI * 2);
+            ctx.strokeStyle = oxProf.rim;
+            ctx.globalAlpha = Math.min(0.95, 0.32 + oxAmt * 0.65);
+            ctx.lineWidth = 1.3 + oxAmt * 1.9;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+
+          // Displacement reaction metal coating (e.g., red Cu on Fe, silver Ag on Cu)
           if (p.coating > 0.02 && p.coatingColor) {
             ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.arc(0, 0, p.r, 0, Math.PI * 2);
             ctx.fillStyle = p.coatingColor;
             ctx.globalAlpha = p.coating * 0.84;
             ctx.fill();
             ctx.globalAlpha = 1;
           }
 
+          // Metallic specular highlight (dims cleanly when covered by matte oxide film!)
+          const specAlpha = Math.max(0.08, (0.44 + meltAmt * 0.22) * (1 - oxAmt * 0.72));
           ctx.beginPath();
-          ctx.arc(p.x - p.r * 0.32, p.y - p.r * 0.32, p.r * 0.22, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.arc(-p.r * 0.32, -p.r * 0.32, p.r * 0.22, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${specAlpha.toFixed(2)})`;
           ctx.fill();
 
-          ctx.strokeStyle = 'rgba(15, 23, 42, 0.28)';
+          ctx.strokeStyle = meltAmt > 0.4 ? 'rgba(15, 23, 42, 0.36)' : 'rgba(15, 23, 42, 0.28)';
           ctx.lineWidth = 0.9;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.arc(0, 0, p.r, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
@@ -6450,8 +5894,21 @@
         }
         if (hitPellet) {
           const m = ALL_SOLID_SUBSTANCES[hitPellet.metalId];
-          const extra = hitPellet.coating > 0.25 ? ' · 表面有置换析出层' : '';
-          showInspectTip(hitPellet.x, hitPellet.y - hitPellet.r, `${m.name} (${m.symbol})`, `${fmtMol(hitPellet.mol)} · ${fmtMassG(hitPellet.mol, m.symbol)}${extra}`);
+          const mpInfo = MELTING_POINTS[hitPellet.metalId];
+          const oxProf = OXIDE_PROFILES[hitPellet.metalId];
+          const parts = [`${fmtMol(hitPellet.mol)} · ${fmtMassG(hitPellet.mol, m.symbol)}`];
+          if ((hitPellet.melt || 0) >= 0.35 && mpInfo) {
+            parts.push(mpInfo.shellLocked && (hitPellet.oxide || 0) > 0.35 ? `内部已熔融(熔点 ${mpInfo.mp}°C，被氧化膜兜住)` : `已熔融为液态(熔点 ${mpInfo.mp}°C)`);
+          } else if (mpInfo) {
+            parts.push(`熔点 ${mpInfo.mp}°C`);
+          }
+          if ((hitPellet.oxide || 0) >= 0.08 && oxProf) {
+            const oxPct = Math.round((hitPellet.oxide / oxProf.max) * 100);
+            parts.push(`表面氧化层：${oxProf.formula}(${oxProf.name} ${oxPct}%)`);
+          }
+          if (hitPellet.coating > 0.25) parts.push('表面有置换析出层');
+          const stateBadge = (hitPellet.melt || 0) >= 0.35 ? ' [熔融]' : '';
+          showInspectTip(hitPellet.x, hitPellet.y - hitPellet.r, `${m.name} (${m.symbol})${stateBadge}`, parts.join(' · '));
           hitPellet.vy -= 40;
           return;
         }
@@ -6484,18 +5941,23 @@
           }
 
           const activeIds = Object.keys(state.solutes).filter(id => state.solutes[id].remaining > 0.0005);
+          const ionsNow = getActiveLiquidIons();
+          const ionStr = ionsNow.length > 0
+            ? ' · 含离子：' + ionsNow.slice(0, 4).map(it => `${it.sym}(${it.name})`).join('、') + (ionsNow.length > 4 ? ' 等' : '')
+            : '';
           let title = '', sub = `约 ${Math.round(state.liquidVolume)} mL`;
           if (activeIds.length > 0) {
             const mainId = getActiveSolutionId(false);
             const sol = SOLUTIONS[mainId];
             const entry = state.solutes[mainId];
             title = `${sol.name} (${sol.formulaHtml})`;
-            sub = `约 ${Math.round(state.liquidVolume)} mL · ${fmtMol(entry.remaining)}`;
+            sub = `约 ${Math.round(state.liquidVolume)} mL · ${fmtMol(entry.remaining)}${ionStr}`;
           } else if (state.products.length > 0) {
             title = state.products[state.products.length - 1];
-            sub = `约 ${Math.round(state.liquidVolume)} mL · 原溶质已完全反应`;
+            sub = `约 ${Math.round(state.liquidVolume)} mL · 原溶质已完全反应${ionStr}`;
           } else {
             title = '混合溶液';
+            sub = `约 ${Math.round(state.liquidVolume)} mL${ionStr}`;
           }
           showInspectTip(x, Math.max(y, getLiquidSurfaceY(x) + 30), title, sub);
           return;
@@ -8741,15 +8203,118 @@
         electrons: []
       };
 
-      for (let i = 0; i < 24; i++) {
+      const ELECTRO_ION_SPECS = {
+        CuCl2: {
+          cations: [{ sym: 'Cu²⁺', name: '铜离子', role: '向阴极 (-) 迁移并得电子析出紫红 Cu' }],
+          anions:  [{ sym: 'Cl⁻',  name: '氯离子', role: '向阳极 (+) 迁移并失电子生成 Cl₂↑' }]
+        },
+        CuSO4: {
+          cations: [{ sym: 'Cu²⁺', name: '铜离子', role: '向阴极 (-) 迁移并得电子析出紫红 Cu' }, { sym: 'H⁺', name: '氢离子', role: '水电离产生，向阴极迁移' }],
+          anions:  [{ sym: 'SO₄²⁻', name: '硫酸根离子', role: '向阳极 (+) 迁移（惰性阳极由 H₂O 失电子放 O₂）' }]
+        },
+        NaCl: {
+          cations: [{ sym: 'Na⁺', name: '钠离子', role: '向阴极 (-) 迁移（水优先得电子放 H₂ 留 OH⁻）' }],
+          anions:  [{ sym: 'Cl⁻', name: '氯离子', role: '向阳极 (+) 迁移并失电子生成黄绿 Cl₂↑' }, { sym: 'OH⁻', name: '氢氧根离子', role: '阴极附近生成，遇酚酞变红' }]
+        },
+        H2SO4: {
+          cations: [{ sym: 'H⁺', name: '氢离子', role: '向阴极 (-) 迁移并得电子生成 H₂↑' }],
+          anions:  [{ sym: 'SO₄²⁻', name: '硫酸根离子', role: '向阳极 (+) 迁移（水失电子放 O₂↑）' }]
+        },
+        AgNO3: {
+          cations: [{ sym: 'Ag⁺', name: '银离子', role: '向阴极 (-) 迁移并得电子镀出银白 Ag' }],
+          anions:  [{ sym: 'NO₃⁻', name: '硝酸根离子', role: '向阳极 (+) 迁移（惰性阳极由 H₂O 失电子放 O₂）' }]
+        }
+      };
+
+      const ANODE_ION_SPEC = {
+        Cu: { sym: 'Cu²⁺', name: '铜离子', role: '活性铜阳极失电子溶解进入溶液，向阴极迁移' },
+        Fe: { sym: 'Fe²⁺', name: '亚铁离子', role: '活性铁阳极失电子溶解进入溶液，向阴极迁移' },
+        Ag: { sym: 'Ag⁺', name: '银离子', role: '活性银阳极失电子溶解进入溶液，向阴极迁移' }
+      };
+
+      function getElectroIonMeta(idx, isCation) {
+        const spec = ELECTRO_ION_SPECS[elState.solution] || ELECTRO_ION_SPECS.CuCl2;
+        if (isCation) {
+          if (elState.anode !== 'C' && ANODE_ION_SPEC[elState.anode] && idx % 3 === 0) {
+            return ANODE_ION_SPEC[elState.anode];
+          }
+          return spec.cations[idx % spec.cations.length];
+        }
+        return spec.anions[idx % spec.anions.length];
+      }
+
+      for (let i = 0; i < 12; i++) {
+        const row = i % 3;
+        const col = Math.floor(i / 3);
         elState.ions.push({
-          x: Math.random(), y: 0.48 + Math.random() * 0.28,
-          isCation: i % 2 === 0
+          idx: i,
+          x: 0.30 + ((col + (row * 0.37)) % 4) * 0.115,
+          y: 0.52 + row * 0.11 + (i % 2) * 0.03,
+          driftPhase: i * 1.15,
+          isCation: i % 2 === 0,
+          _sx: -999,
+          _sy: -999
         });
       }
       for (let i = 0; i < 14; i++) {
         elState.electrons.push({ t: i / 14 });
       }
+
+      const electroInspectTip = document.getElementById('electroInspectTip');
+      const electroInspectTitle = document.getElementById('electroInspectTitle');
+      const electroInspectSub = document.getElementById('electroInspectSub');
+      let electroInspectTimer = null;
+
+      function showElectroInspectTip(x, y, titleText, subText) {
+        const halfPad = Math.min(130, eW * 0.35);
+        const cx = Math.max(halfPad, Math.min(eW - halfPad, x));
+        const cy = Math.max(120, Math.min(eH - 80, y));
+        electroInspectTip.style.left = `${cx}px`;
+        electroInspectTip.style.top = `${cy}px`;
+        electroInspectTitle.textContent = titleText;
+        electroInspectSub.textContent = subText;
+        electroInspectTip.classList.add('show');
+        clearTimeout(electroInspectTimer);
+        electroInspectTimer = setTimeout(() => electroInspectTip.classList.remove('show'), 3200);
+      }
+
+      eCanvas.addEventListener('pointerdown', (e) => {
+        const rect = eCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        // 1. Check tap on any labeled ion token
+        let bestIon = null;
+        let bestDist = 26;
+        for (const ion of elState.ions) {
+          const d = Math.hypot(ion._sx - x, ion._sy - y);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIon = ion;
+          }
+        }
+        if (bestIon) {
+          const meta = getElectroIonMeta(bestIon.idx, bestIon.isCation);
+          const kind = bestIon.isCation ? '阳离子' : '阴离子';
+          showElectroInspectTip(bestIon._sx, bestIon._sy - 14, `${meta.sym} · ${meta.name}`, `${kind} · ${meta.role}`);
+          return;
+        }
+        // 2. Check tap on Anode or Cathode rod
+        const elBounds = getPageSafeBounds(electroScreenEl, 0.32, 180);
+        const anX = eW * 0.28, catX = eW * 0.72;
+        if (y >= elBounds.top && y <= elBounds.bot) {
+          if (Math.abs(x - anX) < 26) {
+            const rule = getElectrochemistryRule();
+            showElectroInspectTip(anX, Math.max(y - 12, elBounds.top + 36), `阳极 (+) · ${elState.anode}`, rule.anodeEq);
+            return;
+          }
+          if (Math.abs(x - catX) < 26) {
+            const rule = getElectrochemistryRule();
+            showElectroInspectTip(catX, Math.max(y - 12, elBounds.top + 36), `阴极 (-) · ${elState.cathode}`, rule.cathodeEq);
+            return;
+          }
+        }
+        electroInspectTip.classList.remove('show');
+      });
 
       const EL_SOL_BASE_COLOR = {
         CuCl2: [24, 178, 172, 0.50],
@@ -9002,9 +8567,14 @@
             // Animate ions migrating inside electrolyte (Cations -> Cathode, Anions -> Anode)
             for (const ion of elState.ions) {
               const dir = ion.isCation ? 1 : -1;
-              ion.x += dir * current * dt * 0.18;
-              if (ion.x > 0.74) ion.x = 0.26;
-              if (ion.x < 0.26) ion.x = 0.74;
+              ion.x += dir * current * dt * 0.14;
+              if (ion.x > 0.69) ion.x = 0.31;
+              if (ion.x < 0.31) ion.x = 0.69;
+            }
+          } else {
+            // Subtle thermal Brownian drift when unpowered so ions remain clearly visible & tappable
+            for (const ion of elState.ions) {
+              ion.driftPhase += dt * 1.4;
             }
           }
 
@@ -9060,17 +8630,40 @@
             eCtx.fill();
           }
 
-          // 2. Migrating Ions inside solution (clamped cleanly within liquid bounds!)
-          if (current > 0.02) {
-            for (const ion of elState.ions) {
-              const ix = ion.x * eW;
-              const normY = Math.max(0.08, Math.min(0.92, (ion.y - 0.48) / 0.34));
-              const iy = liqTop + 14 + normY * Math.max(24, liqBot - liqTop - 28);
-              eCtx.fillStyle = ion.isCation ? 'rgba(56, 189, 248, 0.55)' : 'rgba(248, 113, 113, 0.55)';
-              eCtx.beginPath();
-              eCtx.arc(ix, iy, 3.2, 0, Math.PI * 2);
-              eCtx.fill();
-            }
+          // 2. Labeled High-Contrast Ions inside solution (always legible & tappable for Chinese name!)
+          for (const ion of elState.ions) {
+            const meta = getElectroIonMeta(ion.idx, ion.isCation);
+            const driftX = current > 0.02 ? 0 : Math.sin(ion.driftPhase) * 4;
+            const driftY = Math.cos(ion.driftPhase * 0.85) * 3;
+            const ix = Math.max(anX + 22, Math.min(catX - 22, ion.x * eW + driftX));
+            const normY = Math.max(0.14, Math.min(0.86, (ion.y - 0.48) / 0.32));
+            const iy = liqTop + 18 + normY * Math.max(30, liqBot - liqTop - 36) + driftY;
+            ion._sx = ix;
+            ion._sy = iy;
+
+            const rIon = meta.sym.length >= 4 ? 14 : 12;
+            eCtx.save();
+            // White outer halo ensures crisp contrast against ANY solution color!
+            eCtx.beginPath();
+            eCtx.arc(ix, iy, rIon + 1.5, 0, Math.PI * 2);
+            eCtx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            eCtx.fill();
+
+            // Solid deep blue (cation) / deep crimson (anion) token
+            eCtx.beginPath();
+            eCtx.arc(ix, iy, rIon, 0, Math.PI * 2);
+            eCtx.fillStyle = ion.isCation ? '#0b5cad' : '#b91c1c';
+            eCtx.fill();
+
+            // Pure white bold ion symbol
+            eCtx.fillStyle = '#ffffff';
+            eCtx.font = meta.sym.length >= 4
+              ? '700 8.5px ui-monospace, "SF Mono", -apple-system, sans-serif'
+              : '700 10px ui-monospace, "SF Mono", -apple-system, sans-serif';
+            eCtx.textAlign = 'center';
+            eCtx.textBaseline = 'middle';
+            eCtx.fillText(meta.sym, ix, iy + 0.5);
+            eCtx.restore();
           }
 
           // 3. External Wire Circuit & DC Power Supply Box
@@ -9128,9 +8721,17 @@
           anGrad.addColorStop(0, anCol[0]); anGrad.addColorStop(1, anCol[1]);
           eCtx.fillStyle = anGrad;
           eCtx.fillRect(anX - anW / 2, rodTop, anW, rodH);
-          eCtx.fillStyle = '#f87171';
-          eCtx.font = '700 13px -apple-system, sans-serif';
-          eCtx.fillText(`阳极 + (${elState.anode})`, anX, rodTop - 10);
+
+          // High-contrast Anode label badge
+          const anTxt = `阳极 + (${elState.anode})`;
+          eCtx.font = '700 11.5px -apple-system, sans-serif';
+          const anTw = eCtx.measureText(anTxt).width + 12;
+          eCtx.fillStyle = '#b91c1c';
+          eCtx.fillRect(anX - anTw / 2, rodTop - 22, anTw, 18);
+          eCtx.fillStyle = '#ffffff';
+          eCtx.textAlign = 'center';
+          eCtx.textBaseline = 'middle';
+          eCtx.fillText(anTxt, anX, rodTop - 13);
 
           // Cathode rod
           const catCol = EL_ROD_COLOR[elState.cathode] || ['#475569', '#1e293b'];
@@ -9152,8 +8753,16 @@
             eCtx.restore();
           }
 
-          eCtx.fillStyle = '#38bdf8';
-          eCtx.fillText(`阴极 - (${elState.cathode})`, catX, rodTop - 10);
+          // High-contrast Cathode label badge
+          const catTxt = `阴极 - (${elState.cathode})`;
+          eCtx.font = '700 11.5px -apple-system, sans-serif';
+          const catTw = eCtx.measureText(catTxt).width + 12;
+          eCtx.fillStyle = '#0b5cad';
+          eCtx.fillRect(catX - catTw / 2, rodTop - 22, catTw, 18);
+          eCtx.fillStyle = '#ffffff';
+          eCtx.textAlign = 'center';
+          eCtx.textBaseline = 'middle';
+          eCtx.fillText(catTxt, catX, rodTop - 13);
 
           // 5. Electrode Gas Bubbles
           for (const b of elState.bubbles) {
@@ -9545,7 +9154,7 @@
             nCtx.fillRect(wallX - wWidth / 2, topB + 10, wWidth, botB - topB - 20);
           }
 
-          // Nuclei
+          // Nuclei (high-contrast text color picked per nucleus fill so labels NEVER blend!)
           for (const nuc of nucState.nuclei) {
             nCtx.beginPath();
             nCtx.arc(nuc.x, nuc.y, nuc.r, 0, Math.PI * 2);
@@ -9554,10 +9163,18 @@
             nCtx.shadowBlur = 10;
             nCtx.fill();
             nCtx.shadowBlur = 0;
-            nCtx.fillStyle = '#0f172a';
+            const isLightFill = nuc.color === '#facc15' || nuc.color === '#fde047' || nuc.color === '#38bdf8' || nuc.color === '#a3e635';
             nCtx.font = '800 11px -apple-system, sans-serif';
             nCtx.textAlign = 'center';
             nCtx.textBaseline = 'middle';
+            if (!isLightFill) {
+              nCtx.lineWidth = 2.4;
+              nCtx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
+              nCtx.strokeText(nuc.label, nuc.x, nuc.y + 0.5);
+              nCtx.fillStyle = '#ffffff';
+            } else {
+              nCtx.fillStyle = '#0f172a';
+            }
             nCtx.fillText(nuc.label, nuc.x, nuc.y + 0.5);
           }
 
