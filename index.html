@@ -1622,16 +1622,8 @@
       box-shadow: 0 2px 10px rgba(194, 65, 12, 0.35) !important;
     }
 
-    /* ---- Beaker graduated scale (decorative edge rule) ---- */
+    /* ---- Beaker screen clean border ---- */
     .beaker-screen::before { box-shadow: none !important; }
-    .beaker-scale { position: absolute; left: 0; top: 0; bottom: 0; width: 30px; z-index: 5; pointer-events: none; opacity: 0.32;
-      background:
-        repeating-linear-gradient(0deg, rgba(71, 85, 105, 0.5) 0 1px, transparent 1px 4%) left 0 bottom 14% / 4px 75% no-repeat;
-    }
-    .beaker-scale .bs-major { position: absolute; left: 0; width: 9px; height: 1px; background: rgba(51, 65, 85, 0.7); }
-    .beaker-scale .bs-major i { position: absolute; left: 12px; top: -5px; font: 500 8px/10px var(--mono); font-style: normal; color: #475569; font-variant-numeric: tabular-nums; }
-    .beaker-scale .bs-unit { position: absolute; left: 4px; bottom: calc(14% - 20px); font: 600 8.5px/10px var(--mono); color: #64748b; }
-    .beaker-scale::after { display: none; }
 
     /* ---- Reagent drawer ---- */
     .sheet, .guide-card {
@@ -2024,7 +2016,6 @@
         <button class="page-switch-pill to-apparatus" id="toApparatusBtn" title="往左滑进入常见实验器材台"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>器材台</button>
     <!-- Full-Viewport Physics Canvas -->
     <canvas id="beakerCanvas"></canvas>
-    <div class="beaker-scale" aria-hidden="true"><span class="bs-major" style="bottom:14%"><i>100</i></span><span class="bs-major" style="bottom:29%"><i>200</i></span><span class="bs-major" style="bottom:44%"><i>300</i></span><span class="bs-major" style="bottom:59%"><i>400</i></span><span class="bs-major" style="bottom:74%"><i>500</i></span><span class="bs-unit">mL</span></div>
 
     <!-- Floating Tap-to-Inspect Callout -->
     <div class="inspect-tip" id="inspectTip">
@@ -6399,30 +6390,26 @@
           ctx.restore();
         }
 
-        // 12. Left-Edge Beaker Graduation Marks
+        // 12. Left-Edge Borosilicate Beaker Graduation Marks (single accurate dynamic scale!)
         ctx.save();
         const maxH = getMaxFillHeight();
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.30)';
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.48)';
-        ctx.lineWidth = 1.2;
-        ctx.font = '600 10.5px -apple-system, sans-serif';
+        ctx.font = '500 9.5px ui-monospace, "SF Mono", Menlo, monospace';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
 
-        for (let ml = 100; ml <= 500; ml += 100) {
+        for (let ml = 50; ml <= 500; ml += 25) {
           const ty = beakerBotY - (ml / 500) * maxH;
+          const isMajor = (ml % 100 === 0);
+          const isMid = (!isMajor && ml % 50 === 0);
+          ctx.strokeStyle = isMajor ? 'rgba(51, 65, 85, 0.42)' : (isMid ? 'rgba(71, 85, 105, 0.30)' : 'rgba(100, 116, 139, 0.22)');
+          ctx.lineWidth = isMajor ? 1.1 : 0.85;
           ctx.beginPath();
           ctx.moveTo(0, ty);
-          ctx.lineTo(18, ty);
+          ctx.lineTo(isMajor ? 14 : (isMid ? 9 : 5), ty);
           ctx.stroke();
-          ctx.fillText(`${ml} mL`, 23, ty);
-
-          if (ml < 500) {
-            const my = beakerBotY - ((ml + 50) / 500) * maxH;
-            ctx.beginPath();
-            ctx.moveTo(0, my);
-            ctx.lineTo(10, my);
-            ctx.stroke();
+          if (isMajor) {
+            ctx.fillStyle = 'rgba(51, 65, 85, 0.56)';
+            ctx.fillText(ml === 500 ? '500 mL' : `${ml}`, 18, ty);
           }
         }
         ctx.restore();
