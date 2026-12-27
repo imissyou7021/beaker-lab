@@ -1438,6 +1438,28 @@
       font-size: 10.5px;
       font-weight: 700;
     }
+    .peak-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      display: none;
+    }
+    .peak-table.has-peaks { display: table; }
+    .peak-table th, .peak-table td {
+      padding: 3px 4px;
+      border: var(--border-hairline);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .peak-table th {
+      background: var(--color-well);
+      color: var(--color-ink-secondary);
+      font-weight: 700;
+    }
+    .peak-table td:first-child { color: var(--color-ch-deriv); font-weight: 700; }
 
     /* ELN Traceability / Audit / Calibration / Export Drawer */
     .eln-backdrop {
@@ -1817,6 +1839,12 @@
               <span class="plot-cursor-readout" id="plotCursorReadout">游标：V = 0.00 mL · pH = 13.00 · dpH/dV = 0.00 mL⁻¹</span>
               <span>点/滑图查看游标</span>
             </div>
+            <table class="peak-table" id="titrationPeakTable" aria-label="滴定等当点峰表">
+              <thead>
+                <tr><th>峰号</th><th>V_eq (mL)</th><th>pH_eq</th><th>|dpH/dV|</th><th>推荐指示剂</th></tr>
+              </thead>
+              <tbody id="titrationPeakBody"></tbody>
+            </table>
           </div>
         </div>
 
@@ -1835,6 +1863,7 @@
               <button class="e-pill active" data-base="NaOH">NaOH [OH⁻ 强碱]</button>
               <button class="e-pill" data-base="HCl">HCl [H⁺ 强酸]</button>
               <button class="e-pill" data-base="CH3COOH">CH₃COOH [弱酸 pKa 4.76]</button>
+              <button class="e-pill" data-base="Na2CO3">Na₂CO₃ [二元碱 EP1/EP2]</button>
               <button class="e-pill" data-base="CuSO4">CuSO₄ [结晶]</button>
               <button class="e-pill" data-base="NaCl">NaCl [结晶]</button>
               <button class="e-pill" data-base="FeCl3">FeCl₃ [Fe³⁺]</button>
@@ -1981,6 +2010,7 @@
               <span class="lab-ref-cond">1 u = 931.5 MeV/c² · SCRAM 互锁就绪</span>
             </div>
             <div class="lab-ribbon-right">
+              <button class="ribbon-btn" id="nucPlotToggleBtn" title="显示/隐藏临界系数 k_eff 与中子通量曲线">曲线</button>
               <button class="ribbon-btn" data-open-eln="log" title="打开实验记录本 ELN">ELN</button>
               <button class="ribbon-btn estop" data-estop-btn title="反应堆 SCRAM 急停联锁">✕ SCRAM</button>
             </div>
@@ -2007,6 +2037,25 @@
             <div class="calc-cell"><span class="calc-k">释放能量 ΔE</span><span class="calc-v gold" id="nucStat2Val">0 MeV</span></div>
             <div class="calc-cell"><span class="calc-k">质能亏损 Δm</span><span class="calc-v" id="nucStat3Val">0.00 u</span></div>
             <div class="calc-cell"><span class="calc-k" id="nucStat4Lbl">反应堆状态</span><span class="calc-v red" id="nucStat4Val">待机</span></div>
+          </div>
+
+          <!-- Analytical Nuclear k_eff & Particle Flux Curve + Auto-SCRAM Interlock -->
+          <div class="titration-plot-card" id="nuclearPlotCard" aria-label="核反应堆临界系数与中子通量曲线">
+            <div class="plot-header">
+              <div class="plot-legend">
+                <span class="leg-item"><span class="leg-line sig"></span>● k_eff (0–2.5)</span>
+                <span class="leg-item"><span class="leg-line deriv"></span>▲ 通量 N(t)</span>
+                <span class="leg-item"><span class="leg-line blank"></span>临界 k=1.00</span>
+              </div>
+              <span class="plot-ep-badge" id="nucKeffBadge">k_eff = 1.79</span>
+            </div>
+            <div class="plot-canvas-wrap">
+              <canvas id="nuclearPlotCanvas"></canvas>
+            </div>
+            <div class="plot-footer">
+              <span class="plot-cursor-readout" id="nucCursorReadout">游标：t=0.0 s · k_eff=1.79 · 通量 N=0</span>
+              <button class="ribbon-btn active" id="nucAutoScramBtn" title="超临界雪崩时自动全插镉控制棒并触发 SCRAM 联锁">自动SCRAM: 开</button>
+            </div>
           </div>
         </div>
 
@@ -2168,7 +2217,8 @@
           <button class="eln-action-btn" id="elnExportSvgBtn">导出滴定曲线 SVG</button>
         </div>
         <div style="font-size:12px; color:var(--color-ink-secondary); line-height:1.5;">
-          导出文件自动携带方法版本号、批次号、环境基准（25.0 °C / 101.325 kPa）、电极斜率、空白扣除状态与完整试剂 Lot 列表，可用于期刊复现或实验报告归档。
+          导出文件自动携带方法版本号、批次号、环境基准（25.0 °C / 101.325 kPa）、电极斜率、空白扣除状态、滴定峰表与完整试剂 Lot 列表。<br>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--color-ink-muted);">桌面快捷键：1–4 切工位 · P 开关曲线 · E 开关 ELN · Shift+S 急停 · Esc 关闭抽屉</span>
         </div>
       </div>
     </div>
@@ -8417,6 +8467,7 @@
         streamOn: false,
         autoDetOn: false,      // Metrohm DET dynamic equivalence-point auto-titration
         autoDetLogged: false,
+        autoDetEp1Logged: false,
         lampOn: false,
         stirTimer: 0,
         indicator: 'phenol',   // 'none' | 'phenol' | 'methyl' | 'litmus'
@@ -8456,6 +8507,24 @@
             const mid = (lo + hi) * 0.5;
             const h = Math.pow(10, -mid);
             const f = h + cb - (Kw / h) - (ca * Ka) / (h + Ka);
+            if (f > 0) lo = mid; else hi = mid;
+          }
+          return (lo + hi) * 0.5;
+        } else if (appState.baseSol === 'Na2CO3') {
+          // Exact diprotic carbonate (20.00 mL 0.050 M Na2CO3) titrated with 0.100 M HCl:
+          // EP1 @ 10.00 mL (pH ~8.31, HCO3-), EP2 @ 20.00 mL (pH ~3.89, H2CO3)
+          const Ka1 = 4.45e-7, Ka2 = 4.69e-11;
+          const cT = (0.050 * V0) / Vtot;
+          const cNa = 2.0 * cT;
+          const cCl = (c0 * V) / Vtot;
+          let lo = 0.0, hi = 14.0;
+          for (let i = 0; i < 52; i++) {
+            const mid = (lo + hi) * 0.5;
+            const h = Math.pow(10, -mid);
+            const denom = h * h + Ka1 * h + Ka1 * Ka2;
+            const a1 = (Ka1 * h) / denom;
+            const a2 = (Ka1 * Ka2) / denom;
+            const f = h + cNa - (Kw / h) - cCl - cT * (a1 + 2.0 * a2);
             if (f > 0) lo = mid; else hi = mid;
           }
           return (lo + hi) * 0.5;
@@ -8510,15 +8579,21 @@
           detBtn.textContent = appState.autoDetOn ? '■ 停止 DET' : '▶ 自动滴定 DET';
         }
 
-        const isTitration = (appState.baseSol === 'NaOH' || appState.baseSol === 'HCl' || appState.baseSol === 'CH3COOH');
-        const atEndpoint = isTitration && Math.abs(appState.buretteVol - 20.0) < 0.35;
+        const isTitration = (appState.baseSol === 'NaOH' || appState.baseSol === 'HCl' || appState.baseSol === 'CH3COOH' || appState.baseSol === 'Na2CO3');
+        const atNa2CO3Ep1 = appState.baseSol === 'Na2CO3' && Math.abs(appState.buretteVol - 10.0) < 0.35;
+        const atEndpoint = isTitration && (Math.abs(appState.buretteVol - 20.0) < 0.35 || atNa2CO3Ep1);
         const atHalfBuf = appState.baseSol === 'CH3COOH' && Math.abs(appState.buretteVol - 10.0) < 0.5;
-        const eqPh = appState.baseSol === 'CH3COOH' ? '8.73' : '7.00';
-        const titrantName = appState.baseSol === 'NaOH' ? '0.100 mol·L⁻¹ HCl' : '0.100 mol·L⁻¹ NaOH';
+        const eqPh = appState.baseSol === 'CH3COOH' ? '8.73' : (appState.baseSol === 'Na2CO3' ? (atNa2CO3Ep1 ? '8.34' : '3.98') : '7.00');
+        const titrantName = (appState.baseSol === 'NaOH' || appState.baseSol === 'Na2CO3') ? '0.100 mol·L⁻¹ HCl' : '0.100 mol·L⁻¹ NaOH';
 
-        if (atEndpoint) {
-          document.getElementById('appTitleTag').textContent = '■ 已达滴定终点 (EP1)';
-          document.getElementById('appHintDisp').textContent = `完全中和：V_eq = ${appState.buretteVol.toFixed(2)} mL（${titrantName}），等当点 pH = ${ph.toFixed(2)}（理论 ${eqPh}），检出浓度 c = 0.100 mol·L⁻¹。`;
+        if (atNa2CO3Ep1) {
+          document.getElementById('appTitleTag').textContent = '■ 第一等当点 (EP1 · HCO₃⁻)';
+          document.getElementById('appHintDisp').textContent = `CO₃²⁻ + H⁺ → HCO₃⁻ 完成：V₁ = ${appState.buretteVol.toFixed(2)} mL，pH = ${ph.toFixed(2)}（理论 8.34，酚酞由红褪色）；继续滴至 20.00 mL 检出 EP2。`;
+        } else if (atEndpoint) {
+          document.getElementById('appTitleTag').textContent = appState.baseSol === 'Na2CO3' ? '■ 第二等当点 (EP2 · H₂CO₃)' : '■ 已达滴定终点 (EP1)';
+          document.getElementById('appHintDisp').textContent = appState.baseSol === 'Na2CO3'
+            ? `HCO₃⁻ + H⁺ → H₂CO₃ 完成：V₂ = ${appState.buretteVol.toFixed(2)} mL，pH = ${ph.toFixed(2)}（理论 3.98，甲基橙变橙红）；c(Na₂CO₃) = 0.050 mol·L⁻¹。`
+            : `完全中和：V_eq = ${appState.buretteVol.toFixed(2)} mL（${titrantName}），等当点 pH = ${ph.toFixed(2)}（理论 ${eqPh}），检出浓度 c = 0.100 mol·L⁻¹。`;
         } else if (atHalfBuf) {
           document.getElementById('appTitleTag').textContent = '◐ 缓冲平台 (半等当点)';
           document.getElementById('appHintDisp').textContent = `CH₃COOH / CH₃COO⁻ 缓冲区间（V = ${appState.buretteVol.toFixed(2)} mL）：pH ≈ pKa = 4.76，抗酸碱扰动最强。`;
@@ -8552,6 +8627,7 @@
         appState.streamOn = false;
         appState.autoDetOn = false;
         appState.autoDetLogged = false;
+        appState.autoDetEp1Logged = false;
         appState.lampOn = false;
         appState.stirTimer = 0;
         appState.hasKSCN = false;
@@ -8561,7 +8637,7 @@
         appState.crystals = [];
         appState.droplets = [];
         appState.steams = [];
-        appState.indicator = (appState.baseSol === 'NaOH' || appState.baseSol === 'HCl' || appState.baseSol === 'CH3COOH') ? 'phenol' : 'none';
+        appState.indicator = (appState.baseSol === 'NaOH' || appState.baseSol === 'HCl' || appState.baseSol === 'CH3COOH' || appState.baseSol === 'Na2CO3') ? 'phenol' : 'none';
         if (window.TitrationPlot) window.TitrationPlot.reset(appState.baseSol, getAppPH());
         if (window.ChemLabELN) {
           window.ChemLabELN.recordReagent(appState.baseSol, appState.baseSol, '0.100 mol·L⁻¹ (20.00 mL)');
@@ -8618,14 +8694,15 @@
       document.getElementById('appResetBtn').addEventListener('click', resetAppState);
       document.getElementById('appAutoDetBtn').addEventListener('click', () => {
         if (window.ChemLabELN && window.ChemLabELN.isInterlocked()) return showToast('安全联锁触发中：禁止启动自动滴定');
-        const isTitration = (appState.baseSol === 'NaOH' || appState.baseSol === 'HCl' || appState.baseSol === 'CH3COOH');
-        if (!isTitration) return showToast('请先选择酸/碱底液 (NaOH / HCl / CH₃COOH) 进行电位滴定');
+        const isTitration = (appState.baseSol === 'NaOH' || appState.baseSol === 'HCl' || appState.baseSol === 'CH3COOH' || appState.baseSol === 'Na2CO3');
+        if (!isTitration) return showToast('请先选择酸/碱底液 (NaOH / HCl / CH₃COOH / Na₂CO₃) 进行电位滴定');
         appState.autoDetOn = !appState.autoDetOn;
         if (appState.autoDetOn) {
           appState.streamOn = false;
           if (appState.buretteVol >= 29.5) {
             appState.buretteVol = 0;
             appState.autoDetLogged = false;
+            appState.autoDetEp1Logged = false;
             if (window.TitrationPlot) window.TitrationPlot.reset(appState.baseSol, getAppPH());
           }
           // Auto-open live titration curve so user watches pH + dpH/dV real-time!
@@ -8677,20 +8754,28 @@
 
           // Continuous burette stream or Metrohm DET dynamic auto-titration
           if (appState.autoDetOn) {
-            const nearEq = Math.abs(appState.buretteVol - 20.0) < 2.2;
-            const detRate = nearEq ? 0.95 : 4.2; // Slows down dynamically inside pH jump!
+            const nearEq = Math.abs(appState.buretteVol - 20.0) < 2.2 || (appState.baseSol === 'Na2CO3' && Math.abs(appState.buretteVol - 10.0) < 2.0);
+            const detRate = nearEq ? 0.95 : 4.2; // Slows down dynamically inside each pH jump!
             appState.buretteVol = Math.min(30.0, appState.buretteVol + dt * detRate);
             if (Math.random() < dt * (nearEq ? 8 : 16)) {
               appState.droplets.push({ x: aW * 0.5, y: vBBot, vy: 140, color: 'rgba(150, 160, 172, 0.14)' });
             }
+            if (appState.baseSol === 'Na2CO3' && !appState.autoDetEp1Logged && appState.buretteVol >= 10.15) {
+              appState.autoDetEp1Logged = true;
+              if (window.ChemLabELN) window.ChemLabELN.log('DET', 'DET 检出第一等当点 EP1 (CO₃²⁻→HCO₃⁻)：V₁ = 10.00 mL · pH = 8.34 (适用酚酞)', 'ok');
+            }
             if (!appState.autoDetLogged && appState.buretteVol >= 20.15) {
               appState.autoDetLogged = true;
-              const eqPh = appState.baseSol === 'CH3COOH' ? '8.73' : '7.00';
-              if (window.ChemLabELN) window.ChemLabELN.log('DET', `DET 检出等当点 EP1：V_eq = 20.00 mL · pH_eq = ${eqPh} · 测定浓度 c = 0.100 ± 0.001 mol·L⁻¹`, 'ok');
+              if (appState.baseSol === 'Na2CO3') {
+                if (window.ChemLabELN) window.ChemLabELN.log('DET', 'DET 检出第二等当点 EP2 (HCO₃⁻→H₂CO₃)：V₂ = 20.00 mL · pH = 3.98 (适用甲基橙) · c = 0.050 ± 0.001 mol·L⁻¹', 'ok');
+              } else {
+                const eqPh = appState.baseSol === 'CH3COOH' ? '8.73' : '7.00';
+                if (window.ChemLabELN) window.ChemLabELN.log('DET', `DET 检出等当点 EP1：V_eq = 20.00 mL · pH_eq = ${eqPh} · 测定浓度 c = 0.100 ± 0.001 mol·L⁻¹`, 'ok');
+              }
             }
             if (appState.buretteVol >= 30.0) {
               appState.autoDetOn = false;
-              if (window.ChemLabELN) window.ChemLabELN.log('DET', '自动滴定序列完成 (终点 30.00 mL) · 已锁定 EP1 峰值', 'ok');
+              if (window.ChemLabELN) window.ChemLabELN.log('DET', '自动滴定序列完成 (终点 30.00 mL) · 已锁定全部等当点峰表', 'ok');
             }
             updateAppUI();
           } else if (appState.streamOn && appState.buretteVol < 40) {
@@ -9924,6 +10009,7 @@
         document.getElementById('nucFissionCtrl').style.display = nucState.mode === 'fission' ? 'flex' : 'none';
         document.getElementById('nucFusionCtrl').style.display = nucState.mode === 'fusion' ? 'flex' : 'none';
         document.getElementById('nucDecayCtrl').style.display = nucState.mode === 'decay' ? 'flex' : 'none';
+        if (window.NuclearPlot) window.NuclearPlot.reset();
         updateNuclearUI();
       }
 
@@ -9951,6 +10037,10 @@
       }
 
       function fireNuclearAction(tapX = null, tapY = null) {
+        if (window.ChemLabELN && window.ChemLabELN.isInterlocked()) {
+          showToast('SCRAM 安全互锁已触发：请先点击「复位」解除联锁');
+          return;
+        }
         const { topB, botB } = getNucBounds();
         if (nucState.mode === 'fission') {
           const x = tapX !== null ? tapX : 16;
@@ -10493,6 +10583,8 @@
         const ctx = canvas.getContext('2d');
         const cursorOut = document.getElementById('plotCursorReadout');
         const epBadge = document.getElementById('plotEpBadge');
+        const peakTable = document.getElementById('titrationPeakTable');
+        const peakBody = document.getElementById('titrationPeakBody');
 
         let points = []; // { v, ph }
         let cursorV = null;
@@ -10522,19 +10614,40 @@
 
         function computeDerivatives() {
           const derivs = [];
-          let peak = null;
           for (let i = 1; i < points.length; i++) {
             const dv = points[i].v - points[i - 1].v;
             if (dv < 0.01) continue;
             const d = Math.abs((points[i].ph - points[i - 1].ph) / dv);
             const vm = (points[i].v + points[i - 1].v) * 0.5;
             const pm = (points[i].ph + points[i - 1].ph) * 0.5;
-            const entry = { v: vm, d: Math.min(18, d), ph: pm };
-            derivs.push(entry);
-            if (!peak || entry.d > peak.d) peak = entry;
+            derivs.push({ v: vm, d: Math.min(18, d), ph: pm });
           }
-          const hasPeak = peak && peak.d >= 0.8 && (lastBase === 'NaOH' || lastBase === 'HCl' || lastBase === 'CH3COOH');
-          return { derivs, peak: hasPeak ? peak : null };
+          const isTitr = (lastBase === 'NaOH' || lastBase === 'HCl' || lastBase === 'CH3COOH' || lastBase === 'Na2CO3');
+          const peaks = [];
+          if (isTitr && derivs.length >= 3) {
+            const minHeight = lastBase === 'Na2CO3' ? 0.55 : 0.80;
+            const cands = [];
+            for (let i = 0; i < derivs.length; i++) {
+              const prevD = i > 0 ? derivs[i - 1].d : 0;
+              const nextD = i < derivs.length - 1 ? derivs[i + 1].d : 0;
+              if (derivs[i].d >= minHeight && derivs[i].d >= prevD && derivs[i].d >= nextD) {
+                cands.push(derivs[i]);
+              }
+            }
+            cands.sort((a, b) => b.d - a.d);
+            for (const c of cands) {
+              if (peaks.every(p => Math.abs(p.v - c.v) >= 4.0)) peaks.push(c);
+              if (peaks.length >= (lastBase === 'Na2CO3' ? 2 : 1)) break;
+            }
+            peaks.sort((a, b) => a.v - b.v);
+          }
+          return { derivs, peaks, peak: peaks[0] || null };
+        }
+
+        function recommendIndicator(phVal) {
+          if (phVal >= 7.8) return '酚酞 (8.2–10.0)';
+          if (phVal <= 4.8) return '甲基橙 (3.1–4.4)';
+          return '酚酞 / 甲基橙均可';
         }
 
         function lookupAtV(targetV, derivs) {
@@ -10595,7 +10708,7 @@
             litmus: { lo: 5.5, hi: 8.0, fill: 'rgba(147, 51, 234, 0.09)', stroke: 'rgba(147, 51, 234, 0.38)', label: '石蕊 5.5–8.0' }
           };
           const band = IND_BANDS[appState.indicator];
-          if (band && (lastBase === 'NaOH' || lastBase === 'HCl' || lastBase === 'CH3COOH')) {
+          if (band && (lastBase === 'NaOH' || lastBase === 'HCl' || lastBase === 'CH3COOH' || lastBase === 'Na2CO3')) {
             const byTop = yPh(band.hi), byBot = yPh(band.lo);
             ctx.fillStyle = band.fill;
             ctx.fillRect(padL, byTop, pw, Math.max(2, byBot - byTop));
@@ -10640,7 +10753,7 @@
           ctx.textBaseline = 'top';
           [0, 10, 20, 30, 40].forEach(vx => ctx.fillText(vx + 'mL', xOf(vx), h - padB + 4));
 
-          const { derivs, peak } = computeDerivatives();
+          const { derivs, peaks } = computeDerivatives();
 
           // 4. First derivative |dpH/dV| curve (dashed amber --color-ch-deriv)
           if (derivs.length >= 2) {
@@ -10674,16 +10787,29 @@
             ctx.fill();
           }
 
-          // 6. Equivalence point EP1 triangle marker
-          if (peak) {
-            const px = xOf(peak.v), py = yDer(peak.d);
-            ctx.fillStyle = '#8a4b08';
-            ctx.beginPath();
-            ctx.moveTo(px, py - 5); ctx.lineTo(px - 4.5, py + 3); ctx.lineTo(px + 4.5, py + 3); ctx.closePath();
-            ctx.fill();
-            epBadge.textContent = `EP1: ${peak.v.toFixed(2)} mL`;
+          // 6. Equivalence point EP1 / EP2 triangle markers & live Peak Table
+          if (peaks.length) {
+            peaks.forEach((pk, idx) => {
+              const px = xOf(pk.v), py = yDer(pk.d);
+              ctx.fillStyle = '#8a4b08';
+              ctx.beginPath();
+              ctx.moveTo(px, py - 5); ctx.lineTo(px - 4.5, py + 3); ctx.lineTo(px + 4.5, py + 3); ctx.closePath();
+              ctx.fill();
+              ctx.font = '700 9px "JetBrains Mono", ui-monospace, monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'bottom';
+              ctx.fillText(`EP${idx + 1}`, px, Math.max(padT + 10, py - 6));
+            });
+            epBadge.textContent = peaks.map((pk, idx) => `EP${idx + 1}:${pk.v.toFixed(1)}`).join(' · ') + ' mL';
+            if (peakTable && peakBody) {
+              peakTable.classList.add('has-peaks');
+              peakBody.innerHTML = peaks.map((pk, idx) =>
+                `<tr><td>EP${idx + 1}</td><td>${pk.v.toFixed(2)}</td><td>${pk.ph.toFixed(2)}</td><td>${pk.d.toFixed(2)}</td><td>${recommendIndicator(pk.ph)}</td></tr>`
+              ).join('');
+            }
           } else {
             epBadge.textContent = 'EP1: 待检测';
+            if (peakTable) peakTable.classList.remove('has-peaks');
           }
 
           // 7. Interactive cursor crosshair
@@ -10727,17 +10853,20 @@
           const xOf = (v) => (padL + (v / 40) * pw).toFixed(1);
           const yPh = (p) => (padT + (1 - Math.max(0, Math.min(14, p)) / 14) * phH).toFixed(1);
           const yDer = (d) => (padT + (1 - Math.max(0, Math.min(12, d)) / 12) * phH).toFixed(1);
-          const { derivs, peak } = computeDerivatives();
+          const { derivs, peaks } = computeDerivatives();
           const phPath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(p.v)},${yPh(p.ph)}`).join(' ');
           const dPath = derivs.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(p.v)},${yDer(p.d)}`).join(' ');
+          const epSummary = peaks.length ? ' · ' + peaks.map((pk, idx) => `EP${idx + 1}=${pk.v.toFixed(2)}mL(pH ${pk.ph.toFixed(2)})`).join(' / ') : '';
+          const epMarks = peaks.map((pk, idx) => `<circle cx="${xOf(pk.v)}" cy="${yPh(pk.ph)}" r="3.5" fill="#8a4b08"/><text x="${xOf(pk.v)}" y="${Number(yPh(pk.ph)) - 7}" font-family="monospace" font-size="9" fill="#8a4b08" text-anchor="middle">EP${idx + 1}</text>`).join('');
           return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
   <rect width="100%" height="100%" fill="#fafbfa"/>
-  <text x="${padL}" y="18" font-family="monospace" font-size="11" fill="#131917">MTH-TITR-02 · ${lastBase} (0.100 mol/L, 25.0 C, 101.3 kPa)${peak ? ' · EP1=' + peak.v.toFixed(2) + ' mL' : ''}</text>
+  <text x="${padL}" y="18" font-family="monospace" font-size="11" fill="#131917">MTH-TITR-02 · ${lastBase} (25.0 C, 101.3 kPa)${epSummary}</text>
   <rect x="${padL}" y="${padT}" width="${pw}" height="${phH}" fill="#ffffff" stroke="#87968f" stroke-width="1"/>
   <line x1="${padL}" y1="${yPh(7)}" x2="${w - padR}" y2="${yPh(7)}" stroke="#3f6212" stroke-width="1" stroke-dasharray="2,3"/>
   ${dPath ? `<path d="${dPath}" fill="none" stroke="#8a4b08" stroke-width="1.5" stroke-dasharray="5,3"/>` : ''}
   ${phPath ? `<path d="${phPath}" fill="none" stroke="#0f5c8a" stroke-width="2"/>` : ''}
+  ${epMarks}
   <text x="${padL - 8}" y="${yPh(14)}" font-family="monospace" font-size="10" fill="#0f5c8a" text-anchor="end">14</text>
   <text x="${padL - 8}" y="${yPh(7)}" font-family="monospace" font-size="10" fill="#0f5c8a" text-anchor="end">7</text>
   <text x="${padL - 8}" y="${yPh(0)}" font-family="monospace" font-size="10" fill="#0f5c8a" text-anchor="end">0</text>
@@ -10746,9 +10875,18 @@
         }
 
         function getPoints() { return points.slice(); }
+        function getPeaks() {
+          return computeDerivatives().peaks.map((pk, idx) => ({
+            id: `EP${idx + 1}`,
+            v: pk.v,
+            ph: pk.ph,
+            deriv: pk.d,
+            indicator: recommendIndicator(pk.ph)
+          }));
+        }
 
         reset(appState.baseSol, getAppPH());
-        return { reset, recordPoint, render, toSVG, getPoints };
+        return { reset, recordPoint, render, toSVG, getPoints, getPeaks };
       })();
       window.TitrationPlot = TitrationPlot;
 
@@ -10934,6 +11072,201 @@
       window.ElectroPlot = ElectroPlot;
 
       // ============================================================
+      // 15.8 DECOUPLED NUCLEAR k_eff & NEUTRON FLUX PLOT + AUTO-SCRAM
+      // ============================================================
+      const NuclearPlot = (() => {
+        const card = document.getElementById('nuclearPlotCard');
+        const toggleBtn = document.getElementById('nucPlotToggleBtn');
+        const scramBtn = document.getElementById('nucAutoScramBtn');
+        const canvas = document.getElementById('nuclearPlotCanvas');
+        const ctx = canvas.getContext('2d');
+        const keffBadge = document.getElementById('nucKeffBadge');
+        const cursorOut = document.getElementById('nucCursorReadout');
+
+        let t0 = performance.now();
+        let lastAt = 0;
+        let autoScram = true;
+        let samples = [{ t: 0, k: 1.79, flux: 0 }];
+        let cursorIdx = null;
+
+        function computeKeff() {
+          if (nucState.mode === 'fission') {
+            const uAlive = nucState.nuclei.filter(n => n.type === 'U235').length;
+            const fuelFrac = uAlive / 28;
+            const rodFactor = Math.max(0.08, 1 - nucState.rodDepth * 0.88);
+            return Number((2.45 * fuelFrac * rodFactor).toFixed(2));
+          }
+          if (nucState.mode === 'fusion') {
+            return Number((nucState.fusionTemp / 100).toFixed(2));
+          }
+          const trans = { none: 1.00, paper: 0.68, al: 0.34, pb: 0.04 };
+          return trans[nucState.shield] ?? 1.00;
+        }
+
+        function reset() {
+          t0 = performance.now();
+          lastAt = t0;
+          samples = [{ t: 0, k: computeKeff(), flux: nucState.particles.length }];
+          cursorIdx = null;
+          render();
+        }
+
+        function tick() {
+          const now = performance.now();
+          if (now - lastAt < 220) return;
+          lastAt = now;
+          const k = computeKeff();
+          const flux = nucState.particles.length;
+          const elapsed = (now - t0) / 1000;
+          samples.push({ t: elapsed, k, flux });
+          if (samples.length > 220) samples.shift();
+
+          // Auto-SCRAM supercritical safety interlock
+          if (
+            autoScram &&
+            nucState.mode === 'fission' &&
+            flux >= 18 &&
+            nucState.rodDepth < 0.85 &&
+            window.ChemLabELN &&
+            !window.ChemLabELN.isInterlocked()
+          ) {
+            window.ChemLabELN.tripEstop(`反应堆超临界自动 SCRAM（瞬时通量 N=${flux}，k_eff=${k.toFixed(2)}）`);
+          }
+
+          if (card && card.classList.contains('open')) render();
+        }
+
+        function render() {
+          if (!card || !canvas || !card.classList.contains('open')) return;
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const w = Math.max(240, Math.round(rect.width || 320));
+          const h = Math.max(110, Math.round(rect.height || 126));
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          const padL = 32, padR = 30, padT = 10, padB = 20;
+          const pw = w - padL - padR, phH = h - padT - padB;
+          const tMin = samples[0].t;
+          const tMax = Math.max(tMin + 12, samples[samples.length - 1].t);
+          let maxFlux = 20;
+          for (const s of samples) if (s.flux > maxFlux) maxFlux = Math.ceil(s.flux / 10) * 10;
+          const xOf = (t) => padL + ((t - tMin) / Math.max(0.1, tMax - tMin)) * pw;
+          const yK = (k) => padT + (1 - Math.max(0, Math.min(2.5, k)) / 2.5) * phH;
+          const yF = (f) => padT + (1 - Math.max(0, Math.min(maxFlux, f)) / maxFlux) * phH;
+
+          // Hairline grid
+          ctx.strokeStyle = '#e4e8e6';
+          ctx.lineWidth = 1;
+          [0, 0.5, 1.0, 1.5, 2.0, 2.5].forEach(g => {
+            const y = yK(g);
+            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+          });
+
+          // Critical k_eff = 1.00 baseline (dotted green)
+          ctx.save();
+          ctx.strokeStyle = '#3f6212';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath(); ctx.moveTo(padL, yK(1.0)); ctx.lineTo(w - padR, yK(1.0)); ctx.stroke();
+          ctx.restore();
+
+          ctx.strokeStyle = '#87968f';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(padL, padT, pw, phH);
+
+          // Axis labels
+          ctx.font = '600 9.5px "JetBrains Mono", ui-monospace, monospace';
+          ctx.fillStyle = '#0f5c8a';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          [0, 1.0, 2.5].forEach(v => ctx.fillText(v.toFixed(1), padL - 4, yK(v)));
+          ctx.fillStyle = '#8a4b08';
+          ctx.textAlign = 'left';
+          [0, Math.round(maxFlux / 2), maxFlux].forEach(v => ctx.fillText(String(v), w - padR + 4, yF(v)));
+          ctx.fillStyle = '#46544f';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(tMin.toFixed(0) + 's', padL, h - padB + 4);
+          ctx.fillText(((tMin + tMax) / 2).toFixed(0) + 's', padL + pw / 2, h - padB + 4);
+          ctx.fillText(tMax.toFixed(0) + 's', w - padR, h - padB + 4);
+
+          // Flux N(t) curve (dashed amber)
+          if (samples.length >= 2) {
+            ctx.save();
+            ctx.strokeStyle = '#8a4b08';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            samples.forEach((s, i) => {
+              const x = xOf(s.t), y = yF(s.flux);
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // k_eff(t) primary curve (solid blue)
+          ctx.strokeStyle = '#0f5c8a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          samples.forEach((s, i) => {
+            const x = xOf(s.t), y = yK(s.k);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+
+          const idx = cursorIdx !== null ? Math.min(samples.length - 1, Math.max(0, cursorIdx)) : samples.length - 1;
+          const active = samples[idx];
+          const cx = xOf(active.t);
+          ctx.save();
+          ctx.strokeStyle = '#131917';
+          ctx.lineWidth = 0.9;
+          ctx.setLineDash([2, 2]);
+          ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, h - padB); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = '#0f5c8a';
+          ctx.beginPath(); ctx.arc(cx, yK(active.k), 3.2, 0, Math.PI * 2); ctx.fill();
+
+          const latest = samples[samples.length - 1];
+          const kLabel = nucState.mode === 'fission' ? `k_eff=${latest.k.toFixed(2)}` : (nucState.mode === 'fusion' ? `T/T_ign=${latest.k.toFixed(2)}` : `透射=${Math.round(latest.k * 100)}%`);
+          keffBadge.textContent = kLabel;
+          cursorOut.textContent = `游标：t=${active.t.toFixed(1)} s · ${kLabel} · 通量 N=${active.flux}`;
+        }
+
+        function handlePtr(e) {
+          const rect = canvas.getBoundingClientRect();
+          const padL = 32, padR = 30;
+          const rel = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)));
+          cursorIdx = Math.round(rel * (samples.length - 1));
+          render();
+        }
+        canvas.addEventListener('pointerdown', handlePtr);
+        canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0 || e.pointerType === 'touch') handlePtr(e); });
+
+        toggleBtn.addEventListener('click', () => {
+          const open = card.classList.toggle('open');
+          toggleBtn.classList.toggle('active', open);
+          toggleBtn.textContent = open ? '收起曲线' : '曲线';
+          render();
+        });
+        scramBtn.addEventListener('click', () => {
+          autoScram = !autoScram;
+          scramBtn.classList.toggle('active', autoScram);
+          scramBtn.textContent = `自动SCRAM: ${autoScram ? '开' : '关'}`;
+          if (window.ChemLabELN) window.ChemLabELN.log('SAFETY', `核反应堆超临界自动 SCRAM 互锁切换为：${autoScram ? '已启用' : '已旁路(手动)'}`, autoScram ? 'ok' : 'warn');
+        });
+
+        setInterval(() => { if (currentPage === 3) tick(); }, 250);
+        return { reset, tick, render };
+      })();
+      window.NuclearPlot = NuclearPlot;
+
+      // ============================================================
       // 16. DECOUPLED ELN AUDIT, TRACEABILITY, CALIBRATION & INTERLOCK LAYER
       // ============================================================
       const ChemLabELN = (() => {
@@ -10942,6 +11275,7 @@
           NaOH:   { cas: '1310-73-2', lot: 'LOT-B2611-04', exp: '2027-05-15' },
           HCl:    { cas: '7647-01-0', lot: 'LOT-A2610-12', exp: '2027-04-20' },
           CH3COOH:{ cas: '64-19-7',   lot: 'LOT-A2612-06', exp: '2027-10-15' },
+          Na2CO3: { cas: '497-19-8',  lot: 'LOT-B2612-09', exp: '2028-02-28' },
           H2SO4:  { cas: '7664-93-9', lot: 'LOT-A2611-09', exp: '2027-08-01' },
           HNO3:   { cas: '7697-37-2', lot: 'LOT-A2609-18', exp: '2027-03-31' },
           CuSO4:  { cas: '7758-98-7', lot: 'LOT-S2612-03', exp: '2028-01-15' },
@@ -11157,7 +11491,10 @@
         function syncAllStates() {
           updateInterlockBanners();
           syncBeakerState();
-          syncApparatusState(Math.abs(appState.buretteVol - 20.0) < 0.35 && (appState.baseSol === 'NaOH' || appState.baseSol === 'HCl' || appState.baseSol === 'CH3COOH'));
+          syncApparatusState(
+            (Math.abs(appState.buretteVol - 20.0) < 0.35 && (appState.baseSol === 'NaOH' || appState.baseSol === 'HCl' || appState.baseSol === 'CH3COOH' || appState.baseSol === 'Na2CO3')) ||
+            (appState.baseSol === 'Na2CO3' && Math.abs(appState.buretteVol - 10.0) < 0.35)
+          );
           syncElectroState();
           syncNuclearState();
           renderELN();
@@ -11306,6 +11643,8 @@
             calibration: { probe: 'E-pH-04', slopePct: 98.6, status: elnState.calStatus, blankSubtracted: elnState.blankSub },
             reagentLots: [...elnState.reagents.values()],
             titrationPoints: TitrationPlot.getPoints(),
+            titrationPeaks: TitrationPlot.getPeaks(),
+            calorimetry: window.BeakerThermogram ? window.BeakerThermogram.getSummary() : null,
             auditTrail: elnState.logs
           };
           downloadFile(`${elnState.batchId}_eln_record.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
@@ -11335,7 +11674,11 @@
           const logsHtml = elnState.logs.slice(0, 60).map(l =>
             `<tr><td>${esc(l.time)}</td><td>${esc(l.cat)}</td><td>${esc(l.msg)}</td></tr>`
           ).join('');
-          const reportHtml = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(elnState.batchId)} · BEAKER LAB ELN 报告</title><style>body{font-family:"IBM Plex Sans","PingFang SC",sans-serif;color:#131917;background:#fafbfa;margin:20px auto;max-width:780px;padding:0 16px;font-size:13px;line-height:1.5}h1{font-size:18px;border-bottom:2px solid #131917;padding-bottom:6px;margin:0 0 10px}h2{font-size:14px;border-bottom:1px solid #c8d1cd;padding-bottom:4px;margin:16px 0 8px;color:#0f5c8a}.meta{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px;font-family:monospace;font-size:12px}.box{border:1px solid #c8d1cd;padding:6px 8px;background:#ffffff}table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}th,td{border:1px solid #c8d1cd;padding:4px 6px;text-align:left}th{background:#e4e8e6}svg{max-width:100%;height:auto;border:1px solid #c8d1cd}@media print{body{background:#fff;margin:0}}</style></head><body><h1>BEAKER LAB · 电子实验记录本分析报告 (ELN)</h1><div class="meta"><div class="box">BATCH: ${esc(elnState.batchId)}</div><div class="box">METHODS: MTH-BKR-01 / MTH-TITR-02 / MTH-ELC-03</div><div class="box">BASELINE: 25.0 ±0.2 °C · 101.325 kPa</div><div class="box">PROBE: E-pH-04 (98.6% · ${elnState.probeUses}/500) · BLANK: ${elnState.blankSub ? 'SUB' : 'RAW'}</div></div><h2>1. 反应量热温谱摘要 (Calorimetry)</h2><div class="meta"><div class="box">起始 / 当前温度: ${thermo.baseTemp.toFixed(1)} °C → ${thermo.currentTemp.toFixed(1)} °C</div><div class="box">峰值 T_max / 热效应 Q: ${thermo.maxTemp.toFixed(1)} °C · ΔT ${thermo.deltaT >= 0 ? '+' : ''}${thermo.deltaT.toFixed(1)} °C · ${thermo.heatKJ >= 0 ? '+' : ''}${thermo.heatKJ.toFixed(2)} kJ</div></div><h2>2. 电位滴定曲线与一阶导数 (pH &amp; |dpH/dV|)</h2>${TitrationPlot.toSVG()}<h2>3. 试剂批号与溯源表 (CAS / Lot / Exp)</h2><table><thead><tr><th>试剂</th><th>CAS</th><th>批号 Lot</th><th>规格/浓度</th><th>有效期</th></tr></thead><tbody>${lotsHtml}</tbody></table><h2>4. 审计事件流 (Audit Trail)</h2><table><thead><tr><th>时间</th><th>分类</th><th>记录内容</th></tr></thead><tbody>${logsHtml}</tbody></table></body></html>`;
+          const peaks = TitrationPlot.getPeaks();
+          const peaksHtml = peaks.length
+            ? `<table><thead><tr><th>峰号</th><th>等当体积 V_eq (mL)</th><th>pH_eq</th><th>|dpH/dV| (mL⁻¹)</th><th>推荐指示剂</th></tr></thead><tbody>${peaks.map(pk => `<tr><td>${esc(pk.id)}</td><td>${pk.v.toFixed(2)}</td><td>${pk.ph.toFixed(2)}</td><td>${pk.deriv.toFixed(2)}</td><td>${esc(pk.indicator)}</td></tr>`).join('')}</tbody></table>`
+            : '<div style="font-size:12px;color:#6d7b75;">尚未检出等当点峰（请先执行手动滴定或自动滴定 DET）</div>';
+          const reportHtml = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(elnState.batchId)} · BEAKER LAB ELN 报告</title><style>body{font-family:"IBM Plex Sans","PingFang SC",sans-serif;color:#131917;background:#fafbfa;margin:20px auto;max-width:780px;padding:0 16px;font-size:13px;line-height:1.5}h1{font-size:18px;border-bottom:2px solid #131917;padding-bottom:6px;margin:0 0 10px}h2{font-size:14px;border-bottom:1px solid #c8d1cd;padding-bottom:4px;margin:16px 0 8px;color:#0f5c8a}.meta{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px;font-family:monospace;font-size:12px}.box{border:1px solid #c8d1cd;padding:6px 8px;background:#ffffff}table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin-top:6px}th,td{border:1px solid #c8d1cd;padding:4px 6px;text-align:left}th{background:#e4e8e6}svg{max-width:100%;height:auto;border:1px solid #c8d1cd}@media print{body{background:#fff;margin:0}}</style></head><body><h1>BEAKER LAB · 电子实验记录本分析报告 (ELN)</h1><div class="meta"><div class="box">BATCH: ${esc(elnState.batchId)}</div><div class="box">METHODS: MTH-BKR-01 / MTH-TITR-02 / MTH-ELC-03 / MTH-NUC-04</div><div class="box">BASELINE: 25.0 ±0.2 °C · 101.325 kPa</div><div class="box">PROBE: E-pH-04 (98.6% · ${elnState.probeUses}/500) · BLANK: ${elnState.blankSub ? 'SUB' : 'RAW'}</div></div><h2>1. 反应量热温谱摘要 (Calorimetry)</h2><div class="meta"><div class="box">起始 / 当前温度: ${thermo.baseTemp.toFixed(1)} °C → ${thermo.currentTemp.toFixed(1)} °C</div><div class="box">峰值 T_max / 热效应 Q: ${thermo.maxTemp.toFixed(1)} °C · ΔT ${thermo.deltaT >= 0 ? '+' : ''}${thermo.deltaT.toFixed(1)} °C · ${thermo.heatKJ >= 0 ? '+' : ''}${thermo.heatKJ.toFixed(2)} kJ</div></div><h2>2. 电位滴定曲线与等当点峰表 (pH &amp; |dpH/dV|)</h2>${TitrationPlot.toSVG()}${peaksHtml}<h2>3. 试剂批号与溯源表 (CAS / Lot / Exp)</h2><table><thead><tr><th>试剂</th><th>CAS</th><th>批号 Lot</th><th>规格/浓度</th><th>有效期</th></tr></thead><tbody>${lotsHtml}</tbody></table><h2>4. 审计事件流 (Audit Trail)</h2><table><thead><tr><th>时间</th><th>分类</th><th>记录内容</th></tr></thead><tbody>${logsHtml}</tbody></table></body></html>`;
           downloadFile(`${elnState.batchId}_lab_report.html`, reportHtml, 'text/html;charset=utf-8');
           log('EXPORT', `已生成可打印 ELN 分析报告 (${elnState.batchId}_lab_report.html)`, 'ok');
           showToast('已导出可打印 HTML/PDF 实验报告');
@@ -11373,6 +11716,43 @@
         _origUpdateNuclearUI();
         if (window.ChemLabELN) window.ChemLabELN.syncNuclearState();
       };
+
+      // ============================================================
+      // 17. DESKTOP WORKSTATION KEYBOARD SHORTCUTS (Accessibility)
+      // ============================================================
+      document.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
+        if (e.key === 'Escape') {
+          if (document.getElementById('elnSheet').classList.contains('open')) {
+            document.getElementById('closeElnBtn').click();
+          } else if (document.getElementById('flameModal').classList.contains('open')) {
+            document.getElementById('closeFlameBtn').click();
+          } else if (document.getElementById('reagentSheet').classList.contains('open')) {
+            document.getElementById('closeSheetBtn').click();
+          }
+          return;
+        }
+        if (e.shiftKey && (e.key === 'S' || e.key === 's')) {
+          e.preventDefault();
+          if (ChemLabELN.isInterlocked()) ChemLabELN.resetInterlock();
+          else ChemLabELN.tripEstop('键盘快捷键 Shift+S 触发急停');
+          return;
+        }
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === '1') goToPage(0);
+        else if (e.key === '2') goToPage(1);
+        else if (e.key === '3') goToPage(2);
+        else if (e.key === '4') goToPage(3);
+        else if (e.key === 'e' || e.key === 'E') {
+          const sheet = document.getElementById('elnSheet');
+          if (sheet.classList.contains('open')) document.getElementById('closeElnBtn').click();
+          else document.querySelector('[data-open-eln]')?.click();
+        } else if (e.key === 'p' || e.key === 'P') {
+          const btnMap = ['beakerThermoToggleBtn', 'appPlotToggleBtn', 'electroPlotToggleBtn', 'nucPlotToggleBtn'];
+          const b = document.getElementById(btnMap[currentPage]);
+          if (b) b.click();
+        }
+      });
     })();
   </script>
 </body>
