@@ -168,6 +168,7 @@
     #tempVal, #appTempDisp, #appPhDisp, #electroVoltDisp, #electroAmpDisp, #electroVoltTxt,
     #nucRodTxt, #nucTempTxt, #appVolDisp, .calc-v, .air-pct, .pt-z, .pt-state,
     #nucStat1Val, #nucStat2Val, #nucStat3Val, #nucStat4Val, #elCalcQ, #elCalcNe, #flameWaveBadge,
+    #hplcTimeDisp, #hplcPressDisp, #hplcRsDisp, #hplcAcnTxt, #hplcFlowTxt,
     .lab-ribbon, .eln-time, .eln-lot-table td, .plot-cursor-readout, .plot-ep-badge {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
@@ -182,13 +183,16 @@
     }
 
     /* ==================================================================
-       PAGER · four full-screen benches
+       PAGER · five full-screen benches (Beaker | Apparatus | Electro | Nuclear | HPLC)
        ================================================================== */
     .pager-viewport {
       position: fixed;
       inset: 0;
       width: 100%;
-      height: var(--app-h, 100%);
+      height: 100vh;
+      height: 100svh;
+      height: 100dvh;
+      height: var(--app-h, 100dvh);
       overflow: hidden;
       overscroll-behavior: none;
       background: var(--color-bg);
@@ -196,19 +200,20 @@
 
     .pager-track {
       display: flex;
-      width: 400%;
+      width: 500%;
       height: 100%;
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
     .pager-track.page-0 { transform: translateX(0%); }
-    .pager-track.page-1 { transform: translateX(-25%); }
-    .pager-track.page-2 { transform: translateX(-50%); }
-    .pager-track.page-3 { transform: translateX(-75%); }
+    .pager-track.page-1 { transform: translateX(-20%); }
+    .pager-track.page-2 { transform: translateX(-40%); }
+    .pager-track.page-3 { transform: translateX(-60%); }
+    .pager-track.page-4 { transform: translateX(-80%); }
 
-    .beaker-screen, .apparatus-screen, .electro-screen, .nuclear-screen {
+    .beaker-screen, .apparatus-screen, .electro-screen, .nuclear-screen, .hplc-screen {
       position: relative;
-      width: 25%;
+      width: 20%;
       height: 100%;
       background: var(--color-bg);
       color: var(--color-ink);
@@ -216,7 +221,7 @@
       flex-shrink: 0;
     }
 
-    #beakerCanvas, #apparatusCanvas, #electroCanvas, #nuclearCanvas {
+    #beakerCanvas, #apparatusCanvas, #electroCanvas, #nuclearCanvas, #hplcCanvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -224,7 +229,7 @@
       display: block;
       z-index: 1;
     }
-    #beakerCanvas, #apparatusCanvas, #nuclearCanvas { touch-action: none; }
+    #beakerCanvas, #apparatusCanvas, #nuclearCanvas, #hplcCanvas { touch-action: none; }
 
     .beaker-screen.shaking #beakerCanvas { animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
     .beaker-screen.exploding #beakerCanvas { animation: explodeShake 0.58s cubic-bezier(.36,.07,.19,.97) both; }
@@ -275,7 +280,7 @@
     }
     .page-switch-pill .ic { width: 14px; height: 14px; color: var(--color-ch-signal); }
     .page-switch-pill:active { background-color: var(--press); }
-    .page-switch-pill.to-apparatus, .page-switch-pill.to-electro, .page-switch-pill.to-nuclear {
+    .page-switch-pill.to-apparatus, .page-switch-pill.to-electro, .page-switch-pill.to-nuclear, .page-switch-pill.to-hplc {
       right: 0;
       border-right: none;
       border-radius: var(--radius-control) 0 0 var(--radius-control);
@@ -983,6 +988,8 @@
       padding-bottom: 1px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x;
       scrollbar-width: none;
     }
     .electro-pills::-webkit-scrollbar { display: none; }
@@ -1195,52 +1202,136 @@
     .flame-el-col { font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
 
     /* ==================================================================
-       RESPONSIVE · standard iPhones SE / mini / 12–16 / 16 Pro  ≤ 405 px
+       RESPONSIVE MATRIX · 10-YEAR iPHONE (2016–2026) & SAMSUNG GALAXY (2016–2026)
+       Covers:
+         - 280–344 px : Galaxy Z Fold Cover / iPhone SE 1st Gen (320×568)
+         - 360–374 px : Samsung Galaxy S7–S25 / A-Series / Z Flip (360×640–880)
+         - 375–405 px : iPhone SE 2/3, 12/13 mini, X–16, 16 Pro, Galaxy S20–S24
+         - 406–440 px : Samsung Ultra (412×915), iPhone Plus / Pro Max (428–440)
+         - 640–899 px : Galaxy Z Fold Inner Unfolded (673–717), Tablets
+         - 900+ px    : Desktop Workstation (1280 / 1440+)
+         - Short <=700px & Ultra-short <=600px / Landscape
        ================================================================== */
     @media (max-width: 405px) {
       .top-overlay, .electro-top {
         padding-left: max(6px, var(--safe-left));
         padding-right: max(6px, var(--safe-right));
+        gap: 5px;
+      }
+      .electro-dock {
+        left: max(6px, var(--safe-left));
+        right: max(6px, var(--safe-right));
+        bottom: calc(var(--safe-bottom) + 6px);
       }
       .top-bar, .electro-bar, .status-group, .action-group { gap: 3px; }
-      .ctrl-btn, .temp-pill, #electroAmpPill, #nucStatusPill {
-        height: 39px;
-        min-height: 39px;
+      .ctrl-btn, .temp-pill, #electroAmpPill, #nucStatusPill, #hplcStatusPill {
+        height: 38px;
+        min-height: 38px;
         padding: 0 6.5px;
-        font-size: 13.2px;
+        font-size: 13px;
       }
-      .ctrl-btn.icon-only { width: 36px; min-width: 36px; padding: 0; }
+      .ctrl-btn.icon-only { width: 35px; min-width: 35px; padding: 0; }
       .electro-bar .ctrl-btn .ic { display: none; }
-      #electroVoltDisp, #electroAmpDisp { font-size: 14.5px; }
-      #nucStatusTxt { font-size: 13.2px; }
+      #electroVoltDisp, #electroAmpDisp { font-size: 14px; }
+      #nucStatusTxt { font-size: 12.8px; }
       .flame-act-btn { font-size: 12.5px; padding: 0 4px; gap: 3px; }
       .flame-act-btn .ic { display: none; }
-    }
-    @media (max-width: 380px) {
-      .ctrl-btn, .temp-pill, #electroAmpPill, #nucStatusPill { padding: 0 5.5px; font-size: 12.8px; }
-      .ctrl-btn.icon-only { width: 34px; min-width: 34px; }
+      .lab-ref-cond { display: none; }
+      .lab-ribbon { padding: 2px 5px; }
+      .page-switch-pill { min-width: 24px; padding: 9px 4px; font-size: 12px; }
     }
 
-    /* Plus / Pro Max  ≥ 414 px : generous HIG touch targets & larger type */
-    @media (min-width: 414px) {
-      .ctrl-btn, .temp-pill { height: 42px; min-height: 42px; font-size: 14.5px; }
-      .ctrl-btn.icon-only { width: 42px; min-width: 42px; }
+    /* Samsung Galaxy S7–S25 (360 px) & iPhone mini/SE (375 px) */
+    @media (max-width: 374px) {
+      .top-overlay, .electro-top {
+        padding-left: max(5px, var(--safe-left));
+        padding-right: max(5px, var(--safe-right));
+        gap: 4px;
+      }
+      .ctrl-btn, .temp-pill, #electroAmpPill, #nucStatusPill, #hplcStatusPill {
+        height: 36px;
+        min-height: 36px;
+        padding: 0 5px;
+        font-size: 12.3px;
+        gap: 2.5px;
+      }
+      .ctrl-btn.icon-only { width: 32px; min-width: 32px; }
+      .ctrl-btn.icon-only .ic { width: 16px; height: 16px; }
+      .temp-pill .ic { width: 14px; height: 14px; }
+      .temp-pill .unit { font-size: 10.5px; }
+      .lab-method-id { font-size: 10px; }
+      .run-state-badge { font-size: 9.8px; padding: 1px 4px; }
+      .ribbon-btn { font-size: 10px; padding: 0 5px; height: 19px; }
+      .electro-lbl { min-width: 42px; font-size: 11.8px; }
+      .e-pill { height: 32px; min-height: 32px; padding: 0 8px; font-size: 12.2px; }
+      .slider-val { min-width: 46px; font-size: 12.8px; }
+      .coil-tab { height: 38px; min-height: 38px; padding: 0 10px; font-size: 13px; }
+    }
+
+    /* Ultra-narrow: iPhone SE 1st Gen (320×568) & Samsung Galaxy Z Fold Cover (280–344 px) */
+    @media (max-width: 344px) {
+      .top-bar, .electro-bar, .status-group, .action-group { gap: 2px; }
+      .ctrl-btn, .temp-pill, #electroAmpPill, #nucStatusPill, #hplcStatusPill {
+        height: 34px;
+        min-height: 34px;
+        padding: 0 4px;
+        font-size: 11.5px;
+      }
+      .ctrl-btn.icon-only { width: 29px; min-width: 29px; }
+      .ctrl-btn.icon-only .ic { width: 15px; height: 15px; }
+      .top-bar .ctrl-btn .ic:not(.ctrl-btn.icon-only .ic) { display: none; }
+      .temp-pill .ic.ic-s { display: none; }
+      .lab-method-id { display: none; }
+      .electro-dock { padding: 5px 6px; gap: 4px; }
+      .electro-lbl { min-width: 36px; font-size: 11px; }
+      .e-pill { height: 30px; min-height: 30px; padding: 0 7px; font-size: 11.5px; }
+      .peak-table th, .peak-table td { padding: 2px 3px; font-size: 9.5px; }
+    }
+
+    /* Large phones: Samsung S22–S25 Ultra (412 px) & iPhone Plus / Pro Max (414–440 px) */
+    @media (min-width: 412px) {
+      .ctrl-btn, .temp-pill { height: 42px; min-height: 42px; font-size: 14.2px; }
+      .ctrl-btn.icon-only { width: 41px; min-width: 41px; }
       .top-bar, .electro-bar, .status-group, .action-group { gap: 5px; }
+      .e-pill { height: 36px; min-height: 36px; }
     }
 
-    /* Short screens (SE / mini height ≤ 700 px): keep larger legible text while preserving canvas space */
+    /* Samsung Galaxy Z Fold Unfolded (640–899 px) & Compact Tablets */
+    @media (min-width: 640px) and (max-width: 899px) {
+      .top-overlay, .electro-top, .electro-dock {
+        max-width: 660px;
+        margin: 0 auto;
+      }
+      .plot-canvas-wrap { height: 142px; }
+    }
+
+    /* Short screens: iPhone SE 2/3 (667 px), Galaxy S7–S9 (640 px), split-screen */
     @media (max-height: 700px) {
+      .top-overlay, .electro-top { gap: 4px; padding-top: calc(var(--safe-top) + 4px); }
       .electro-calc-card { grid-template-columns: repeat(4, 1fr); padding: 5px 0; gap: 4px 0; }
-      .calc-cell { padding: 0 6px; }
+      .calc-cell { padding: 0 5px; }
       .calc-cell:not(:first-child) { border-left: 1px solid var(--hair); }
-      .calc-k { font-size: 10px; }
-      .calc-v { font-size: 12.5px; }
-      #nucStat4Val { font-size: 12.5px; }
-      .electro-eq-card { padding: 5px 8px; font-size: 12.5px; }
-      .electro-eq-val { font-size: 13.5px; }
+      .calc-k { font-size: 9.5px; }
+      .calc-v { font-size: 12px; }
+      #nucStat4Val { font-size: 12px; }
+      .electro-eq-card { padding: 5px 8px; font-size: 12px; }
+      .electro-eq-val { font-size: 13px; }
       .eq-hint { display: none; }
-      .electro-dock { padding: 6px 8px; gap: 4px; }
-      .e-pill { height: 31px; min-height: 31px; font-size: 12.5px; padding: 0 9px; }
+      .electro-dock { padding: 5px 7px; gap: 4px; bottom: calc(var(--safe-bottom) + 5px); }
+      .e-pill { height: 30px; min-height: 30px; font-size: 12px; padding: 0 8px; }
+      .plot-canvas-wrap { height: 96px; }
+    }
+
+    /* Ultra-short screens: iPhone SE 1st Gen (568 px) & Phone Landscape */
+    @media (max-height: 600px) {
+      .lab-ribbon { min-height: 20px; padding: 1px 5px; }
+      .ctrl-btn, .temp-pill { height: 33px; min-height: 33px; }
+      .ctrl-btn.icon-only { width: 33px; min-width: 33px; }
+      .electro-eq-card { padding: 4px 7px; }
+      .electro-dock { padding: 4px 6px; gap: 3px; }
+      .e-pill { height: 27px; min-height: 27px; font-size: 11.5px; padding: 0 7px; }
+      .plot-canvas-wrap { height: 78px; }
+      .peak-table { display: none !important; }
     }
 
     /* ==================================================================
@@ -1630,6 +1721,46 @@
     .eln-action-btn.danger { border-color: var(--color-interlock); color: var(--color-interlock); background: var(--alert-tint); }
     .eln-action-btn.active { border-color: var(--color-ch-deriv); background: var(--deriv-tint); color: var(--color-ch-deriv); }
 
+    /* HPLC Step-Walkthrough & Peak Table Compact Styles */
+    .hplc-step-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .hplc-step-bar.active { display: flex; }
+    .hplc-step-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .hplc-sdot {
+      width: 14px;
+      height: 4px;
+      border-radius: 1px;
+      background: var(--color-well);
+      border: 1px solid var(--color-rule);
+    }
+    .hplc-sdot.done { background: var(--color-ch-signal); border-color: var(--color-ch-signal); }
+    .hplc-sdot.cur { background: var(--color-ch-deriv); border-color: var(--color-ink); }
+    .hplc-rs-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-instrument);
+      border: 1px solid var(--color-status-ok);
+      background: var(--ok-tint);
+      color: var(--color-status-ok);
+      white-space: nowrap;
+    }
+    .hplc-rs-chip.fail {
+      border-color: var(--color-interlock);
+      border-style: dashed;
+      background: var(--alert-tint);
+      color: var(--color-interlock);
+    }
+
     /* Desktop workstation comfort (1280px / 1440px): centered readable HUD width, zero overflow */
     @media (min-width: 900px) {
       .top-overlay, .electro-top {
@@ -1641,10 +1772,6 @@
         margin: 0 auto;
       }
       .plot-canvas-wrap { height: 158px; }
-    }
-    @media (max-width: 405px) {
-      .lab-ref-cond { display: none; }
-      .lab-ribbon { padding: 2px 5px; }
     }
   </style>
 </head>
@@ -1726,7 +1853,7 @@
 
       <!-- Chemical Equation Floating Banner -->
       <div class="equation-card empty-state" id="equationCard">
-        <div class="eq-empty" id="eqEmpty">点击右上角「添加」做实验 · <b>往左滑依次进入：器材台 → 电解池 → 核物理 ←</b></div>
+        <div class="eq-empty" id="eqEmpty">点击右上角「添加」做实验 · <b>往左滑依次进入：器材台 → 电解池 → 核物理 → 色谱 ←</b></div>
         <div id="eqContent" style="display:none;">
           <div class="eq-top-row">
             <span class="eq-badge" id="eqBadge">化学反应</span>
@@ -1997,9 +2124,10 @@
         </div>
       </div>
 
-      <!-- PAGE 3: SWIPE-LEFT NUCLEAR PHYSICS CHAMBER (核物理实验舱) -->
+      <!-- PAGE 4: SWIPE-LEFT NUCLEAR PHYSICS CHAMBER (核物理实验舱) -->
       <div class="nuclear-screen" id="nuclearScreen">
         <button class="page-switch-pill to-beaker" id="nucToElectroBtn" title="往右滑返回电解池">电解池<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button>
+        <button class="page-switch-pill to-hplc" id="toHplcBtn" title="继续往左滑进入液相色谱工作站"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>色谱</button>
         <canvas id="nuclearCanvas"></canvas>
 
         <div class="electro-top">
@@ -2088,6 +2216,106 @@
               <button class="e-pill" data-shield="paper"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg>纸张 (挡α)</button>
               <button class="e-pill" data-shield="al"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>铝板 (挡αβ)</button>
               <button class="e-pill" data-shield="pb"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12"/><path d="M3 12h18M9 6v6M15 12v6"/></svg>铅板 (挡αβγ)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 5: SWIPE-LEFT HPLC CHROMATOGRAPHY WORKSTATION (反相 C18 液相色谱工作站) -->
+      <div class="hplc-screen" id="hplcScreen">
+        <button class="page-switch-pill to-beaker" id="hplcToNucBtn" title="往右滑返回核物理实验舱">核物理<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button>
+        <canvas id="hplcCanvas"></canvas>
+
+        <div class="electro-top">
+          <div class="lab-ribbon" data-bench="hplc">
+            <div class="lab-ribbon-left">
+              <span class="lab-method-id">MTH-HPLC-05</span>
+              <span class="run-state-badge" id="hplcStateBadge" data-state="standby">● STANDBY</span>
+              <span class="lab-ref-cond">UV 254 nm · C18 · 25.0°C</span>
+            </div>
+            <div class="lab-ribbon-right">
+              <button class="ribbon-btn" id="hplcModeToggleBtn" title="切换「实时实验台」与「5步原理动画」">原理演示</button>
+              <button class="ribbon-btn" data-open-eln="log" title="打开实验记录本 ELN">ELN</button>
+              <button class="ribbon-btn estop" data-estop-btn title="安全互锁急停 (E-STOP)">✕ 急停</button>
+            </div>
+          </div>
+          <div class="interlock-banner" id="hplcInterlockBanner" role="alert">
+            <span class="interlock-text"></span>
+            <button class="interlock-reset-btn" data-interlock-reset>复位</button>
+          </div>
+
+          <div class="electro-bar">
+            <span class="temp-pill" id="hplcStatusPill"><span id="hplcTimeDisp">0.00</span><span class="unit">min</span><span class="sep">·</span><span id="hplcPressDisp">11.2</span><span class="unit">MPa</span></span>
+            <div class="action-group">
+              <button class="ctrl-btn" id="hplcPeakToggleBtn" title="展开/收起色谱峰积分表">峰表</button>
+              <button class="ctrl-btn danger" id="hplcResetBtn">重置</button>
+              <button class="ctrl-btn primary" id="hplcRunBtn">▶ 进样</button>
+            </div>
+          </div>
+
+          <div class="electro-eq-card" id="hplcInfoCard">
+            <div class="electro-eq-row">
+              <span class="electro-eq-tag" id="hplcTitleTag">反相 C18 液相色谱</span>
+              <span class="hplc-rs-chip" id="hplcRsDisp">R_s = 2.68 · 达标</span>
+            </div>
+            <div class="eq-hint" id="hplcHintDisp">点「▶ 进样」观察分子色带穿过 C18 柱并实时出峰；点右上「原理演示」看 5 步拆解与整数心算。</div>
+            <table class="peak-table" id="hplcPeakTable" aria-label="HPLC 色谱峰积分表">
+              <thead>
+                <tr><th>峰</th><th>组分</th><th>t_R(m)</th><th>k</th><th>R_s</th><th>面积%</th></tr>
+              </thead>
+              <tbody id="hplcPeakBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="electro-dock" id="hplcDock">
+          <!-- Lab Controls (Experiment Mode) -->
+          <div id="hplcLabCtrls" style="display:flex;flex-direction:column;gap:6px;">
+            <div class="electro-row">
+              <span class="electro-lbl">样品</span>
+              <div class="electro-pills" id="hplcPresetPills">
+                <button class="e-pill active" data-hpreset="pharma">药物三组分</button>
+                <button class="e-pill" data-hpreset="dye">标准三色素</button>
+                <button class="e-pill" data-hpreset="close">难分异构体</button>
+                <button class="e-pill" data-hpreset="int">整数心算(t₀=2)</button>
+              </div>
+            </div>
+            <div class="electro-row">
+              <span class="electro-lbl">柱长 L</span>
+              <div class="electro-pills" id="hplcLenPills">
+                <button class="e-pill" data-hlen="100">100 mm</button>
+                <button class="e-pill active" data-hlen="150">150 mm</button>
+                <button class="e-pill" data-hlen="250">250 mm</button>
+              </div>
+            </div>
+            <div class="electro-row">
+              <span class="electro-lbl">乙腈ACN</span>
+              <input type="range" class="e-slider" id="hplcAcnSlider" min="30" max="80" step="5" value="50" />
+              <span class="slider-val" id="hplcAcnTxt">50%</span>
+            </div>
+            <div class="electro-row">
+              <span class="electro-lbl">流速 F</span>
+              <input type="range" class="e-slider" id="hplcFlowSlider" min="0.5" max="2.0" step="0.1" value="1.0" />
+              <span class="slider-val" id="hplcFlowTxt">1.0mL</span>
+            </div>
+          </div>
+
+          <!-- 5-Step Guided Walkthrough Controls (Principle Demo Mode) -->
+          <div id="hplcStepCtrls" style="display:none;flex-direction:column;gap:6px;">
+            <div class="hplc-step-bar active">
+              <span style="font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--color-ink);" id="hplcStepCounter">步骤 1 / 5 · 混合进样</span>
+              <div class="hplc-step-dots" id="hplcStepDots">
+                <span class="hplc-sdot cur"></span><span class="hplc-sdot"></span><span class="hplc-sdot"></span><span class="hplc-sdot"></span><span class="hplc-sdot"></span>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--color-ink-secondary);line-height:1.45;" id="hplcStepText"></div>
+            <div class="electro-row">
+              <div class="electro-pills" style="justify-content:space-between;width:100%;">
+                <button class="e-pill" id="hplcStepPrevBtn">← 上一步</button>
+                <button class="e-pill active" id="hplcStepNextBtn">下一步 →</button>
+                <button class="e-pill" id="hplcStepReplayBtn">重播</button>
+                <button class="e-pill" id="hplcMathBtn">整数心算</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2218,7 +2446,7 @@
         </div>
         <div style="font-size:12px; color:var(--color-ink-secondary); line-height:1.5;">
           导出文件自动携带方法版本号、批次号、环境基准（25.0 °C / 101.325 kPa）、电极斜率、空白扣除状态、滴定峰表与完整试剂 Lot 列表。<br>
-          <span style="font-family:var(--font-mono); font-size:11px; color:var(--color-ink-muted);">桌面快捷键：1–4 切工位 · P 开关曲线 · E 开关 ELN · Shift+S 急停 · Esc 关闭抽屉</span>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--color-ink-muted);">桌面快捷键：1–5 切工位 · P 开关曲线/峰表 · E 开关 ELN · Shift+S 急停 · Esc 关闭抽屉</span>
         </div>
       </div>
     </div>
@@ -3376,7 +3604,11 @@
       }
 
       window.addEventListener('resize', syncAppViewport);
-      window.addEventListener('orientationchange', () => setTimeout(syncAppViewport, 120));
+      window.addEventListener('orientationchange', () => {
+        setTimeout(syncAppViewport, 120);
+        setTimeout(syncAppViewport, 340);
+      });
+      window.addEventListener('pageshow', () => setTimeout(syncAppViewport, 80));
       if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', syncAppViewport);
         window.visualViewport.addEventListener('scroll', () => {
@@ -8393,18 +8625,19 @@
       requestAnimationFrame(step);
 
       // ============================================================
-      // 13. 4-PAGE HORIZONTAL PAGER (0: Beaker | 1: Apparatus | 2: Electro | 3: Nuclear)
+      // 13. 5-PAGE HORIZONTAL PAGER (0: Beaker | 1: Apparatus | 2: Electro | 3: Nuclear | 4: HPLC)
       // ============================================================
       const pagerTrack = document.getElementById('pagerTrack');
       let currentPage = 0;
 
       function goToPage(idx) {
-        currentPage = Math.max(0, Math.min(3, idx));
-        pagerTrack.classList.remove('page-0', 'page-1', 'page-2', 'page-3');
+        currentPage = Math.max(0, Math.min(4, idx));
+        pagerTrack.classList.remove('page-0', 'page-1', 'page-2', 'page-3', 'page-4');
         pagerTrack.classList.add(`page-${currentPage}`);
         if (currentPage === 1) resizeAppCanvas();
         if (currentPage === 2) resizeElectroCanvas();
         if (currentPage === 3) resizeNuclearCanvas();
+        if (currentPage === 4 && window.HplcWorkstation) window.HplcWorkstation.resize();
       }
 
       document.getElementById('toApparatusBtn').addEventListener('click', () => goToPage(1));
@@ -8413,11 +8646,13 @@
       document.getElementById('toBeakerBtn').addEventListener('click', () => goToPage(1));
       document.getElementById('toNuclearBtn').addEventListener('click', () => goToPage(3));
       document.getElementById('nucToElectroBtn').addEventListener('click', () => goToPage(2));
+      document.getElementById('toHplcBtn').addEventListener('click', () => goToPage(4));
+      document.getElementById('hplcToNucBtn').addEventListener('click', () => goToPage(3));
 
-      // Horizontal swipe gesture across all 4 pages
+      // Horizontal swipe gesture across all 5 pages (never fights pill scroll or canvas cursor)
       let pageSwipeStart = null;
       document.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('.sheet') || e.target.closest('.electro-dock') || e.target.closest('.eln-sheet') || e.target.closest('.titration-plot-card') || e.target.closest('input')) return;
+        if (e.target.closest('.sheet') || e.target.closest('.electro-dock') || e.target.closest('.eln-sheet') || e.target.closest('.titration-plot-card') || e.target.closest('.electro-pills') || e.target.closest('input')) return;
         pageSwipeStart = { x: e.clientX, y: e.clientY };
       }, { passive: true });
 
@@ -8427,7 +8662,7 @@
         const dy = e.clientY - pageSwipeStart.y;
         const isHorizontal = Math.abs(dx) > 72 && Math.abs(dx) > Math.abs(dy) * 1.6;
         if (isHorizontal) {
-          if (dx < -72 && currentPage < 3) {
+          if (dx < -72 && currentPage < 4) {
             if (currentPage === 0) {
               if (!state.match.dragging && (pageSwipeStart.y < H * 0.55 || pageSwipeStart.x > W - 70)) goToPage(1);
             } else {
@@ -11276,6 +11511,7 @@
           HCl:    { cas: '7647-01-0', lot: 'LOT-A2610-12', exp: '2027-04-20' },
           CH3COOH:{ cas: '64-19-7',   lot: 'LOT-A2612-06', exp: '2027-10-15' },
           Na2CO3: { cas: '497-19-8',  lot: 'LOT-B2612-09', exp: '2028-02-28' },
+          ACN:    { cas: '75-05-8',   lot: 'LOT-H2612-05', exp: '2028-03-15' },
           H2SO4:  { cas: '7664-93-9', lot: 'LOT-A2611-09', exp: '2027-08-01' },
           HNO3:   { cas: '7697-37-2', lot: 'LOT-A2609-18', exp: '2027-03-31' },
           CuSO4:  { cas: '7758-98-7', lot: 'LOT-S2612-03', exp: '2028-01-15' },
@@ -11373,7 +11609,8 @@
             document.getElementById('beakerInterlockBanner'),
             document.getElementById('appInterlockBanner'),
             document.getElementById('electroInterlockBanner'),
-            document.getElementById('nucInterlockBanner')
+            document.getElementById('nucInterlockBanner'),
+            document.getElementById('hplcInterlockBanner')
           ];
           const estopBtns = document.querySelectorAll('[data-estop-btn]');
           estopBtns.forEach(b => b.classList.toggle('tripped', elnState.interlocked));
@@ -11488,6 +11725,15 @@
           setBadge('nucStateBadge', 'standby');
         }
 
+        function syncHplcState(running = false, rsFail = false) {
+          if (elnState.interlocked) return setBadge('hplcStateBadge', 'interlock');
+          if (elnState.sensorFault) return setBadge('hplcStateBadge', 'sensor-fault');
+          if (elnState.calStatus === 'calibrating') return setBadge('hplcStateBadge', 'calibrating');
+          if (rsFail || elnState.calStatus === 'expired') return setBadge('hplcStateBadge', 'out-of-spec');
+          if (running) return setBadge('hplcStateBadge', 'acquiring');
+          setBadge('hplcStateBadge', 'standby');
+        }
+
         function syncAllStates() {
           updateInterlockBanners();
           syncBeakerState();
@@ -11497,6 +11743,7 @@
           );
           syncElectroState();
           syncNuclearState();
+          if (window.HplcWorkstation) window.HplcWorkstation.syncBadge();
           renderELN();
         }
 
@@ -11517,7 +11764,8 @@
           nucState.rodDepth = 1.0;
           const rodSlider = document.getElementById('nucRodSlider');
           if (rodSlider) { rodSlider.value = '100'; document.getElementById('nucRodTxt').textContent = '插入100%'; }
-          log('INTERLOCK', `E-STOP 急停触发：${reason}（已切断加热、酒精灯、滴定阀 V-01、直流电源并全插控制棒）`, 'alarm');
+          if (window.HplcWorkstation) window.HplcWorkstation.emergencyStop();
+          log('INTERLOCK', `E-STOP 急停触发：${reason}（已切断加热、酒精灯、滴定阀 V-01、直流电源、HPLC 高压泵并全插控制棒）`, 'alarm');
           updateAppUI();
           updateElectroUI();
           updateTempUI();
@@ -11645,6 +11893,7 @@
             titrationPoints: TitrationPlot.getPoints(),
             titrationPeaks: TitrationPlot.getPeaks(),
             calorimetry: window.BeakerThermogram ? window.BeakerThermogram.getSummary() : null,
+            hplc: window.HplcWorkstation ? window.HplcWorkstation.getSummary() : null,
             auditTrail: elnState.logs
           };
           downloadFile(`${elnState.batchId}_eln_record.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
@@ -11702,6 +11951,7 @@
           syncApparatusState,
           syncElectroState,
           syncNuclearState,
+          syncHplcState,
           syncAllStates,
           tripEstop,
           resetInterlock,
@@ -11743,16 +11993,542 @@
         else if (e.key === '2') goToPage(1);
         else if (e.key === '3') goToPage(2);
         else if (e.key === '4') goToPage(3);
+        else if (e.key === '5') goToPage(4);
         else if (e.key === 'e' || e.key === 'E') {
           const sheet = document.getElementById('elnSheet');
           if (sheet.classList.contains('open')) document.getElementById('closeElnBtn').click();
           else document.querySelector('[data-open-eln]')?.click();
         } else if (e.key === 'p' || e.key === 'P') {
-          const btnMap = ['beakerThermoToggleBtn', 'appPlotToggleBtn', 'electroPlotToggleBtn', 'nucPlotToggleBtn'];
+          const btnMap = ['beakerThermoToggleBtn', 'appPlotToggleBtn', 'electroPlotToggleBtn', 'nucPlotToggleBtn', 'hplcPeakToggleBtn'];
           const b = document.getElementById(btnMap[currentPage]);
           if (b) b.click();
         }
       });
+
+      // ============================================================
+      // 18. PAGE 5: HPLC CHROMATOGRAPHY WORKSTATION (反相 C18 色谱)
+      // ============================================================
+      const HplcWorkstation = (() => {
+        const screenEl = document.getElementById('hplcScreen');
+        const canvas = document.getElementById('hplcCanvas');
+        const ctx = canvas.getContext('2d');
+        const timeDisp = document.getElementById('hplcTimeDisp');
+        const pressDisp = document.getElementById('hplcPressDisp');
+        const rsDisp = document.getElementById('hplcRsDisp');
+        const titleTag = document.getElementById('hplcTitleTag');
+        const hintDisp = document.getElementById('hplcHintDisp');
+        const peakTable = document.getElementById('hplcPeakTable');
+        const peakBody = document.getElementById('hplcPeakBody');
+        const runBtn = document.getElementById('hplcRunBtn');
+        const resetBtn = document.getElementById('hplcResetBtn');
+        const peakToggleBtn = document.getElementById('hplcPeakToggleBtn');
+        const modeToggleBtn = document.getElementById('hplcModeToggleBtn');
+        const labCtrls = document.getElementById('hplcLabCtrls');
+        const stepCtrls = document.getElementById('hplcStepCtrls');
+        const acnSlider = document.getElementById('hplcAcnSlider');
+        const flowSlider = document.getElementById('hplcFlowSlider');
+        const acnTxt = document.getElementById('hplcAcnTxt');
+        const flowTxt = document.getElementById('hplcFlowTxt');
+        const stepCounter = document.getElementById('hplcStepCounter');
+        const stepText = document.getElementById('hplcStepText');
+        const stepDots = document.querySelectorAll('#hplcStepDots .hplc-sdot');
+
+        const PRESETS = {
+          pharma: [
+            { id: 'A', name: '咖啡因',   k50: 1.1, S: 2.8, area: 25, col: '#0f5c8a', shape: 'circle' },
+            { id: 'B', name: '阿司匹林', k50: 2.3, S: 3.3, area: 45, col: '#8a4b08', shape: 'tri' },
+            { id: 'C', name: '苯甲酸',   k50: 4.2, S: 3.9, area: 30, col: '#3f6212', shape: 'sq' }
+          ],
+          dye: [
+            { id: 'A', name: '亮蓝',   k50: 0.9, S: 2.5, area: 20, col: '#0f5c8a', shape: 'circle' },
+            { id: 'B', name: '柠檬黄', k50: 2.0, S: 3.0, area: 50, col: '#8a4b08', shape: 'tri' },
+            { id: 'C', name: '苏丹红', k50: 4.5, S: 4.1, area: 30, col: '#3f6212', shape: 'sq' }
+          ],
+          close: [
+            { id: 'A', name: '邻苯二酚', k50: 1.85, S: 3.1, area: 35, col: '#0f5c8a', shape: 'circle' },
+            { id: 'B', name: '间苯二酚', k50: 2.15, S: 3.2, area: 35, col: '#8a4b08', shape: 'tri' },
+            { id: 'C', name: '对苯二酚', k50: 3.60, S: 3.6, area: 30, col: '#3f6212', shape: 'sq' }
+          ],
+          int: [
+            { id: 'A', name: '标样 A', k50: 1.0, S: 2.6, area: 20, col: '#0f5c8a', shape: 'circle' },
+            { id: 'B', name: '标样 B', k50: 2.0, S: 3.0, area: 50, col: '#8a4b08', shape: 'tri' },
+            { id: 'C', name: '标样 C', k50: 4.0, S: 3.6, area: 30, col: '#3f6212', shape: 'sq' }
+          ]
+        };
+
+        const DEMO_STEPS = [
+          { label: '步骤 1/5 · 混合进样', t: 0.5, text: '高压泵稳定输送流动相（水+乙腈），进样阀把混合的 A、B、C 分子同时送入 C18 色谱柱入口。' },
+          { label: '步骤 2/5 · 分配平衡', t: 3.2, text: 'C18 固定相微球“拉住”疏水分子：极性强的 A 几乎不停留，疏水强的 C 频频吸附停顿。' },
+          { label: '步骤 3/5 · 柱内色带分离', t: 6.4, text: '速度差在柱内不断累积，原本混在一起的样品拉开形成三条独立色带，A 已率先冲向出口！' },
+          { label: '步骤 4/5 · UV 254 nm 依次出峰', t: 9.2, text: 'A、B 依次流过紫外检测池吸收 254 nm 光束，电脑按时间先后画出高斯峰（横轴 t_R 定性）。' },
+          { label: '步骤 5/5 · 全谱完成与面积定量', t: 12.0, text: '三组分完全基线分离！心算：t₀=2 min，t_R=4/6/10 min → k=(t_R-t₀)/t₀=1, 2, 4；峰面积 20:50:30 = 20%/50%/30%。' }
+        ];
+
+        const hState = {
+          mode: 'lab',        // 'lab' | 'demo'
+          stepIdx: 0,
+          showMath: false,
+          showPeaks: false,
+          preset: 'pharma',
+          acn: 50,
+          flow: 1.0,
+          colLen: 150,
+          running: false,
+          t: 0,
+          animT: 0.5,
+          cursorT: null,
+          w: window.innerWidth,
+          h: window.innerHeight
+        };
+
+        function gauss(x, mu, sigma, amp) {
+          const z = (x - mu) / sigma;
+          return amp * Math.exp(-0.5 * z * z);
+        }
+
+        function resize() {
+          const vp = getViewportWH();
+          hState.w = vp.w;
+          hState.h = vp.h;
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          canvas.width = Math.round(hState.w * dpr);
+          canvas.height = Math.round(hState.h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        viewportResizeHooks.push(resize);
+        resize();
+
+        function computeModel() {
+          const isDemoOrInt = hState.mode === 'demo' || hState.preset === 'int';
+          const src = isDemoOrInt ? PRESETS.int : PRESETS[hState.preset];
+          const t0 = isDemoOrInt && hState.mode === 'demo'
+            ? 2.00
+            : (hState.preset === 'int' ? 2.00 * (hState.colLen / 150) / hState.flow : 1.50 * (hState.colLen / 150) / hState.flow);
+          const flowPenalty = 1 + 0.35 * Math.pow(hState.flow - 1.0, 2);
+          const N = Math.round(9000 * (hState.colLen / 150) / flowPenalty);
+          const visc = 1.0 + 0.18 * (1 - Math.abs(hState.acn - 35) / 50);
+          const pressure = 11.2 * (hState.colLen / 150) * hState.flow * visc;
+          const dPhi = (hState.mode === 'demo') ? 0 : (hState.acn - 50) / 100;
+
+          const peaks = src.map(p => {
+            const k = Math.max(0.18, p.k50 * Math.pow(10, -p.S * dPhi));
+            const tr = t0 * (1 + k);
+            const sigma = Math.max(0.12, tr / Math.sqrt(N));
+            const amp = (p.area * 2.15) / (sigma * Math.sqrt(2 * Math.PI)) * 0.25;
+            return { ...p, k, tr, sigma, amp, rs: null };
+          });
+          let minRs = Infinity;
+          for (let i = 1; i < peaks.length; i++) {
+            const rs = (peaks[i].tr - peaks[i - 1].tr) / (2 * (peaks[i - 1].sigma + peaks[i].sigma));
+            peaks[i].rs = rs;
+            if (rs < minRs) minRs = rs;
+          }
+          return { t0, N, pressure, peaks, minRs };
+        }
+
+        function syncBadge() {
+          const m = computeModel();
+          if (window.ChemLabELN) window.ChemLabELN.syncHplcState(hState.running, m.minRs < 1.50);
+        }
+
+        function updateUI() {
+          const m = computeModel();
+          const fault = window.ChemLabELN && window.ChemLabELN.getSensorFault();
+          const curT = hState.mode === 'demo' ? hState.animT : hState.t;
+          timeDisp.textContent = fault ? '--.--' : curT.toFixed(2);
+          pressDisp.textContent = fault ? '--.-' : m.pressure.toFixed(1);
+          acnTxt.textContent = `${hState.acn}%`;
+          flowTxt.textContent = `${hState.flow.toFixed(1)}mL`;
+
+          const pass = m.minRs >= 1.50;
+          rsDisp.className = 'hplc-rs-chip' + (pass ? '' : ' fail');
+          rsDisp.textContent = pass ? `R_s = ${m.minRs.toFixed(2)} · 达标` : `R_s = ${m.minRs.toFixed(2)} · 重叠!`;
+
+          runBtn.textContent = hState.running ? '■ 暂停' : (hState.t >= 11.9 ? '▶ 重进样' : '▶ 进样');
+          runBtn.classList.toggle('danger', hState.running);
+          runBtn.classList.toggle('primary', !hState.running);
+          modeToggleBtn.classList.toggle('active', hState.mode === 'demo');
+          modeToggleBtn.textContent = hState.mode === 'demo' ? '返回实验' : '原理演示';
+          peakToggleBtn.classList.toggle('sensor-on', hState.showPeaks);
+
+          labCtrls.style.display = hState.mode === 'lab' ? 'flex' : 'none';
+          stepCtrls.style.display = hState.mode === 'demo' ? 'flex' : 'none';
+
+          if (hState.mode === 'demo') {
+            const st = DEMO_STEPS[hState.stepIdx];
+            titleTag.textContent = hState.showMath ? '整数心算示例 (t₀ = 2 min)' : st.label;
+            stepCounter.textContent = st.label;
+            stepText.textContent = hState.showMath
+              ? 'k=(t_R-t₀)/t₀：A=(4-2)/2=1，B=(6-2)/2=2，C=(10-2)/2=4；α(B/A)=2/1=2.00；面积 20+50+30=100 → 20%/50%/30%。'
+              : st.text;
+            hintDisp.textContent = stepText.textContent;
+            stepDots.forEach((d, i) => {
+              d.className = 'hplc-sdot' + (i < hState.stepIdx ? ' done' : (i === hState.stepIdx ? ' cur' : ''));
+            });
+            document.getElementById('hplcStepPrevBtn').disabled = hState.stepIdx === 0;
+            document.getElementById('hplcStepNextBtn').disabled = hState.stepIdx === DEMO_STEPS.length - 1;
+          } else {
+            titleTag.textContent = `C18 ${hState.colLen}mm · ${hState.acn}% ACN · N≈${m.N.toLocaleString()}`;
+            hintDisp.textContent = pass
+              ? `基线分离达标 (t₀=${m.t0.toFixed(2)} min)：点/滑谱图可查游标，调高 ACN% 加速出峰或切「难分异构体」观察峰重叠。`
+              : `▲ 分离度不足 (R_s=${m.minRs.toFixed(2)} < 1.50)：相邻峰已重叠！请调低乙腈 ACN% 或加长柱长至 250 mm。`;
+          }
+
+          peakTable.classList.toggle('has-peaks', hState.showPeaks);
+          if (hState.showPeaks) {
+            peakBody.innerHTML = m.peaks.map(p =>
+              `<tr><td style="color:${p.col};font-weight:700;">${p.id}</td><td>${p.name}</td><td>${p.tr.toFixed(2)}</td><td>${p.k.toFixed(2)}</td><td>${p.rs === null ? '—' : p.rs.toFixed(2)}</td><td>${p.area}%</td></tr>`
+            ).join('');
+          }
+          syncBadge();
+        }
+
+        function draw(now) {
+          if (currentPage !== 4) return;
+          const m = computeModel();
+          const Wp = hState.w, Hp = hState.h;
+          ctx.clearRect(0, 0, Wp, Hp);
+
+          const bounds = getPageSafeBounds(screenEl, 0.25, 195);
+          const safeTop = bounds.top;
+          const safeH = Math.max(135, bounds.bot - bounds.top);
+          const padL = Math.max(36, Wp > 700 ? (Wp - 760) * 0.5 + 40 : 38);
+          const padR = Math.max(16, Wp > 700 ? (Wp - 760) * 0.5 + 18 : 16);
+          const plotW = Math.max(180, Wp - padL - padR);
+
+          // 1. Animated HPLC Column & Hardware Flow Strip (top ~30% of safe zone)
+          const compact = safeH < 210;
+          const colH = compact ? 26 : 34;
+          const colY = safeTop + (compact ? 14 : 18);
+          const isNarrow = plotW < 280;
+          const pumpW = isNarrow ? 30 : 42;
+          const detW = isNarrow ? 36 : 48;
+          const colX = padL + pumpW + 10;
+          const detX = padL + plotW - detW;
+          const colW = Math.max(84, detX - 10 - colX);
+          const midY = colY + colH * 0.5;
+          const flowPhase = (now * 0.0014 * hState.flow) % 1;
+
+          // Tubing + mobile phase dots
+          ctx.strokeStyle = '#87968f';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(padL + pumpW, midY); ctx.lineTo(detX, midY); ctx.stroke();
+          ctx.fillStyle = '#0f5c8a';
+          for (let i = 0; i < 10; i++) {
+            const fx = padL + pumpW + ((i / 10 + flowPhase * 0.3) % 1) * (detX - (padL + pumpW));
+            if (fx > colX && fx < colX + colW) continue;
+            ctx.beginPath(); ctx.arc(fx, midY, 2.0, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Pump block
+          ctx.fillStyle = hState.running ? '#eef5f9' : '#fafbfa';
+          ctx.strokeStyle = hState.running ? '#0f5c8a' : '#87968f';
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(padL, colY + 2, pumpW, colH - 4);
+          ctx.strokeRect(padL, colY + 2, pumpW, colH - 4);
+          ctx.fillStyle = '#131917';
+          ctx.font = '700 9.5px "IBM Plex Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('高压泵', padL + pumpW * 0.5, midY);
+
+          // C18 packed column
+          ctx.fillStyle = '#f1f3f2';
+          ctx.strokeStyle = '#131917';
+          ctx.lineWidth = 1.3;
+          ctx.fillRect(colX, colY, colW, colH);
+          ctx.strokeRect(colX, colY, colW, colH);
+          ctx.fillStyle = '#d3dbd7';
+          for (let bx = colX + 6; bx < colX + colW - 5; bx += 10) {
+            for (let by = colY + 6; by < colY + colH - 4; by += 9) {
+              ctx.beginPath(); ctx.arc(bx + (by % 18 === 6 ? 0 : 3.5), by, 1.9, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          ctx.fillStyle = '#46544f';
+          ctx.font = '700 9.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`C18 固定相柱 (${hState.colLen}mm · ${hState.acn}% ACN)`, colX + colW * 0.5, colY - 3);
+
+          const simT = hState.mode === 'demo' ? hState.animT : (hState.t > 0 ? hState.t : 12.0);
+          const showBands = hState.mode === 'demo' || hState.t > 0;
+          let uvNow = 0;
+          m.peaks.forEach((p, idx) => {
+            uvNow += gauss(simT, p.tr, p.sigma, p.amp);
+            if (!showBands) return;
+            const frac = simT / p.tr;
+            if (frac >= 0 && frac <= 1.03) {
+              const cl = Math.min(1, frac);
+              const bx = colX + 4 + cl * (colW - 8);
+              const bw = Math.max(7, Math.min(24, (p.sigma / p.tr) * colW * 4.2));
+              ctx.save();
+              ctx.fillStyle = p.col;
+              ctx.globalAlpha = 0.25;
+              const rx = Math.max(colX + 1, bx - bw * 0.5);
+              ctx.fillRect(rx, colY + 2, Math.min(bw, colX + colW - 2 - rx), colH - 4);
+              ctx.restore();
+              ctx.fillStyle = p.col;
+              for (let k = 0; k < 3; k++) {
+                const mx = Math.max(colX + 4, Math.min(colX + colW - 4, bx + (k - 1) * (bw * 0.24)));
+                const my = colY + 6 + ((k * 8 + idx * 5) % Math.max(8, colH - 12));
+                if (p.shape === 'circle') { ctx.beginPath(); ctx.arc(mx, my, 2.8, 0, Math.PI * 2); ctx.fill(); }
+                else if (p.shape === 'tri') { ctx.beginPath(); ctx.moveTo(mx, my - 3.2); ctx.lineTo(mx - 3, my + 2.5); ctx.lineTo(mx + 3, my + 2.5); ctx.closePath(); ctx.fill(); }
+                else { ctx.fillRect(mx - 2.6, my - 2.6, 5.2, 5.2); }
+              }
+            }
+          });
+
+          // UV 254 nm Detector block
+          const detHit = showBands && uvNow > 6;
+          ctx.fillStyle = detHit ? '#fbf1e6' : '#fafbfa';
+          ctx.strokeStyle = detHit ? '#b45309' : '#87968f';
+          ctx.lineWidth = detHit ? 1.5 : 1.2;
+          ctx.fillRect(detX, colY + 2, detW, colH - 4);
+          ctx.strokeRect(detX, colY + 2, detW, colH - 4);
+          ctx.fillStyle = '#131917';
+          ctx.font = '700 9.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('UV254', detX + detW * 0.5, midY);
+
+          // 2. Real-Time UV Chromatogram (remaining ~68% of safe zone)
+          const chartTop = colY + colH + (compact ? 12 : 16);
+          const chartBot = bounds.bot - 22;
+          const chartH = Math.max(72, chartBot - chartTop);
+          const tMax = 12.0;
+          const xOf = (t) => padL + (t / tMax) * plotW;
+          let maxY = 120;
+          for (const p of m.peaks) if (p.amp * 1.18 > maxY) maxY = Math.ceil((p.amp * 1.18) / 20) * 20;
+          const yOf = (u) => chartBot - (Math.min(maxY, u) / maxY) * (chartH - 12) - 4;
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(padL, chartTop, plotW, chartH);
+          ctx.strokeStyle = '#e4e8e6';
+          ctx.lineWidth = 1;
+          for (let g = 0; g <= 4; g++) {
+            const gy = chartTop + (chartH * g) / 4;
+            ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+          }
+          for (let tt = 0; tt <= tMax; tt += 2) {
+            const tx = xOf(tt);
+            ctx.beginPath(); ctx.moveTo(tx, chartTop); ctx.lineTo(tx, chartBot); ctx.stroke();
+          }
+
+          // Dead time t0 dotted marker
+          if (m.t0 <= tMax) {
+            ctx.save();
+            ctx.strokeStyle = '#6d7b75';
+            ctx.setLineDash([2, 3]);
+            ctx.beginPath(); ctx.moveTo(xOf(m.t0), chartTop); ctx.lineTo(xOf(m.t0), chartBot); ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = '#6d7b75';
+            ctx.font = '600 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(`t₀=${m.t0.toFixed(1)}m`, xOf(m.t0) + 3, chartTop + 3);
+          }
+
+          // Per-component fills + dual-coded line styles
+          m.peaks.forEach((p, idx) => {
+            const sT = Math.max(0, p.tr - p.sigma * 4);
+            const eT = Math.min(simT, Math.min(tMax, p.tr + p.sigma * 4));
+            if (eT <= sT) return;
+            ctx.save();
+            ctx.fillStyle = p.col;
+            ctx.globalAlpha = 0.14;
+            ctx.beginPath();
+            ctx.moveTo(xOf(sT), yOf(0));
+            for (let tt = sT; tt <= eT; tt += 0.04) ctx.lineTo(xOf(tt), yOf(gauss(tt, p.tr, p.sigma, p.amp)));
+            ctx.lineTo(xOf(eT), yOf(0));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.strokeStyle = p.col;
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash(idx === 0 ? [] : (idx === 1 ? [4, 2] : [2, 2]));
+            ctx.beginPath();
+            let started = false;
+            for (let tt = sT; tt <= eT; tt += 0.04) {
+              const px = xOf(tt), py = yOf(gauss(tt, p.tr, p.sigma, p.amp));
+              if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          // Total UV signal envelope
+          ctx.strokeStyle = '#131917';
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          for (let tt = 0; tt <= simT; tt += 0.04) {
+            let sum = 0;
+            for (const p of m.peaks) sum += gauss(tt, p.tr, p.sigma, p.amp);
+            const px = xOf(tt), py = yOf(sum);
+            if (tt === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Peak labels
+          m.peaks.forEach(p => {
+            if (p.tr <= simT && p.tr <= tMax) {
+              let sumPk = 0;
+              for (const q of m.peaks) sumPk += gauss(p.tr, q.tr, q.sigma, q.amp);
+              ctx.fillStyle = p.col;
+              ctx.font = '700 9.5px "JetBrains Mono", monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'bottom';
+              ctx.fillText(`${p.id} ${p.tr.toFixed(1)}m`, xOf(p.tr), Math.max(chartTop + 12, yOf(sumPk) - 4));
+            }
+          });
+
+          // Interactive cursor crosshair
+          const cT = hState.cursorT !== null ? hState.cursorT : (showBands ? Math.min(tMax, simT) : m.peaks[0].tr);
+          let cVal = 0;
+          for (const p of m.peaks) cVal += gauss(cT, p.tr, p.sigma, p.amp);
+          ctx.save();
+          ctx.strokeStyle = '#131917';
+          ctx.lineWidth = 0.9;
+          ctx.setLineDash([2, 2]);
+          ctx.beginPath(); ctx.moveTo(xOf(cT), chartTop); ctx.lineTo(xOf(cT), chartBot); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = '#0f5c8a';
+          ctx.beginPath(); ctx.arc(xOf(cT), yOf(cVal), 3.2, 0, Math.PI * 2); ctx.fill();
+
+          // Axes & cursor readout inside chart top-right
+          ctx.strokeStyle = '#87968f';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(padL, chartTop, plotW, chartH);
+          ctx.fillStyle = '#46544f';
+          ctx.font = '600 9.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          [0, Math.round(maxY / 2), maxY].forEach(u => ctx.fillText(String(u), padL - 4, yOf(u)));
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          for (let tt = 0; tt <= tMax; tt += 2) ctx.fillText(tt + 'm', xOf(tt), chartBot + 4);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#0f5c8a';
+          ctx.fillText(`t=${cT.toFixed(2)}m · ${cVal.toFixed(0)} mAU`, padL + plotW - 4, chartTop + 4);
+        }
+
+        // Pointer cursor on chromatogram
+        function onPtr(e) {
+          const rect = canvas.getBoundingClientRect();
+          const Wp = hState.w;
+          const padL = Math.max(36, Wp > 700 ? (Wp - 760) * 0.5 + 40 : 38);
+          const padR = Math.max(16, Wp > 700 ? (Wp - 760) * 0.5 + 18 : 16);
+          const rel = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / Math.max(1, Wp - padL - padR)));
+          hState.cursorT = rel * 12.0;
+        }
+        canvas.addEventListener('pointerdown', onPtr);
+        canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0 || e.pointerType === 'touch') onPtr(e); });
+
+        // Controls
+        runBtn.addEventListener('click', () => {
+          if (window.ChemLabELN && window.ChemLabELN.isInterlocked()) return showToast('安全联锁触发中：HPLC 高压泵已锁定');
+          if (hState.mode === 'demo') { hState.mode = 'lab'; }
+          if (hState.running) {
+            hState.running = false;
+          } else {
+            if (hState.t >= 11.9) hState.t = 0;
+            hState.running = true;
+            hState.cursorT = null;
+            if (window.ChemLabELN) {
+              window.ChemLabELN.recordReagent('ACN', 'CH₃CN (ACN)', `${hState.acn}% 流动相 · ${hState.flow.toFixed(1)} mL/min`);
+              window.ChemLabELN.log('HPLC', `反相 C18 进样 (${hState.colLen} mm · ${hState.acn}% ACN · ${hState.flow.toFixed(1)} mL/min)`, 'info');
+            }
+          }
+          updateUI();
+        });
+        resetBtn.addEventListener('click', () => {
+          hState.running = false;
+          hState.t = 0;
+          hState.cursorT = null;
+          updateUI();
+        });
+        peakToggleBtn.addEventListener('click', () => {
+          hState.showPeaks = !hState.showPeaks;
+          updateUI();
+        });
+        modeToggleBtn.addEventListener('click', () => {
+          hState.mode = hState.mode === 'lab' ? 'demo' : 'lab';
+          hState.running = false;
+          hState.showMath = false;
+          updateUI();
+        });
+        document.getElementById('hplcPresetPills').addEventListener('click', (e) => {
+          const b = e.target.closest('.e-pill'); if (!b) return;
+          hState.preset = b.dataset.hpreset;
+          document.querySelectorAll('#hplcPresetPills .e-pill').forEach(x => x.classList.toggle('active', x === b));
+          hState.running = false; hState.t = 0; hState.cursorT = null;
+          updateUI();
+        });
+        document.getElementById('hplcLenPills').addEventListener('click', (e) => {
+          const b = e.target.closest('.e-pill'); if (!b) return;
+          hState.colLen = parseInt(b.dataset.hlen, 10);
+          document.querySelectorAll('#hplcLenPills .e-pill').forEach(x => x.classList.toggle('active', x === b));
+          updateUI();
+        });
+        acnSlider.addEventListener('input', () => { hState.acn = parseInt(acnSlider.value, 10); updateUI(); });
+        flowSlider.addEventListener('input', () => { hState.flow = parseFloat(flowSlider.value); updateUI(); });
+
+        document.getElementById('hplcStepPrevBtn').addEventListener('click', () => {
+          hState.showMath = false;
+          if (hState.stepIdx > 0) { hState.stepIdx--; updateUI(); }
+        });
+        document.getElementById('hplcStepNextBtn').addEventListener('click', () => {
+          hState.showMath = false;
+          if (hState.stepIdx < DEMO_STEPS.length - 1) { hState.stepIdx++; updateUI(); }
+        });
+        document.getElementById('hplcStepReplayBtn').addEventListener('click', () => {
+          hState.showMath = false; hState.stepIdx = 0; hState.animT = 0; updateUI();
+        });
+        document.getElementById('hplcMathBtn').addEventListener('click', () => {
+          hState.showMath = !hState.showMath;
+          document.getElementById('hplcMathBtn').classList.toggle('active', hState.showMath);
+          updateUI();
+        });
+
+        function emergencyStop() {
+          hState.running = false;
+          updateUI();
+        }
+        function getSummary() {
+          const m = computeModel();
+          return { colLenMm: hState.colLen, acnPct: hState.acn, flowMlMin: hState.flow, pressureMPa: Number(m.pressure.toFixed(1)), minRs: Number(m.minRs.toFixed(2)), peaks: m.peaks.map(p => ({ id: p.id, name: p.name, tr: Number(p.tr.toFixed(2)), k: Number(p.k.toFixed(2)), areaPct: p.area })) };
+        }
+
+        let lastTs = performance.now();
+        function loop(ts) {
+          const dt = Math.min((ts - lastTs) / 1000, 0.05);
+          lastTs = ts;
+          if (currentPage === 4) {
+            if (hState.mode === 'demo') {
+              const targetT = DEMO_STEPS[hState.stepIdx].t;
+              hState.animT += (targetT - hState.animT) * Math.min(1, dt * 4.5);
+              timeDisp.textContent = hState.animT.toFixed(2);
+            } else if (hState.running) {
+              hState.t = Math.min(12.0, hState.t + dt * 1.45);
+              timeDisp.textContent = hState.t.toFixed(2);
+              if (hState.t >= 12.0) {
+                hState.running = false;
+                const m = computeModel();
+                if (window.ChemLabELN) window.ChemLabELN.log('HPLC', `色谱分析完成：最小分离度 R_s = ${m.minRs.toFixed(2)} (${m.minRs >= 1.5 ? '基线分离 PASS' : '重叠 WARN'})`, m.minRs >= 1.5 ? 'ok' : 'warn');
+                updateUI();
+              }
+            }
+            draw(ts);
+          }
+          requestAnimationFrame(loop);
+        }
+
+        updateUI();
+        requestAnimationFrame(loop);
+        return { resize, emergencyStop, syncBadge, getSummary };
+      })();
+      window.HplcWorkstation = HplcWorkstation;
     })();
   </script>
 </body>
