@@ -2512,7 +2512,7 @@
             <div class="lab-ribbon-left">
               <span class="lab-method-id">MTH-UNI-06</span>
               <span class="run-state-badge" id="uniStateBadge" data-state="standby">● STANDBY</span>
-              <span class="lab-ref-cond" id="uniRefCond">有机蒸馏 · UV-Vis · 物化动力学</span>
+              <span class="lab-ref-cond" id="uniRefCond">蒸馏 · 萃取 · UV-Vis · FT-IR · 动力学</span>
             </div>
             <div class="lab-ribbon-right">
               <button class="ribbon-btn" data-open-eln="log" title="打开实验记录本 ELN">ELN</button>
@@ -2547,8 +2547,10 @@
             <span class="electro-lbl">学科模块</span>
             <div class="electro-pills" id="uniModePills">
               <button class="e-pill active" data-umode="distill">有机·蒸馏回流</button>
-              <button class="e-pill" data-umode="uvvis">仪分·UV-Vis光度</button>
-              <button class="e-pill" data-umode="kinetics">物化·动力学/阿氏</button>
+              <button class="e-pill" data-umode="extract">有机·分液萃取</button>
+              <button class="e-pill" data-umode="uvvis">仪分·UV-Vis</button>
+              <button class="e-pill" data-umode="ir">仪分·IR红外</button>
+              <button class="e-pill" data-umode="kinetics">物化·动力学</button>
             </div>
           </div>
           <div class="electro-row">
@@ -13523,8 +13525,71 @@
           enz:  { name: '过氧化氢酶催化', Ea: 23.0, lnA: 7.5 }
         };
 
+        const IR_COMPOUNDS = {
+          ethanol: {
+            name: '乙醇 (CH₃CH₂OH)',
+            formula: 'C₂H₅OH',
+            bands: [
+              { wn: 3340, w: 185, d: 0.80, lbl: 'O–H 缔合伸缩(宽强)' },
+              { wn: 2975, w: 42,  d: 0.62, lbl: '饱和 C–H 伸缩' },
+              { wn: 1450, w: 30,  d: 0.34, lbl: 'CH₂/CH₃ 弯曲' },
+              { wn: 1050, w: 34,  d: 0.78, lbl: 'C–O 伸缩(强)' },
+              { wn: 880,  w: 26,  d: 0.36, lbl: '指纹区骨架振动' }
+            ]
+          },
+          acetic: {
+            name: '乙酸 (CH₃COOH)',
+            formula: 'CH₃COOH',
+            bands: [
+              { wn: 3020, w: 320, d: 0.72, lbl: '羧酸 O–H 二聚体(极宽)' },
+              { wn: 1715, w: 28,  d: 0.90, lbl: 'C=O 羰基伸缩(极强)' },
+              { wn: 1410, w: 26,  d: 0.44, lbl: 'C–O–H 面内弯曲' },
+              { wn: 1290, w: 32,  d: 0.76, lbl: 'C–O 伸缩(强)' },
+              { wn: 935,  w: 38,  d: 0.48, lbl: 'O–H 面外摇摆' }
+            ]
+          },
+          acetone: {
+            name: '丙酮 (CH₃COCH₃)',
+            formula: 'CH₃COCH₃',
+            bands: [
+              { wn: 3005, w: 36,  d: 0.38, lbl: '饱和 C–H 伸缩' },
+              { wn: 1715, w: 26,  d: 0.92, lbl: '酮 C=O 伸缩(极强)' },
+              { wn: 1365, w: 28,  d: 0.66, lbl: 'CH₃ 对称弯曲(特征)' },
+              { wn: 1220, w: 24,  d: 0.60, lbl: 'C–C–C 骨架伸缩' }
+            ]
+          },
+          benzonitrile: {
+            name: '苯甲腈 (Ph–C≡N)',
+            formula: 'C₆H₅CN',
+            bands: [
+              { wn: 3065, w: 28,  d: 0.40, lbl: '芳环 =C–H 伸缩' },
+              { wn: 2230, w: 20,  d: 0.76, lbl: 'C≡N 三键伸缩(尖锐特征)' },
+              { wn: 1600, w: 20,  d: 0.48, lbl: '苯环 C=C 骨架' },
+              { wn: 1490, w: 22,  d: 0.56, lbl: '苯环 C=C 骨架' },
+              { wn: 755,  w: 22,  d: 0.84, lbl: '单取代苯 =C–H 面外' },
+              { wn: 690,  w: 18,  d: 0.74, lbl: '单取代苯环弯曲' }
+            ]
+          },
+          ethyl_acetate: {
+            name: '乙酸乙酯 (CH₃COOC₂H₅)',
+            formula: 'CH₃COOC₂H₅',
+            bands: [
+              { wn: 2985, w: 40,  d: 0.52, lbl: '饱和 C–H 伸缩' },
+              { wn: 1742, w: 26,  d: 0.92, lbl: '酯 C=O 伸缩(高频极强)' },
+              { wn: 1375, w: 24,  d: 0.54, lbl: 'CH₃ 对称弯曲' },
+              { wn: 1242, w: 34,  d: 0.88, lbl: '酯 C–O–C 反对称伸缩' },
+              { wn: 1048, w: 30,  d: 0.76, lbl: '酯 C–O–C 对称伸缩' }
+            ]
+          }
+        };
+
+        const EXT_SYSTEMS = {
+          ccl4:  { name: 'I₂ 水溶液 / CCl₄ 萃取', orgName: 'CCl₄ (下层 ρ=1.59)', KD: 4.0, orgBottom: true,  aqCol: [180, 118, 42], orgCol: [134, 25, 143] },
+          etoac: { name: 'I₂ 水溶液 / 乙酸乙酯萃取', orgName: 'EtOAc (上层 ρ=0.90)', KD: 3.5, orgBottom: false, aqCol: [180, 118, 42], orgCol: [194, 65, 12] }
+        };
+
         const u = {
-          mode: 'distill',   // 'distill' | 'uvvis' | 'kinetics'
+          mode: 'distill',   // 'distill' | 'extract' | 'uvvis' | 'ir' | 'kinetics'
           // Mode 1: Organic Distillation / Reflux
           distSub: 'ethanol', // 'ethanol' | 'ester'
           heating: false,
@@ -13548,6 +13613,20 @@
           kinC0: 1.00,       // 0.2..2.0 mol/L
           kinRun: false,
           kinT: 0,           // s (0..120 s)
+          // Mode 4: FT-IR Spectroscopy
+          irKey: 'ethanol',
+          irWn: 3340,        // 400..4000 cm^-1 cursor
+          irBlind: false,
+          irRevealed: false,
+          irNoise: 0,
+          // Mode 5: Separatory Funnel Liquid-Liquid Extraction
+          extSys: 'ccl4',    // 'ccl4' | 'etoac'
+          extVorg: 15,       // mL per round (10..50)
+          extRounds: 1,      // 1..3 rounds
+          extShaken: false,
+          extShakeTimer: 0,
+          extDraining: false,
+          extDrainProg: 0,
           // Canvas size
           w: window.innerWidth,
           h: window.innerHeight,
@@ -13583,6 +13662,39 @@
           return { k, lnk, tHalf, Ea: c.Ea };
         }
 
+        function calcIrTrans(wn, key = u.irKey) {
+          const cmp = IR_COMPOUNDS[key];
+          let abs = 0.02;
+          for (const b of cmp.bands) {
+            const z = (wn - b.wn) / (b.w * 0.5);
+            abs += b.d / (1 + z * z); // Lorentzian vibrational peak profile
+          }
+          return Math.max(4, Math.min(99, (1 - Math.min(0.95, abs * 0.92)) * 100));
+        }
+
+        function findNearestIrBand(wn, key = u.irKey) {
+          const cmp = IR_COMPOUNDS[key];
+          let best = null, minD = 95;
+          for (const b of cmp.bands) {
+            const d = Math.abs(wn - b.wn);
+            if (d < minD) { minD = d; best = b; }
+          }
+          return best;
+        }
+
+        function calcExtEff(sysKey = u.extSys, vOrg = u.extVorg, n = u.extRounds) {
+          const sys = EXT_SYSTEMS[sysKey];
+          const vAq = 30.0;
+          const remFrac = Math.pow(vAq / (vAq + sys.KD * vOrg), n);
+          const singleRem = vAq / (vAq + sys.KD * (vOrg * n));
+          return {
+            effPct: (1 - remFrac) * 100,
+            singleEffPct: (1 - singleRem) * 100,
+            remFrac,
+            KD: sys.KD
+          };
+        }
+
         function rebuildSubControls() {
           if (u.mode === 'distill') {
             subLbl.textContent = '有机装置';
@@ -13594,6 +13706,16 @@
             s1.min = '0'; s1.max = '100'; s1.step = '5'; s1.value = String(u.power);
             s2Lbl.textContent = u.distSub === 'ethanol' ? '原料乙醇' : '浓H₂SO₄';
             s2.min = '10'; s2.max = '90'; s2.step = '5'; s2.value = String(u.feedEth);
+          } else if (u.mode === 'extract') {
+            subLbl.textContent = '萃取体系';
+            subPills.innerHTML = `
+              <button class="e-pill ${u.extSys === 'ccl4' ? 'active' : ''}" data-usub="ccl4">I₂ / CCl₄ (有机在下)</button>
+              <button class="e-pill ${u.extSys === 'etoac' ? 'active' : ''}" data-usub="etoac">I₂ / 乙酸乙酯 (有机在上)</button>
+            `;
+            s1Lbl.textContent = '单次有机相';
+            s1.min = '10'; s1.max = '50'; s1.step = '5'; s1.value = String(u.extVorg);
+            s2Lbl.textContent = '萃取次数 n';
+            s2.min = '1'; s2.max = '3'; s2.step = '1'; s2.value = String(u.extRounds);
           } else if (u.mode === 'uvvis') {
             subLbl.textContent = '比色体系';
             subPills.innerHTML = `
@@ -13605,6 +13727,19 @@
             s1.min = '400'; s1.max = '760'; s1.step = '5'; s1.value = String(u.lambda);
             s2Lbl.textContent = '标样浓度';
             s2.min = '0'; s2.max = '10'; s2.step = '0.5'; s2.value = String(u.conc);
+          } else if (u.mode === 'ir') {
+            subLbl.textContent = '标准谱库';
+            subPills.innerHTML = `
+              <button class="e-pill ${u.irKey === 'ethanol' ? 'active' : ''}" data-usub="ethanol">乙醇(O-H)</button>
+              <button class="e-pill ${u.irKey === 'acetic' ? 'active' : ''}" data-usub="acetic">乙酸(COOH)</button>
+              <button class="e-pill ${u.irKey === 'acetone' ? 'active' : ''}" data-usub="acetone">丙酮(C=O)</button>
+              <button class="e-pill ${u.irKey === 'benzonitrile' ? 'active' : ''}" data-usub="benzonitrile">苯甲腈(C≡N)</button>
+              <button class="e-pill ${u.irKey === 'ethyl_acetate' ? 'active' : ''}" data-usub="ethyl_acetate">乙酸乙酯</button>
+            `;
+            s1Lbl.textContent = '波数游标';
+            s1.min = '400'; s1.max = '4000'; s1.step = '10'; s1.value = String(u.irWn);
+            s2Lbl.textContent = '分辨率';
+            s2.min = '1'; s2.max = '8'; s2.step = '1'; s2.value = String(Math.max(1, 4 - u.irNoise));
           } else {
             subLbl.textContent = '催化体系';
             subPills.innerHTML = `
@@ -13623,7 +13758,7 @@
         function syncBadge() {
           if (!window.ChemLabELN) return;
           const warn = (u.mode === 'distill' && u.heating && !u.coolingWater && u.tempB >= 72);
-          const active = (u.mode === 'distill' && u.heating) || (u.mode === 'kinetics' && u.kinRun) || (u.mode === 'uvvis' && u.unknownMeasured);
+          const active = (u.mode === 'distill' && u.heating) || (u.mode === 'kinetics' && u.kinRun) || (u.mode === 'uvvis' && u.unknownMeasured) || (u.mode === 'extract' && (u.extShakeTimer > 0 || u.extDraining)) || (u.mode === 'ir' && u.irBlind);
           window.ChemLabELN.syncUniState(active, warn);
         }
 
@@ -13652,6 +13787,46 @@
               : (u.distSub === 'ethanol'
                   ? `温度计水银球平齐蒸馏头支管口；冷凝水「下口进、上口出」逆流换热，乙醇-水共沸点 78.15 °C (95.6%)。`
                   : 'CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O（浓H₂SO₄催化加热回流），蒸气在球形/直形冷凝管液化滴回反应瓶。');
+          } else if (u.mode === 'extract') {
+            const sys = EXT_SYSTEMS[u.extSys];
+            const ex = calcExtEff();
+            val1Disp.textContent = `E=${ex.effPct.toFixed(1)}%`;
+            val2Disp.textContent = `K_D=${ex.KD.toFixed(1)}`;
+            s1Txt.textContent = `${u.extVorg}mL`;
+            s2Txt.textContent = `${u.extRounds}次`;
+            auxBtn.textContent = u.extDraining ? 'V-02 关 ○' : '放液分相';
+            auxBtn.classList.remove('danger');
+            auxBtn.classList.toggle('sensor-on', u.extDraining);
+            actionBtn.textContent = u.extShakeTimer > 0 ? '振摇放气中...' : '▶ 振摇萃取';
+            actionBtn.classList.add('primary');
+            actionBtn.classList.remove('danger');
+            titleTag.textContent = `有机化学 · 分液漏斗萃取 (${sys.orgName})`;
+            metricChip.className = 'hplc-rs-chip';
+            metricChip.textContent = `${u.extRounds}×${u.extVorg}mL: ${ex.effPct.toFixed(1)}% vs 单次: ${ex.singleEffPct.toFixed(1)}%`;
+            hintDisp.textContent = u.extShaken
+              ? `分配平衡完成（K_D=${ex.KD}，V_水=30 mL）：${u.extRounds}次少量萃取效率 ${ex.effPct.toFixed(1)}% 明显高于等量单次萃取（${ex.singleEffPct.toFixed(1)}%）；点「放液分相」打开旋塞 V-02！`
+              : `分液漏斗原则：「下层液体从下口放出，上层液体从上口倒出」；点击「▶ 振摇萃取」观察相转移与静置分层。`;
+          } else if (u.mode === 'ir') {
+            const cmp = IR_COMPOUNDS[u.irKey];
+            const Tpct = calcIrTrans(u.irWn);
+            const hit = findNearestIrBand(u.irWn);
+            val1Disp.textContent = `${u.irWn}cm⁻¹`;
+            val2Disp.textContent = `T=${Tpct.toFixed(1)}%`;
+            s1Txt.textContent = `${u.irWn}`;
+            s2Txt.textContent = `${Math.max(1, 4 - u.irNoise)}cm⁻¹`;
+            auxBtn.textContent = u.irBlind ? (u.irRevealed ? '隐藏答案' : '揭晓结构') : '盲测未知';
+            auxBtn.classList.remove('danger');
+            auxBtn.classList.toggle('sensor-on', u.irBlind);
+            actionBtn.textContent = '▶ 跳至强峰';
+            actionBtn.classList.add('primary');
+            actionBtn.classList.remove('danger');
+            const hideName = u.irBlind && !u.irRevealed;
+            titleTag.textContent = hideName ? '仪器分析 · FT-IR 未知物盲测解析' : `仪器分析 · FT-IR 红外光谱 (${cmp.name})`;
+            metricChip.className = 'hplc-rs-chip';
+            metricChip.textContent = hit ? `${hit.wn} cm⁻¹ · ${hit.lbl}` : (u.irWn >= 1300 ? '官能团区 (4000–1300)' : '指纹区 (1300–400)');
+            hintDisp.textContent = hideName
+              ? '盲测模式：左右滑动波数游标或点「跳至强峰」读取关键官能团吸收峰，判断该未知有机物结构后点「揭晓结构」！'
+              : `FT-IR 横轴按惯例从左 4000 cm⁻¹ 向右递减至 400 cm⁻¹；纵轴为透过率 T%（向下凹谷即为吸收峰）。`;
           } else if (u.mode === 'uvvis') {
             const an = UV_ANALYTES[u.uvSub];
             const A = calcUvAbs(u.lambda, u.conc);
@@ -13947,6 +14122,194 @@
           ctx.fillText('朗伯-比尔标准曲线 A-c', rx + halfW * 0.5, chBot + 4);
         }
 
+        function drawIR(b) {
+          const cmp = IR_COMPOUNDS[u.irKey];
+          const padL = Math.max(40, u.w > 700 ? (u.w - 760) * 0.5 + 42 : 42);
+          const padR = Math.max(16, u.w > 700 ? (u.w - 760) * 0.5 + 18 : 16);
+          const plotW = Math.max(200, u.w - padL - padR);
+          const chTop = b.top + 14;
+          const chBot = b.bot - 22;
+          const chH = Math.max(96, chBot - chTop);
+          // Reversed X-axis: 4000 cm^-1 (left) -> 400 cm^-1 (right)
+          const xOf = (wn) => padL + ((4000 - wn) / 3600) * plotW;
+          const yOf = (T) => chTop + (1 - Math.max(0, Math.min(100, T)) / 100) * (chH - 12) + 6;
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(padL, chTop, plotW, chH);
+
+          // Functional Group Zone (4000-1300) vs Fingerprint Zone (1300-400) shading
+          const fpX = xOf(1300);
+          ctx.fillStyle = 'rgba(228, 232, 230, 0.42)';
+          ctx.fillRect(fpX, chTop, padL + plotW - fpX, chH);
+          ctx.save();
+          ctx.strokeStyle = '#87968f'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(fpX, chTop); ctx.lineTo(fpX, chBot); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = '#6d7b75';
+          ctx.font = '600 9px "IBM Plex Sans", sans-serif';
+          ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+          ctx.fillText('官能团区 (4000–1300 cm⁻¹)', padL + 5, chTop + 4);
+          ctx.textAlign = 'right';
+          ctx.fillText('指纹区', padL + plotW - 5, chTop + 4);
+
+          // Grid lines
+          ctx.strokeStyle = '#e4e8e6'; ctx.lineWidth = 1;
+          [20, 50, 80].forEach(t => {
+            const gy = yOf(t);
+            ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+          });
+          [3500, 3000, 2500, 2000, 1500, 1000].forEach(wTick => {
+            const gx = xOf(wTick);
+            ctx.beginPath(); ctx.moveTo(gx, chTop); ctx.lineTo(gx, chBot); ctx.stroke();
+          });
+
+          // Transmittance Spectrum Curve (Okabe-Ito deep blue #0f5c8a)
+          ctx.strokeStyle = '#0f5c8a'; ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          for (let wn = 4000; wn >= 400; wn -= 10) {
+            const px = xOf(wn), py = yOf(calcIrTrans(wn));
+            if (wn === 4000) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Annotate key diagnostic bands
+          cmp.bands.forEach(band => {
+            const bx = xOf(band.wn), by = yOf(calcIrTrans(band.wn));
+            ctx.fillStyle = '#8a4b08';
+            ctx.beginPath(); ctx.arc(bx, by, 2.8, 0, Math.PI * 2); ctx.fill();
+            ctx.font = '700 8.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+            ctx.fillText(String(band.wn), bx, Math.min(chBot - 11, by + 4));
+          });
+
+          // Interactive Wavenumber Crosshair Cursor
+          const cx = xOf(u.irWn), cy = yOf(calcIrTrans(u.irWn));
+          ctx.save();
+          ctx.strokeStyle = '#131917'; ctx.lineWidth = 1.0; ctx.setLineDash([2, 2]);
+          ctx.beginPath(); ctx.moveTo(cx, chTop); ctx.lineTo(cx, chBot); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = '#991b1b';
+          ctx.beginPath(); ctx.arc(cx, cy, 3.6, 0, Math.PI * 2); ctx.fill();
+
+          // Frame & axis ticks
+          ctx.strokeStyle = '#87968f'; ctx.lineWidth = 1;
+          ctx.strokeRect(padL, chTop, plotW, chH);
+          ctx.fillStyle = '#46544f';
+          ctx.font = '600 9px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+          [0, 50, 100].forEach(t => ctx.fillText(t + '%', padL - 4, yOf(t)));
+          ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          [4000, 3000, 2000, 1500, 1000, 400].forEach(wTick => ctx.fillText(String(wTick), xOf(wTick), chBot + 4));
+        }
+
+        function drawExtraction(b) {
+          const sys = EXT_SYSTEMS[u.extSys];
+          const ex = calcExtEff();
+          const cx = u.w * 0.5;
+          const safeH = Math.max(150, b.bot - b.top);
+          const sc = Math.min(1.12, Math.max(0.55, (safeH - 12) / 240));
+          const shakeX = u.extShakeTimer > 0 ? Math.sin(u.time * 42) * 8 * Math.min(1, u.extShakeTimer) : 0;
+          const shakeRot = u.extShakeTimer > 0 ? Math.sin(u.time * 36) * 0.14 * Math.min(1, u.extShakeTimer) : 0;
+
+          ctx.save();
+          ctx.translate(cx + shakeX, b.top + safeH * 0.5);
+          ctx.scale(sc, sc);
+          ctx.rotate(shakeRot);
+
+          // Pear-shaped Borosilicate Separatory Funnel (梨形分液漏斗: y = -98 .. +42)
+          const funPath = () => {
+            ctx.beginPath();
+            ctx.moveTo(-11, -92); ctx.lineTo(-11, -76);
+            ctx.bezierCurveTo(-48, -62, -52, -26, -7, 14);
+            ctx.lineTo(-7, 46); ctx.lineTo(7, 46);
+            ctx.lineTo(7, 14);
+            ctx.bezierCurveTo(52, -26, 48, -62, 11, -76);
+            ctx.lineTo(11, -92);
+            ctx.closePath();
+          };
+
+          const fg = ctx.createLinearGradient(-46, 0, 46, 0);
+          fg.addColorStop(0, 'rgba(116, 174, 170, 0.24)');
+          fg.addColorStop(0.24, 'rgba(255, 255, 255, 0.34)');
+          fg.addColorStop(0.76, 'rgba(148, 163, 184, 0.14)');
+          fg.addColorStop(1, 'rgba(104, 162, 158, 0.26)');
+          funPath(); ctx.fillStyle = fg; ctx.fill();
+
+          const extTransfer = u.extShaken ? (ex.effPct / 100) : 0.08;
+          const aqAlpha = Math.max(0.08, 0.68 * (1 - extTransfer * 0.85));
+          const orgAlpha = Math.min(0.86, 0.10 + extTransfer * 0.74);
+          const aqRgb = sys.aqCol, orgRgb = sys.orgCol;
+          const topCol = sys.orgBottom
+            ? `rgba(${aqRgb[0]},${aqRgb[1]},${aqRgb[2]},${aqAlpha.toFixed(2)})`
+            : `rgba(${orgRgb[0]},${orgRgb[1]},${orgRgb[2]},${orgAlpha.toFixed(2)})`;
+          const botCol = sys.orgBottom
+            ? `rgba(${orgRgb[0]},${orgRgb[1]},${orgRgb[2]},${orgAlpha.toFixed(2)})`
+            : `rgba(${aqRgb[0]},${aqRgb[1]},${aqRgb[2]},${aqAlpha.toFixed(2)})`;
+
+          ctx.save(); funPath(); ctx.clip();
+          const topLiqY = -58 + u.extDrainProg * 28;
+          const splitY = -20 + u.extDrainProg * 36;
+          if (u.extShakeTimer > 0) {
+            ctx.fillStyle = `rgba(${Math.round((aqRgb[0]+orgRgb[0])*0.5)},${Math.round((aqRgb[1]+orgRgb[1])*0.5)},${Math.round((aqRgb[2]+orgRgb[2])*0.5)},0.62)`;
+            ctx.fillRect(-52, topLiqY, 104, 80);
+          } else {
+            ctx.fillStyle = topCol;
+            ctx.fillRect(-52, topLiqY, 104, Math.max(0, splitY - topLiqY));
+            if (u.extDrainProg < 0.98) {
+              ctx.fillStyle = botCol;
+              ctx.fillRect(-52, splitY, 104, 48 - splitY);
+              ctx.strokeStyle = 'rgba(51, 65, 85, 0.65)'; ctx.lineWidth = 1.2;
+              ctx.beginPath(); ctx.moveTo(-48, splitY); ctx.lineTo(48, splitY); ctx.stroke();
+            }
+          }
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.55)'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(-48, topLiqY); ctx.lineTo(48, topLiqY); ctx.stroke();
+          ctx.restore();
+
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.78)'; ctx.lineWidth = 1.6; funPath(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.88)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-34, -52); ctx.quadraticCurveTo(-38, -28, -14, 2); ctx.stroke();
+
+          ctx.fillStyle = 'rgba(203, 213, 225, 0.72)'; ctx.strokeStyle = 'rgba(51, 65, 85, 0.75)'; ctx.lineWidth = 1.2;
+          ctx.fillRect(-10, -104, 20, 12); ctx.strokeRect(-10, -104, 20, 12);
+          ctx.beginPath(); ctx.arc(0, -109, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+          ctx.fillRect(-8, 22, 16, 8); ctx.strokeRect(-8, 22, 16, 8);
+          ctx.fillStyle = u.extDraining ? '#b45309' : '#0f5c8a';
+          if (u.extDraining) ctx.fillRect(10, 16, 5, 19);
+          else ctx.fillRect(8, 23.5, 16, 5);
+
+          if (u.extDraining && u.extDrainProg < 0.98) {
+            ctx.strokeStyle = botCol; ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.moveTo(0, 46); ctx.lineTo(0, 100); ctx.stroke();
+          }
+
+          const rPath = () => {
+            ctx.beginPath();
+            ctx.moveTo(-10, 58); ctx.lineTo(-10, 72);
+            ctx.lineTo(-34, 108); ctx.lineTo(34, 108);
+            ctx.lineTo(10, 72); ctx.lineTo(10, 58);
+          };
+          ctx.save(); rPath(); ctx.clip();
+          const colH = u.extDrainProg * 30;
+          if (colH > 0.5) {
+            ctx.fillStyle = botCol;
+            ctx.fillRect(-36, 108 - colH, 72, colH + 2);
+          }
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.78)'; ctx.lineWidth = 1.5; rPath(); ctx.stroke();
+
+          ctx.font = '700 9.5px "IBM Plex Sans", sans-serif';
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#46544f';
+          ctx.fillText(sys.orgBottom ? '上层：水相 (H₂O)' : `上层：${sys.orgName}`, 50, -38);
+          ctx.fillStyle = sys.orgBottom ? '#6b21a8' : '#0f5c8a';
+          ctx.fillText(sys.orgBottom ? `下层：${sys.orgName}` : '下层：水相 (H₂O)', 50, -6);
+
+          ctx.restore();
+        }
+
         function drawKinetics(b) {
           const r = calcKinRate();
           const padL = Math.max(38, u.w > 700 ? (u.w - 760) * 0.5 + 42 : 40);
@@ -14040,7 +14403,9 @@
           const b = e.target.closest('.e-pill'); if (!b) return;
           const v = b.dataset.usub;
           if (u.mode === 'distill') { u.distSub = v; u.distVol = 0; u.yieldPct = 0; }
+          else if (u.mode === 'extract') { u.extSys = v; u.extShaken = false; u.extDraining = false; u.extDrainProg = 0; }
           else if (u.mode === 'uvvis') { u.uvSub = v; u.lambda = UV_ANALYTES[v].lmax; u.unknownMeasured = false; }
+          else if (u.mode === 'ir') { u.irKey = v; u.irWn = IR_COMPOUNDS[v].bands[0].wn; u.irRevealed = false; }
           else { u.kinCat = v; u.kinT = 0; }
           rebuildSubControls();
           updateUI();
@@ -14048,14 +14413,18 @@
         s1.addEventListener('input', () => {
           const val = parseFloat(s1.value);
           if (u.mode === 'distill') u.power = val;
+          else if (u.mode === 'extract') u.extVorg = val;
           else if (u.mode === 'uvvis') u.lambda = val;
+          else if (u.mode === 'ir') u.irWn = val;
           else u.kinTemp = val;
           updateUI();
         });
         s2.addEventListener('input', () => {
           const val = parseFloat(s2.value);
           if (u.mode === 'distill') u.feedEth = val;
+          else if (u.mode === 'extract') u.extRounds = val;
           else if (u.mode === 'uvvis') { u.conc = val; u.unknownMeasured = false; }
+          else if (u.mode === 'ir') u.irNoise = Math.max(0, 4 - val);
           else u.kinC0 = val;
           updateUI();
         });
@@ -14063,6 +14432,24 @@
           if (u.mode === 'distill') {
             u.coolingWater = !u.coolingWater;
             if (window.ChemLabELN) window.ChemLabELN.log('DIST', `冷凝水阀切换：${u.coolingWater ? '开启 (下进上出)' : '关闭'}`, u.coolingWater ? 'ok' : 'warn');
+          } else if (u.mode === 'extract') {
+            if (!u.extShaken) return showToast('请先点击「▶ 振摇萃取」使两相达到分配平衡');
+            u.extDraining = !u.extDraining;
+            if (u.extDraining && window.ChemLabELN) window.ChemLabELN.log('EXT', `打开分液漏斗旋塞 V-02 放出下层液 (${EXT_SYSTEMS[u.extSys].name})`, 'info');
+          } else if (u.mode === 'ir') {
+            if (!u.irBlind) {
+              const keys = Object.keys(IR_COMPOUNDS);
+              u.irKey = keys[Math.floor(Math.random() * keys.length)];
+              u.irBlind = true;
+              u.irRevealed = false;
+              u.irWn = 1715;
+              s1.value = '1715';
+              showToast('已随机载入未知物 IR 谱图，请结合官能团区特征峰解析！');
+            } else {
+              u.irRevealed = !u.irRevealed;
+              if (u.irRevealed && window.ChemLabELN) window.ChemLabELN.log('IR', `FT-IR 未知物揭晓：${IR_COMPOUNDS[u.irKey].name}`, 'ok');
+            }
+            rebuildSubControls();
           } else if (u.mode === 'uvvis') {
             u.lambda = UV_ANALYTES[u.uvSub].lmax;
             s1.value = String(u.lambda);
@@ -14074,6 +14461,20 @@
           if (u.mode === 'distill') {
             u.heating = !u.heating;
             if (window.ChemLabELN) window.ChemLabELN.log('DIST', u.heating ? `有机蒸馏电热套开启 (${u.power}% · ${u.distSub})` : `电热套关闭 · 累计馏出 ${u.distVol.toFixed(1)} mL`, 'info');
+          } else if (u.mode === 'extract') {
+            u.extDraining = false;
+            u.extDrainProg = 0;
+            u.extShakeTimer = 1.25;
+            u.extShaken = true;
+            playPourSound();
+            const ex = calcExtEff();
+            if (window.ChemLabELN) window.ChemLabELN.log('EXT', `分液漏斗振摇放气 (${EXT_SYSTEMS[u.extSys].name} · ${u.extRounds}×${u.extVorg} mL · 萃取率 ${ex.effPct.toFixed(1)}%)`, 'ok');
+          } else if (u.mode === 'ir') {
+            const bands = IR_COMPOUNDS[u.irKey].bands;
+            const idx = bands.findIndex(b => Math.abs(b.wn - u.irWn) < 40);
+            const next = bands[(idx + 1) % bands.length];
+            u.irWn = next.wn;
+            s1.value = String(next.wn);
           } else if (u.mode === 'uvvis') {
             u.unknownMeasured = !u.unknownMeasured;
             if (u.unknownMeasured && window.ChemLabELN) {
@@ -14093,9 +14494,24 @@
         });
         resetBtn.addEventListener('click', () => {
           u.heating = false; u.tempB = 25.0; u.tempHead = 25.0; u.distVol = 0; u.yieldPct = 0; u.drops = [];
+          u.extShaken = false; u.extShakeTimer = 0; u.extDraining = false; u.extDrainProg = 0;
+          u.irBlind = false; u.irRevealed = false;
           u.unknownMeasured = false; u.kinRun = false; u.kinT = 0; u.waterWarnLogged = false;
           updateUI();
         });
+
+        function onUniPtr(e) {
+          if (u.mode !== 'ir') return;
+          const rect = canvas.getBoundingClientRect();
+          const padL = Math.max(40, u.w > 700 ? (u.w - 760) * 0.5 + 42 : 42);
+          const padR = Math.max(16, u.w > 700 ? (u.w - 760) * 0.5 + 18 : 16);
+          const rel = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / Math.max(1, u.w - padL - padR)));
+          u.irWn = Math.round((4000 - rel * 3600) / 10) * 10;
+          s1.value = String(u.irWn);
+          updateUI();
+        }
+        canvas.addEventListener('pointerdown', onUniPtr);
+        canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0 || e.pointerType === 'touch') onUniPtr(e); });
 
         function emergencyStop() {
           u.heating = false;
@@ -14134,6 +14550,19 @@
                 if (u.drops[i].y > 82) u.drops.splice(i, 1);
               }
               updateUI();
+            } else if (u.mode === 'extract') {
+              if (u.extShakeTimer > 0) {
+                u.extShakeTimer = Math.max(0, u.extShakeTimer - dt);
+                if (u.extShakeTimer === 0) updateUI();
+              }
+              if (u.extDraining) {
+                u.extDrainProg = Math.min(1, u.extDrainProg + dt * 0.45);
+                if (u.extDrainProg >= 1) {
+                  u.extDraining = false;
+                  showToast('下层液已放尽，请从分液漏斗上口倒出上层液');
+                  updateUI();
+                }
+              }
             } else if (u.mode === 'kinetics' && u.kinRun) {
               u.kinT = Math.min(120, u.kinT + dt * 16);
               if (u.kinT >= 120) u.kinRun = false;
@@ -14143,7 +14572,9 @@
             ctx.clearRect(0, 0, u.w, u.h);
             const bounds = getPageSafeBounds(screenEl, 0.24, 195);
             if (u.mode === 'distill') drawDistillation(bounds, ts);
+            else if (u.mode === 'extract') drawExtraction(bounds);
             else if (u.mode === 'uvvis') drawUvVis(bounds);
+            else if (u.mode === 'ir') drawIR(bounds);
             else drawKinetics(bounds);
           }
           requestAnimationFrame(loop);
