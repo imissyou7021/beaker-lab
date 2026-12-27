@@ -109,6 +109,7 @@
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
+      --nav-h: 30px;
       --app-h: 100dvh;
     }
 
@@ -347,6 +348,59 @@
     #nucStatusTxt { font-size: 14px; }
 
     /* ==================================================================
+       UNIFIED 5-BENCH QUICK-SWITCH INSTRUMENT RAIL (1-tap access on all phones)
+       ================================================================== */
+    .bench-nav-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 32;
+      padding: var(--safe-top) max(4px, var(--safe-right)) 0 max(4px, var(--safe-left));
+      background: var(--color-panel);
+      border-bottom: 1px solid var(--color-rule-strong);
+    }
+    .bench-nav-inner {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      height: var(--nav-h);
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .bench-nav-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 100%;
+      padding: 0 2px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--color-ink-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .bench-nav-btn .bn-idx {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.72;
+    }
+    .bench-nav-btn:active { background: var(--press); }
+    .bench-nav-btn.active {
+      color: var(--color-ch-signal);
+      border-bottom-color: var(--color-ch-signal);
+      background: var(--accent-tint);
+      font-weight: 700;
+    }
+
+    /* ==================================================================
        PAGE 0 · BEAKER (pure white immersive bench)
        ================================================================== */
     .top-overlay, .electro-top {
@@ -358,7 +412,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      padding: calc(var(--safe-top) + 6px) max(8px, var(--safe-right)) 0 max(8px, var(--safe-left));
+      padding: calc(var(--safe-top) + var(--nav-h) + 5px) max(8px, var(--safe-right)) 0 max(8px, var(--safe-left));
       pointer-events: none;
     }
 
@@ -1286,6 +1340,10 @@
       .electro-lbl { min-width: 36px; font-size: 11px; }
       .e-pill { height: 30px; min-height: 30px; padding: 0 7px; font-size: 11.5px; }
       .peak-table th, .peak-table td { padding: 2px 3px; font-size: 9.5px; }
+      .bench-nav-btn { font-size: 11px; }
+      .bench-nav-btn .bn-idx { display: none; }
+      .reagent-grid { grid-template-columns: repeat(2, 1fr); }
+      .flame-el-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
     /* Large phones: Samsung S22–S25 Ultra (412 px) & iPhone Plus / Pro Max (414–440 px) */
@@ -1307,7 +1365,7 @@
 
     /* Short screens: iPhone SE 2/3 (667 px), Galaxy S7–S9 (640 px), split-screen */
     @media (max-height: 700px) {
-      .top-overlay, .electro-top { gap: 4px; padding-top: calc(var(--safe-top) + 4px); }
+      .top-overlay, .electro-top { gap: 4px; padding-top: calc(var(--safe-top) + var(--nav-h) + 3px); }
       .electro-calc-card { grid-template-columns: repeat(4, 1fr); padding: 5px 0; gap: 4px 0; }
       .calc-cell { padding: 0 5px; }
       .calc-cell:not(:first-child) { border-left: 1px solid var(--hair); }
@@ -1324,6 +1382,8 @@
 
     /* Ultra-short screens: iPhone SE 1st Gen (568 px) & Phone Landscape */
     @media (max-height: 600px) {
+      :root { --nav-h: 25px; }
+      .bench-nav-btn { font-size: 11px; }
       .lab-ribbon { min-height: 20px; padding: 1px 5px; }
       .ctrl-btn, .temp-pill { height: 33px; min-height: 33px; }
       .ctrl-btn.icon-only { width: 33px; min-width: 33px; }
@@ -1776,6 +1836,17 @@
   </style>
 </head>
 <body>
+  <!-- Unified 5-Bench Quick-Switch Instrument Rail -->
+  <nav class="bench-nav-rail" id="benchNavRail" aria-label="实验工位快速切换">
+    <div class="bench-nav-inner" role="tablist">
+      <button class="bench-nav-btn active" data-bench-idx="0" role="tab" aria-selected="true"><span class="bn-idx">1</span>烧杯</button>
+      <button class="bench-nav-btn" data-bench-idx="1" role="tab" aria-selected="false"><span class="bn-idx">2</span>滴定</button>
+      <button class="bench-nav-btn" data-bench-idx="2" role="tab" aria-selected="false"><span class="bn-idx">3</span>电解</button>
+      <button class="bench-nav-btn" data-bench-idx="3" role="tab" aria-selected="false"><span class="bn-idx">4</span>核舱</button>
+      <button class="bench-nav-btn" data-bench-idx="4" role="tab" aria-selected="false"><span class="bn-idx">5</span>色谱</button>
+    </div>
+  </nav>
+
   <div class="pager-viewport">
     <div class="pager-track" id="pagerTrack">
       <!-- PAGE 1: FULL-SCREEN CHEMICAL BEAKER -->
@@ -2439,10 +2510,12 @@
           </div>
         </div>
         <div class="eln-btn-row">
-          <button class="eln-action-btn primary" id="elnExportReportBtn">导出可打印报告 (HTML/PDF)</button>
+          <button class="eln-action-btn primary" id="elnExportReportBtn">导出全工位报告 (HTML/PDF)</button>
           <button class="eln-action-btn" id="elnExportCsvBtn">导出滴定 CSV</button>
+          <button class="eln-action-btn" id="elnExportSvgBtn">导出滴定 SVG</button>
+          <button class="eln-action-btn" id="elnExportHplcCsvBtn">导出 HPLC CSV</button>
+          <button class="eln-action-btn" id="elnExportHplcSvgBtn">导出 HPLC SVG</button>
           <button class="eln-action-btn" id="elnExportJsonBtn">导出完整 JSON</button>
-          <button class="eln-action-btn" id="elnExportSvgBtn">导出滴定曲线 SVG</button>
         </div>
         <div style="font-size:12px; color:var(--color-ink-secondary); line-height:1.5;">
           导出文件自动携带方法版本号、批次号、环境基准（25.0 °C / 101.325 kPa）、电极斜率、空白扣除状态、滴定峰表与完整试剂 Lot 列表。<br>
@@ -8634,11 +8707,22 @@
         currentPage = Math.max(0, Math.min(4, idx));
         pagerTrack.classList.remove('page-0', 'page-1', 'page-2', 'page-3', 'page-4');
         pagerTrack.classList.add(`page-${currentPage}`);
+        document.querySelectorAll('#benchNavRail .bench-nav-btn').forEach((btn, i) => {
+          const active = i === currentPage;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
         if (currentPage === 1) resizeAppCanvas();
         if (currentPage === 2) resizeElectroCanvas();
         if (currentPage === 3) resizeNuclearCanvas();
         if (currentPage === 4 && window.HplcWorkstation) window.HplcWorkstation.resize();
       }
+
+      document.getElementById('benchNavRail').addEventListener('click', (e) => {
+        const b = e.target.closest('.bench-nav-btn');
+        if (!b) return;
+        goToPage(parseInt(b.dataset.benchIdx, 10));
+      });
 
       document.getElementById('toApparatusBtn').addEventListener('click', () => goToPage(1));
       document.getElementById('appToBeakerBtn').addEventListener('click', () => goToPage(0));
@@ -11907,6 +11991,20 @@
           showToast('已导出 SVG 滴定曲线');
         });
 
+        document.getElementById('elnExportHplcCsvBtn').addEventListener('click', () => {
+          if (!window.HplcWorkstation) return;
+          downloadFile(`${elnState.batchId}_hplc_uv254.csv`, window.HplcWorkstation.toCSV(elnState.batchId), 'text/csv;charset=utf-8');
+          log('EXPORT', '已导出 HPLC 254 nm 原始色谱 CSV', 'ok');
+          showToast('已导出 HPLC 色谱 CSV');
+        });
+
+        document.getElementById('elnExportHplcSvgBtn').addEventListener('click', () => {
+          if (!window.HplcWorkstation) return;
+          downloadFile(`${elnState.batchId}_hplc_chromatogram.svg`, window.HplcWorkstation.toSVG(), 'image/svg+xml;charset=utf-8');
+          log('EXPORT', '已导出 HPLC 液相色谱矢量图 SVG', 'ok');
+          showToast('已导出 HPLC 矢量图 SVG');
+        });
+
         document.getElementById('elnClearLogBtn').addEventListener('click', () => {
           elnState.logs = [];
           log('SYS', '审计日志已人工归档清零 · 仪器保持正常标定', 'info');
@@ -11927,7 +12025,12 @@
           const peaksHtml = peaks.length
             ? `<table><thead><tr><th>峰号</th><th>等当体积 V_eq (mL)</th><th>pH_eq</th><th>|dpH/dV| (mL⁻¹)</th><th>推荐指示剂</th></tr></thead><tbody>${peaks.map(pk => `<tr><td>${esc(pk.id)}</td><td>${pk.v.toFixed(2)}</td><td>${pk.ph.toFixed(2)}</td><td>${pk.deriv.toFixed(2)}</td><td>${esc(pk.indicator)}</td></tr>`).join('')}</tbody></table>`
             : '<div style="font-size:12px;color:#6d7b75;">尚未检出等当点峰（请先执行手动滴定或自动滴定 DET）</div>';
-          const reportHtml = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(elnState.batchId)} · BEAKER LAB ELN 报告</title><style>body{font-family:"IBM Plex Sans","PingFang SC",sans-serif;color:#131917;background:#fafbfa;margin:20px auto;max-width:780px;padding:0 16px;font-size:13px;line-height:1.5}h1{font-size:18px;border-bottom:2px solid #131917;padding-bottom:6px;margin:0 0 10px}h2{font-size:14px;border-bottom:1px solid #c8d1cd;padding-bottom:4px;margin:16px 0 8px;color:#0f5c8a}.meta{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px;font-family:monospace;font-size:12px}.box{border:1px solid #c8d1cd;padding:6px 8px;background:#ffffff}table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin-top:6px}th,td{border:1px solid #c8d1cd;padding:4px 6px;text-align:left}th{background:#e4e8e6}svg{max-width:100%;height:auto;border:1px solid #c8d1cd}@media print{body{background:#fff;margin:0}}</style></head><body><h1>BEAKER LAB · 电子实验记录本分析报告 (ELN)</h1><div class="meta"><div class="box">BATCH: ${esc(elnState.batchId)}</div><div class="box">METHODS: MTH-BKR-01 / MTH-TITR-02 / MTH-ELC-03 / MTH-NUC-04</div><div class="box">BASELINE: 25.0 ±0.2 °C · 101.325 kPa</div><div class="box">PROBE: E-pH-04 (98.6% · ${elnState.probeUses}/500) · BLANK: ${elnState.blankSub ? 'SUB' : 'RAW'}</div></div><h2>1. 反应量热温谱摘要 (Calorimetry)</h2><div class="meta"><div class="box">起始 / 当前温度: ${thermo.baseTemp.toFixed(1)} °C → ${thermo.currentTemp.toFixed(1)} °C</div><div class="box">峰值 T_max / 热效应 Q: ${thermo.maxTemp.toFixed(1)} °C · ΔT ${thermo.deltaT >= 0 ? '+' : ''}${thermo.deltaT.toFixed(1)} °C · ${thermo.heatKJ >= 0 ? '+' : ''}${thermo.heatKJ.toFixed(2)} kJ</div></div><h2>2. 电位滴定曲线与等当点峰表 (pH &amp; |dpH/dV|)</h2>${TitrationPlot.toSVG()}${peaksHtml}<h2>3. 试剂批号与溯源表 (CAS / Lot / Exp)</h2><table><thead><tr><th>试剂</th><th>CAS</th><th>批号 Lot</th><th>规格/浓度</th><th>有效期</th></tr></thead><tbody>${lotsHtml}</tbody></table><h2>4. 审计事件流 (Audit Trail)</h2><table><thead><tr><th>时间</th><th>分类</th><th>记录内容</th></tr></thead><tbody>${logsHtml}</tbody></table></body></html>`;
+          const hplcSum = window.HplcWorkstation ? window.HplcWorkstation.getSummary() : null;
+          const hplcSvg = window.HplcWorkstation ? window.HplcWorkstation.toSVG() : '';
+          const hplcPkHtml = hplcSum
+            ? `<table><thead><tr><th>峰号</th><th>组分</th><th>t_R (min)</th><th>保留因子 k</th><th>峰面积 %</th></tr></thead><tbody>${hplcSum.peaks.map(p => `<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${p.tr.toFixed(2)}</td><td>${p.k.toFixed(2)}</td><td>${p.areaPct}%</td></tr>`).join('')}</tbody></table>`
+            : '';
+          const reportHtml = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(elnState.batchId)} · BEAKER LAB ELN 报告</title><style>body{font-family:"IBM Plex Sans","PingFang SC",sans-serif;color:#131917;background:#fafbfa;margin:20px auto;max-width:780px;padding:0 16px;font-size:13px;line-height:1.5}h1{font-size:18px;border-bottom:2px solid #131917;padding-bottom:6px;margin:0 0 10px}h2{font-size:14px;border-bottom:1px solid #c8d1cd;padding-bottom:4px;margin:16px 0 8px;color:#0f5c8a}.meta{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px;font-family:monospace;font-size:12px}.box{border:1px solid #c8d1cd;padding:6px 8px;background:#ffffff}table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin-top:6px}th,td{border:1px solid #c8d1cd;padding:4px 6px;text-align:left}th{background:#e4e8e6}svg{max-width:100%;height:auto;border:1px solid #c8d1cd}@media print{body{background:#fff;margin:0}}</style></head><body><h1>BEAKER LAB · 电子实验记录本分析报告 (ELN)</h1><div class="meta"><div class="box">BATCH: ${esc(elnState.batchId)}</div><div class="box">METHODS: MTH-BKR-01 / TITR-02 / ELC-03 / NUC-04 / HPLC-05</div><div class="box">BASELINE: 25.0 ±0.2 °C · 101.325 kPa</div><div class="box">PROBE: E-pH-04 (98.6% · ${elnState.probeUses}/500) · BLANK: ${elnState.blankSub ? 'SUB' : 'RAW'}</div></div><h2>1. 反应量热温谱摘要 (Calorimetry)</h2><div class="meta"><div class="box">起始 / 当前温度: ${thermo.baseTemp.toFixed(1)} °C → ${thermo.currentTemp.toFixed(1)} °C</div><div class="box">峰值 T_max / 热效应 Q: ${thermo.maxTemp.toFixed(1)} °C · ΔT ${thermo.deltaT >= 0 ? '+' : ''}${thermo.deltaT.toFixed(1)} °C · ${thermo.heatKJ >= 0 ? '+' : ''}${thermo.heatKJ.toFixed(2)} kJ</div></div><h2>2. 电位滴定曲线与等当点峰表 (pH &amp; |dpH/dV|)</h2>${TitrationPlot.toSVG()}${peaksHtml}<h2>3. 反相 C18 液相色谱图与峰表 (HPLC UV 254 nm)</h2>${hplcSvg}${hplcPkHtml}<h2>4. 试剂批号与溯源表 (CAS / Lot / Exp)</h2><table><thead><tr><th>试剂</th><th>CAS</th><th>批号 Lot</th><th>规格/浓度</th><th>有效期</th></tr></thead><tbody>${lotsHtml}</tbody></table><h2>5. 审计事件流 (Audit Trail)</h2><table><thead><tr><th>时间</th><th>分类</th><th>记录内容</th></tr></thead><tbody>${logsHtml}</tbody></table></body></html>`;
           downloadFile(`${elnState.batchId}_lab_report.html`, reportHtml, 'text/html;charset=utf-8');
           log('EXPORT', `已生成可打印 ELN 分析报告 (${elnState.batchId}_lab_report.html)`, 'ok');
           showToast('已导出可打印 HTML/PDF 实验报告');
@@ -12500,6 +12603,54 @@
           return { colLenMm: hState.colLen, acnPct: hState.acn, flowMlMin: hState.flow, pressureMPa: Number(m.pressure.toFixed(1)), minRs: Number(m.minRs.toFixed(2)), peaks: m.peaks.map(p => ({ id: p.id, name: p.name, tr: Number(p.tr.toFixed(2)), k: Number(p.k.toFixed(2)), areaPct: p.area })) };
         }
 
+        function toCSV(batchId = 'RUN') {
+          const m = computeModel();
+          const lines = [
+            `# Method,MTH-HPLC-05,Batch,${batchId},Column,C18_4.6x${hState.colLen}mm,ACN_Pct,${hState.acn},Flow_mL_min,${hState.flow.toFixed(2)},UV_nm,254,Min_Rs,${m.minRs.toFixed(2)}`,
+            'Time_min,UV_254nm_mAU'
+          ];
+          for (let i = 0; i <= 240; i++) {
+            const tt = (i * 12.0) / 240;
+            let sum = 0;
+            for (const p of m.peaks) sum += gauss(tt, p.tr, p.sigma, p.amp);
+            lines.push(`${tt.toFixed(2)},${sum.toFixed(3)}`);
+          }
+          return lines.join('\n');
+        }
+
+        function toSVG() {
+          const m = computeModel();
+          const w = 640, h = 250, padL = 50, padR = 24, padT = 28, padB = 36;
+          const pw = w - padL - padR, phH = h - padT - padB;
+          let maxY = 120;
+          for (const p of m.peaks) if (p.amp * 1.18 > maxY) maxY = Math.ceil((p.amp * 1.18) / 20) * 20;
+          const xOf = (t) => (padL + (t / 12.0) * pw).toFixed(1);
+          const yOf = (u) => (padT + (1 - Math.min(maxY, u) / maxY) * phH).toFixed(1);
+          let envPath = '';
+          for (let i = 0; i <= 240; i++) {
+            const tt = (i * 12.0) / 240;
+            let sum = 0;
+            for (const p of m.peaks) sum += gauss(tt, p.tr, p.sigma, p.amp);
+            envPath += `${i === 0 ? 'M' : 'L'}${xOf(tt)},${yOf(sum)} `;
+          }
+          const marks = m.peaks.map(p => {
+            let s = 0; for (const q of m.peaks) s += gauss(p.tr, q.tr, q.sigma, q.amp);
+            return `<circle cx="${xOf(p.tr)}" cy="${yOf(s)}" r="3.2" fill="${p.col}"/><text x="${xOf(p.tr)}" y="${Math.max(padT + 11, Number(yOf(s)) - 7)}" font-family="monospace" font-size="9.5" fill="${p.col}" text-anchor="middle">${p.id} ${p.tr.toFixed(2)}m</text>`;
+          }).join('');
+          return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+  <rect width="100%" height="100%" fill="#fafbfa"/>
+  <text x="${padL}" y="18" font-family="monospace" font-size="11" fill="#131917">MTH-HPLC-05 · C18 ${hState.colLen}mm · ${hState.acn}% ACN · ${hState.flow.toFixed(1)} mL/min · UV 254nm · R_s=${m.minRs.toFixed(2)}</text>
+  <rect x="${padL}" y="${padT}" width="${pw}" height="${phH}" fill="#ffffff" stroke="#87968f" stroke-width="1"/>
+  <line x1="${xOf(m.t0)}" y1="${padT}" x2="${xOf(m.t0)}" y2="${padT + phH}" stroke="#6d7b75" stroke-width="1" stroke-dasharray="2,3"/>
+  <path d="${envPath.trim()}" fill="none" stroke="#131917" stroke-width="1.8"/>
+  ${marks}
+  <text x="${padL - 6}" y="${yOf(maxY)}" font-family="monospace" font-size="10" fill="#46544f" text-anchor="end">${maxY}</text>
+  <text x="${padL - 6}" y="${yOf(0)}" font-family="monospace" font-size="10" fill="#46544f" text-anchor="end">0</text>
+  <text x="${w / 2}" y="${h - 10}" font-family="monospace" font-size="11" fill="#46544f" text-anchor="middle">Retention Time t (min) [0.00 - 12.00 min · t0=${m.t0.toFixed(2)} min]</text>
+</svg>`;
+        }
+
         let lastTs = performance.now();
         function loop(ts) {
           const dt = Math.min((ts - lastTs) / 1000, 0.05);
@@ -12526,7 +12677,7 @@
 
         updateUI();
         requestAnimationFrame(loop);
-        return { resize, emergencyStop, syncBadge, getSummary };
+        return { resize, emergencyStop, syncBadge, getSummary, toCSV, toSVG };
       })();
       window.HplcWorkstation = HplcWorkstation;
     })();
