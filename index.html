@@ -9299,49 +9299,92 @@
           clampArm(44, cx - 9);
           clampArm(170, cx - 20);
 
-          // 2. Burette: graduated glass tube, PTFE stopcock, drawn tip
+          // 2. Class-A Schellbach Blue-Line Borosilicate Burette (蓝线 A 级滴定管 + PTFE 四氟旋塞)
           const bTop = vBTop, bBot = vBBot;
           const bX = cx - 7, bW = 14, bTubeBot = bBot - 18;
-          A.fillStyle = GLASS_FILL; A.fillRect(bX, bTop, bW, bTubeBot - bTop);
+          // Cylindrical borosilicate glass body
+          const burG = A.createLinearGradient(bX, 0, bX + bW, 0);
+          burG.addColorStop(0, 'rgba(116, 174, 170, 0.28)');
+          burG.addColorStop(0.28, 'rgba(255, 255, 255, 0.42)');
+          burG.addColorStop(0.65, 'rgba(241, 245, 249, 0.10)');
+          burG.addColorStop(1, 'rgba(104, 162, 158, 0.28)');
+          A.fillStyle = burG; A.fillRect(bX, bTop, bW, bTubeBot - bTop);
+          // Schellbach white enamel stripe + cobalt blue centerline on back of burette
+          A.fillStyle = 'rgba(255, 255, 255, 0.72)';
+          A.fillRect(cx - 2.4, bTop + 2, 4.8, bTubeBot - bTop - 4);
+          A.fillStyle = 'rgba(15, 92, 138, 0.52)';
+          A.fillRect(cx - 0.7, bTop + 2, 1.4, bTubeBot - bTop - 4);
+
           const remRatio = Math.max(0.05, 1 - appState.buretteVol / 45);
           const bLiqH = (bTubeBot - bTop - 6) * remRatio;
-          A.fillStyle = 'rgba(150, 160, 172, 0.16)';
-          A.fillRect(bX + 1.5, bTubeBot - bLiqH, bW - 3, bLiqH);
-          A.strokeStyle = 'rgba(51, 65, 85, 0.75)'; A.lineWidth = 1.2;
-          A.beginPath(); A.ellipse(cx, bTubeBot - bLiqH, (bW - 3) / 2, 1.8, 0, 0, Math.PI); A.stroke();
-          // graduations: 0 at top, 50 mL at bottom, labelled every 10 mL
+          const menY = bTubeBot - bLiqH;
+          // Titrant liquid column + Schellbach optical hourglass pinch right at meniscus!
+          A.fillStyle = 'rgba(186, 214, 232, 0.28)';
+          A.fillRect(bX + 1.5, menY, bW - 3, bLiqH);
+          A.fillStyle = 'rgba(15, 92, 138, 0.78)';
+          A.beginPath();
+          A.moveTo(cx - 2.6, menY - 2.4); A.lineTo(cx + 2.6, menY - 2.4); A.lineTo(cx, menY + 0.2); A.closePath();
+          A.moveTo(cx - 2.6, menY + 2.8); A.lineTo(cx + 2.6, menY + 2.8); A.lineTo(cx, menY + 0.2); A.closePath();
+          A.fill();
+          A.strokeStyle = 'rgba(51, 65, 85, 0.78)'; A.lineWidth = 1.2;
+          A.beginPath(); A.ellipse(cx, menY, (bW - 3) / 2, 1.9, 0, 0, Math.PI); A.stroke();
+
+          // Class-A amber/dark enamel graduations (0..50 mL)
           const gTop = bTop + 10, gBot = bTubeBot - 6;
-          A.strokeStyle = 'rgba(51, 65, 85, 0.7)'; A.lineWidth = 0.8;
+          A.strokeStyle = 'rgba(19, 25, 23, 0.72)'; A.lineWidth = 0.85;
           for (let k = 0; k <= 50; k += 5) {
             const ty = gTop + (gBot - gTop) * (k / 50);
             const major = k % 10 === 0;
-            A.beginPath(); A.moveTo(bX, ty); A.lineTo(bX + (major ? 7 : 4), ty); A.stroke();
+            A.beginPath(); A.moveTo(bX, ty); A.lineTo(bX + (major ? 7.5 : 4.2), ty); A.stroke();
             if (major) tinyText(String(k), bX - 3, ty, 'right');
           }
-          A.strokeStyle = GLASS_LINE; A.lineWidth = 1.4;
+          A.strokeStyle = 'rgba(51, 65, 85, 0.72)'; A.lineWidth = 1.4;
           A.beginPath(); A.moveTo(bX, bTop); A.lineTo(bX, bTubeBot); A.moveTo(bX + bW, bTop); A.lineTo(bX + bW, bTubeBot); A.stroke();
-          streak(bX + 11, bTop + 6, bX + 11, bTubeBot - 6, 1.4, 'rgba(255,255,255,0.85)');
-          // stopcock
+          // Top flared burette rim
+          A.beginPath(); A.ellipse(cx, bTop, 8.5, 2.0, 0, 0, Math.PI * 2);
+          A.fillStyle = 'rgba(226, 232, 240, 0.6)'; A.fill(); A.stroke();
+          streak(bX + 11.2, bTop + 5, bX + 11.2, bTubeBot - 5, 1.6, 'rgba(255,255,255,0.92)');
+
+          // Tapered white PTFE stopcock plug + instrument-blue ergonomic wing handle
           const scY = bBot - 16;
-          const sg = A.createLinearGradient(cx - 6, 0, cx + 6, 0);
-          sg.addColorStop(0, '#cfd5dc'); sg.addColorStop(0.5, '#f8fafc'); sg.addColorStop(1, '#b5bdc8');
-          A.fillStyle = sg; A.fillRect(cx - 6, scY, 12, 7);
-          A.strokeStyle = 'rgba(71,85,105,0.6)'; A.lineWidth = 0.8; A.strokeRect(cx - 6, scY, 12, 7);
-          A.fillStyle = '#334155';
-          if (appState.streamOn) { A.fillRect(cx + 6, scY + 1.5, 4, 4); A.fillRect(cx + 9, scY - 5, 4, 15); }
-          else { A.fillRect(cx + 6, scY + 1.5, 17, 4); A.fillRect(cx + 21, scY + 0.5, 3, 6); }
-          // delivery tip
-          A.strokeStyle = GLASS_LINE; A.lineWidth = 1.3;
+          const sg = A.createLinearGradient(cx - 7, 0, cx + 7, 0);
+          sg.addColorStop(0, '#d6dce2'); sg.addColorStop(0.45, '#ffffff'); sg.addColorStop(1, '#bcc6d0');
+          A.fillStyle = sg;
           A.beginPath();
-          A.moveTo(cx - 3.5, scY + 7); A.lineTo(cx - 3.5, bBot - 10); A.lineTo(cx - 0.8, bBot);
-          A.moveTo(cx + 3.5, scY + 7); A.lineTo(cx + 3.5, bBot - 10); A.lineTo(cx + 0.8, bBot);
+          A.moveTo(cx - 7, scY); A.lineTo(cx + 7, scY + 0.6); A.lineTo(cx + 7, scY + 6.4); A.lineTo(cx - 7, scY + 7);
+          A.closePath(); A.fill();
+          A.strokeStyle = 'rgba(51,65,85,0.68)'; A.lineWidth = 0.85; A.stroke();
+          // Retaining nut on left of PTFE plug
+          A.fillStyle = '#0f5c8a';
+          A.fillRect(cx - 10.5, scY + 1.2, 3.5, 4.6);
+          // Wing handle (vertical = OPEN ●, horizontal = SHUT ○)
+          const valveOpen = appState.streamOn || appState.autoDetOn;
+          A.fillStyle = valveOpen ? '#b45309' : '#0f5c8a';
+          if (valveOpen) {
+            A.fillRect(cx + 7, scY + 1.5, 4, 4);
+            A.fillRect(cx + 10, scY - 5.5, 4.2, 16);
+          } else {
+            A.fillRect(cx + 7, scY + 1.5, 16, 4);
+            A.fillRect(cx + 21, scY + 0.3, 3.2, 6.4);
+          }
+          // Drawn capillary delivery tip
+          A.strokeStyle = 'rgba(51, 65, 85, 0.72)'; A.lineWidth = 1.3;
+          A.beginPath();
+          A.moveTo(cx - 3.6, scY + 7); A.lineTo(cx - 3.0, bBot - 8); A.lineTo(cx - 0.8, bBot);
+          A.moveTo(cx + 3.6, scY + 7); A.lineTo(cx + 3.0, bBot - 8); A.lineTo(cx + 0.8, bBot);
           A.stroke();
 
-          // Falling droplets
+          // Glossy teardrop falling droplets
           for (const dr of appState.droplets) {
             A.fillStyle = dr.color;
-            A.beginPath(); A.arc(dr.x, dr.y, 3.0, 0, Math.PI * 2); A.fill();
-            A.strokeStyle = 'rgba(71,85,105,0.35)'; A.lineWidth = 0.7; A.stroke();
+            A.beginPath();
+            A.moveTo(dr.x, dr.y - 4.2);
+            A.quadraticCurveTo(dr.x + 3.2, dr.y + 0.5, dr.x, dr.y + 3.2);
+            A.quadraticCurveTo(dr.x - 3.2, dr.y + 0.5, dr.x, dr.y - 4.2);
+            A.fill();
+            A.strokeStyle = 'rgba(51,65,85,0.42)'; A.lineWidth = 0.7; A.stroke();
+            A.fillStyle = 'rgba(255,255,255,0.85)';
+            A.beginPath(); A.arc(dr.x - 0.9, dr.y + 0.2, 0.9, 0, Math.PI * 2); A.fill();
           }
 
           // 3. Iron Support Ring + Ceramic-Center Wire Gauze (石棉网/陶土网) for Flask & Evaporating Dish
@@ -10328,10 +10371,29 @@
             if (b.y < liqTop) elState.bubbles.splice(i, 1);
           }
 
-          // Render Electrolytic Cell
+          // Render Photorealistic Borosilicate Glass Electrolytic Tank
           eCtx.clearRect(0, 0, eW, eH);
+          const tankL = Math.max(12, eW * 0.08);
+          const tankR = Math.min(eW - 12, eW * 0.92);
+          const tankW = tankR - tankL;
+          const tankTop = liqTop - 16;
+          const tankBot = liqBot + 4;
 
-          // 1. Electrolyte Liquid with gentle wave (tints blue if Cu anode dissolves, pale green if Fe anode dissolves, fades as Cu2+ depletes!)
+          // Tank ground contact shadow
+          eCtx.fillStyle = 'rgba(19, 25, 23, 0.08)';
+          eCtx.beginPath(); eCtx.ellipse(eW * 0.5, tankBot + 5, tankW * 0.48, 5, 0, 0, Math.PI * 2); eCtx.fill();
+
+          // Borosilicate glass tank back tint
+          const tkBg = eCtx.createLinearGradient(tankL, 0, tankR, 0);
+          tkBg.addColorStop(0, 'rgba(116, 174, 170, 0.20)');
+          tkBg.addColorStop(0.14, 'rgba(255, 255, 255, 0.30)');
+          tkBg.addColorStop(0.5, 'rgba(250, 251, 250, 0.08)');
+          tkBg.addColorStop(0.88, 'rgba(148, 163, 184, 0.14)');
+          tkBg.addColorStop(1, 'rgba(104, 162, 158, 0.22)');
+          eCtx.fillStyle = tkBg;
+          eCtx.fillRect(tankL, tankTop, tankW, tankBot - tankTop);
+
+          // 1. Electrolyte Liquid clipped inside Borosilicate Glass Tank
           let baseCol = EL_SOL_BASE_COLOR[elState.solution] || [150, 160, 172, 0.12];
           if (elState.initCu2Mol === 0 && elState.cu2Mol > 0.0005) {
             const k = Math.min(1, elState.cu2Mol / 0.015);
@@ -10346,41 +10408,58 @@
           const lb = Math.round(baseCol[2] + (172 - baseCol[2]) * fade);
           const la = baseCol[3] + (0.12 - baseCol[3]) * fade;
 
+          eCtx.save();
           eCtx.beginPath();
-          eCtx.moveTo(0, liqTop);
-          for (let x = 0; x <= eW; x += 16) {
-            const wy = liqTop + Math.sin(elState.time * 1.8 + x * 0.015) * 2.2;
+          eCtx.rect(tankL + 3, tankTop, tankW - 6, tankBot - tankTop - 5);
+          eCtx.clip();
+
+          eCtx.beginPath();
+          eCtx.moveTo(tankL, liqTop);
+          for (let x = tankL; x <= tankR; x += 12) {
+            const wy = liqTop + Math.sin(elState.time * 1.9 + x * 0.018) * 1.8;
             eCtx.lineTo(x, wy);
           }
-          eCtx.lineTo(eW, eH);
-          eCtx.lineTo(0, eH);
+          eCtx.lineTo(tankR, tankBot);
+          eCtx.lineTo(tankL, tankBot);
           eCtx.closePath();
-          eCtx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, ${la})`;
+          const solGrad = eCtx.createLinearGradient(0, liqTop, 0, tankBot);
+          solGrad.addColorStop(0, `rgba(${lr}, ${lg}, ${lb}, ${Math.min(0.84, la * 0.96)})`);
+          solGrad.addColorStop(1, `rgba(${Math.round(lr * 0.78)}, ${Math.round(lg * 0.80)}, ${Math.round(lb * 0.86)}, ${Math.min(0.92, la * 1.32)})`);
+          eCtx.fillStyle = solGrad;
           eCtx.fill();
 
-          // Meniscus highlight
-          eCtx.strokeStyle = 'rgba(14, 116, 144, 0.45)';
-          eCtx.lineWidth = 2;
+          // 3-layer optical concave meniscus across tank
+          eCtx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+          eCtx.lineWidth = 2.0;
           eCtx.beginPath();
-          for (let x = 0; x <= eW; x += 16) {
-            const wy = liqTop + Math.sin(elState.time * 1.8 + x * 0.015) * 2.2;
-            if (x === 0) eCtx.moveTo(x, wy); else eCtx.lineTo(x, wy);
+          for (let x = tankL + 3; x <= tankR - 3; x += 12) {
+            const wy = liqTop - 1.2 + Math.sin(elState.time * 1.9 + x * 0.018) * 1.8;
+            if (x === tankL + 3) eCtx.moveTo(x, wy); else eCtx.lineTo(x, wy);
+          }
+          eCtx.stroke();
+          eCtx.strokeStyle = 'rgba(51, 65, 85, 0.55)';
+          eCtx.lineWidth = 1.2;
+          eCtx.beginPath();
+          for (let x = tankL + 3; x <= tankR - 3; x += 12) {
+            const wy = liqTop + 0.6 + Math.sin(elState.time * 1.9 + x * 0.018) * 1.8;
+            if (x === tankL + 3) eCtx.moveTo(x, wy); else eCtx.lineTo(x, wy);
           }
           eCtx.stroke();
 
-          // Pink Phenolphthalein Alkali Cloud at Cathode (OH-)
+          // Pink Phenolphthalein Alkali Diffusion Cloud at Cathode (OH-)
           if (elState.phenol && elState.alkaliCloud > 0.02) {
             const rad = 32 + elState.alkaliCloud * 68;
             const pGrad = eCtx.createRadialGradient(catX, (liqTop + liqBot) * 0.5, 6, catX, (liqTop + liqBot) * 0.5, rad);
-            pGrad.addColorStop(0, `rgba(236, 42, 138, ${0.72 * elState.alkaliCloud})`);
-            pGrad.addColorStop(1, 'rgba(236, 42, 138, 0)');
+            pGrad.addColorStop(0, `rgba(219, 39, 119, ${0.72 * elState.alkaliCloud})`);
+            pGrad.addColorStop(1, 'rgba(219, 39, 119, 0)');
             eCtx.fillStyle = pGrad;
             eCtx.beginPath();
             eCtx.arc(catX, (liqTop + liqBot) * 0.5, rad, 0, Math.PI * 2);
             eCtx.fill();
           }
+          eCtx.restore();
 
-          // 2. Labeled High-Contrast Ions inside solution (always legible & tappable for Chinese name!)
+          // 2. Labeled High-Contrast Ions inside solution (Okabe-Ito colorblind-safe: blue cation / amber-red anion)
           for (const ion of elState.ions) {
             const meta = getElectroIonMeta(ion.idx, ion.isCation);
             const driftX = current > 0.02 ? 0 : Math.sin(ion.driftPhase) * 4;
@@ -10391,55 +10470,66 @@
             ion._sx = ix;
             ion._sy = iy;
 
-            const rIon = meta.sym.length >= 4 ? 16 : 14;
+            const rIon = meta.sym.length >= 4 ? 15.5 : 13.5;
             eCtx.save();
-            // White outer halo ensures crisp contrast against ANY solution color!
             eCtx.beginPath();
             eCtx.arc(ix, iy, rIon + 1.8, 0, Math.PI * 2);
-            eCtx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+            eCtx.fillStyle = 'rgba(250, 251, 250, 0.96)';
             eCtx.fill();
-
-            // Solid deep blue (cation) / deep crimson (anion) token
             eCtx.beginPath();
             eCtx.arc(ix, iy, rIon, 0, Math.PI * 2);
-            eCtx.fillStyle = ion.isCation ? '#0b5cad' : '#b91c1c';
+            eCtx.fillStyle = ion.isCation ? '#0f5c8a' : '#8a4b08';
             eCtx.fill();
-
-            // Pure white bold ion symbol
-            eCtx.fillStyle = '#ffffff';
+            eCtx.fillStyle = '#fafbfa';
             eCtx.font = meta.sym.length >= 4
-              ? '700 10px ui-monospace, "SF Mono", -apple-system, sans-serif'
-              : '700 11.5px ui-monospace, "SF Mono", -apple-system, sans-serif';
+              ? '700 9.5px "JetBrains Mono", ui-monospace, monospace'
+              : '700 11px "JetBrains Mono", ui-monospace, monospace';
             eCtx.textAlign = 'center';
             eCtx.textBaseline = 'middle';
             eCtx.fillText(meta.sym, ix, iy + 0.5);
             eCtx.restore();
           }
 
-          // 3. External Wire Circuit & DC Power Supply Box
-          eCtx.strokeStyle = 'rgba(148, 163, 184, 0.72)';
-          eCtx.lineWidth = 3;
+          // 3. Insulated Lab Test Leads (Red Anode + / Blue-Black Cathode -) & Precision DC Power Supply
+          const boxW = 104, boxH = 30;
+          const boxL = eW * 0.5 - boxW * 0.5, boxR = eW * 0.5 + boxW * 0.5;
+          // Red positive lead (Anode -> Power Supply +)
+          eCtx.strokeStyle = '#991b1b';
+          eCtx.lineWidth = 3.2;
+          eCtx.lineCap = 'round';
+          eCtx.lineJoin = 'round';
           eCtx.beginPath();
           eCtx.moveTo(anX, rodTop);
           eCtx.lineTo(anX, wireTop);
+          eCtx.lineTo(boxL, wireTop);
+          eCtx.stroke();
+          // Blue-slate negative lead (Power Supply - -> Cathode)
+          eCtx.strokeStyle = '#0f5c8a';
+          eCtx.beginPath();
+          eCtx.moveTo(boxR, wireTop);
           eCtx.lineTo(catX, wireTop);
           eCtx.lineTo(catX, rodTop);
           eCtx.stroke();
 
-          // DC Power Supply Box in center of wire
-          const boxW = 86, boxH = 30;
-          eCtx.fillStyle = elState.powerOn ? '#0c4a6e' : '#1e293b';
-          eCtx.strokeStyle = elState.powerOn ? '#38bdf8' : '#64748b';
-          eCtx.lineWidth = 1.6;
-          eCtx.fillRect(eW * 0.5 - boxW / 2, wireTop - boxH / 2, boxW, boxH);
-          eCtx.strokeRect(eW * 0.5 - boxW / 2, wireTop - boxH / 2, boxW, boxH);
-          eCtx.fillStyle = '#ffffff';
-          eCtx.font = '700 14.5px -apple-system, sans-serif';
+          // Precision Benchtop DC Power Supply Box + binding posts
+          eCtx.fillStyle = '#fafbfa';
+          eCtx.strokeStyle = elState.powerOn ? '#0f5c8a' : '#87968f';
+          eCtx.lineWidth = 1.5;
+          eCtx.fillRect(boxL, wireTop - boxH / 2, boxW, boxH);
+          eCtx.strokeRect(boxL, wireTop - boxH / 2, boxW, boxH);
+          // Inner dark instrument LCD display
+          eCtx.fillStyle = elState.powerOn ? '#131917' : '#e4e8e6';
+          eCtx.fillRect(boxL + 10, wireTop - 10, boxW - 20, 20);
+          eCtx.fillStyle = elState.powerOn ? '#fafbfa' : '#46544f';
+          eCtx.font = '700 12px "JetBrains Mono", ui-monospace, monospace';
           eCtx.textAlign = 'center';
           eCtx.textBaseline = 'middle';
           eCtx.fillText(`DC ${elState.voltage.toFixed(1)}V`, eW * 0.5, wireTop);
+          // Red (+) and Blue (-) binding posts
+          eCtx.fillStyle = '#991b1b'; eCtx.beginPath(); eCtx.arc(boxL + 4, wireTop, 3.6, 0, Math.PI * 2); eCtx.fill();
+          eCtx.fillStyle = '#0f5c8a'; eCtx.beginPath(); eCtx.arc(boxR - 4, wireTop, 3.6, 0, Math.PI * 2); eCtx.fill();
 
-          // Flowing Electrons (e-) along wire: Anode -> Top -> Cathode
+          // Crisp non-glowing flowing electron markers (e-) along external wire: Anode -> Power -> Cathode
           if (current > 0.02) {
             const seg1 = rodTop - wireTop;
             const seg2 = catX - anX;
@@ -10450,47 +10540,45 @@
               if (d < seg1) { ex = anX; ey = rodTop - d; }
               else if (d < seg1 + seg2) { ex = anX + (d - seg1); ey = wireTop; }
               else { ex = catX; ey = wireTop + (d - seg1 - seg2); }
-              eCtx.fillStyle = '#38bdf8';
-              eCtx.shadowColor = '#38bdf8';
-              eCtx.shadowBlur = 8;
+              if (ex > boxL - 2 && ex < boxR + 2 && Math.abs(ey - wireTop) < 4) continue;
+              eCtx.fillStyle = '#fafbfa';
+              eCtx.strokeStyle = '#0f5c8a';
+              eCtx.lineWidth = 1.4;
               eCtx.beginPath();
-              eCtx.arc(ex, ey, 3.2, 0, Math.PI * 2);
+              eCtx.arc(ex, ey, 3.4, 0, Math.PI * 2);
               eCtx.fill();
-              eCtx.shadowBlur = 0;
+              eCtx.stroke();
             }
           }
 
-          // 4. Anode (+) Rod (dissolves thinner when active!) & Cathode (-) Rod (grows metal plating!)
-          const rodH = liqBot - rodTop - 10;
+          // 4. Cylindrical Metallic/Graphite Electrodes + Alligator Clips + Crystalline Plating
+          const rodH = tankBot - rodTop - 12;
           const anW = Math.max(8, 18 * (1 - elState.anodeWear * 0.55));
           const catW = 18;
 
-          // Anode rod
-          const anCol = EL_ROD_COLOR[elState.anode] || ['#475569', '#1e293b'];
-          const anGrad = eCtx.createLinearGradient(anX - anW / 2, 0, anX + anW / 2, 0);
-          anGrad.addColorStop(0, anCol[0]); anGrad.addColorStop(1, anCol[1]);
-          eCtx.fillStyle = anGrad;
-          eCtx.fillRect(anX - anW / 2, rodTop, anW, rodH);
+          const drawElectrodeRod = (rx, rw, matKey) => {
+            const c = EL_ROD_COLOR[matKey] || ['#475569', '#1e293b'];
+            const rg = eCtx.createLinearGradient(rx - rw / 2, 0, rx + rw / 2, 0);
+            rg.addColorStop(0, c[1]); rg.addColorStop(0.32, c[0]); rg.addColorStop(0.55, '#f8fafc'); rg.addColorStop(0.85, c[0]); rg.addColorStop(1, c[1]);
+            eCtx.fillStyle = rg;
+            eCtx.fillRect(rx - rw / 2, rodTop, rw, rodH);
+            eCtx.strokeStyle = 'rgba(19, 25, 23, 0.55)';
+            eCtx.lineWidth = 1;
+            eCtx.strokeRect(rx - rw / 2, rodTop, rw, rodH);
+            // Metallic alligator clip jaws gripping top of electrode
+            eCtx.fillStyle = '#cbd5e1';
+            eCtx.strokeStyle = '#334155';
+            eCtx.lineWidth = 1;
+            eCtx.beginPath();
+            eCtx.moveTo(rx - 5, rodTop - 6); eCtx.lineTo(rx + 5, rodTop - 6);
+            eCtx.lineTo(rx + 7, rodTop + 6); eCtx.lineTo(rx - 7, rodTop + 6);
+            eCtx.closePath(); eCtx.fill(); eCtx.stroke();
+          };
 
-          // High-contrast Anode label badge
-          const anTxt = `阳极 + (${elState.anode})`;
-          eCtx.font = '700 13px -apple-system, sans-serif';
-          const anTw = eCtx.measureText(anTxt).width + 14;
-          eCtx.fillStyle = '#b91c1c';
-          eCtx.fillRect(anX - anTw / 2, rodTop - 25, anTw, 21);
-          eCtx.fillStyle = '#ffffff';
-          eCtx.textAlign = 'center';
-          eCtx.textBaseline = 'middle';
-          eCtx.fillText(anTxt, anX, rodTop - 14.5);
+          drawElectrodeRod(anX, anW, elState.anode);
+          drawElectrodeRod(catX, catW, elState.cathode);
 
-          // Cathode rod
-          const catCol = EL_ROD_COLOR[elState.cathode] || ['#475569', '#1e293b'];
-          const catGrad = eCtx.createLinearGradient(catX - catW / 2, 0, catX + catW / 2, 0);
-          catGrad.addColorStop(0, catCol[0]); catGrad.addColorStop(1, catCol[1]);
-          eCtx.fillStyle = catGrad;
-          eCtx.fillRect(catX - catW / 2, rodTop, catW, rodH);
-
-          // Metal Plating Layer growing on submerged part of Cathode (stays visible even after entering Stage 2 water electrolysis!)
+          // Realistic granular/crystalline metal electroplating layer on submerged Cathode
           const activePlateColor = rule.plateColor || elState.plateColorLast;
           if (activePlateColor && elState.cathodePlate > 0.001) {
             const pp = elState.cathodePlate;
@@ -10498,27 +10586,63 @@
             const extra = pp * 7.5;
             eCtx.save();
             eCtx.globalAlpha = t * t * (3 - 2 * t);
-            eCtx.fillStyle = activePlateColor;
-            eCtx.fillRect(catX - catW / 2 - extra, liqTop + 2, catW + extra * 2, rodTop + rodH - liqTop + extra * 0.5);
+            const pg = eCtx.createLinearGradient(catX - catW / 2 - extra, 0, catX + catW / 2 + extra, 0);
+            pg.addColorStop(0, activePlateColor);
+            pg.addColorStop(0.45, '#ffffff');
+            pg.addColorStop(1, activePlateColor);
+            eCtx.fillStyle = pg;
+            eCtx.fillRect(catX - catW / 2 - extra, liqTop + 2, catW + extra * 2, rodTop + rodH - liqTop + extra * 0.4);
+            eCtx.strokeStyle = 'rgba(19, 25, 23, 0.35)';
+            eCtx.lineWidth = 0.8;
+            eCtx.strokeRect(catX - catW / 2 - extra, liqTop + 2, catW + extra * 2, rodTop + rodH - liqTop + extra * 0.4);
             eCtx.restore();
           }
 
-          // High-contrast Cathode label badge
-          const catTxt = `阴极 - (${elState.cathode})`;
-          eCtx.font = '700 13px -apple-system, sans-serif';
-          const catTw = eCtx.measureText(catTxt).width + 14;
-          eCtx.fillStyle = '#0b5cad';
-          eCtx.fillRect(catX - catTw / 2, rodTop - 25, catTw, 21);
-          eCtx.fillStyle = '#ffffff';
+          // Borosilicate Glass Tank Outer Walls, Thick Green-Tinted Floor Slab & Specular Reflections
+          eCtx.fillStyle = 'rgba(104, 162, 158, 0.28)';
+          eCtx.fillRect(tankL, tankBot - 6, tankW, 6);
+          eCtx.strokeStyle = 'rgba(51, 65, 85, 0.72)';
+          eCtx.lineWidth = 1.8;
+          eCtx.beginPath();
+          eCtx.moveTo(tankL, tankTop); eCtx.lineTo(tankL, tankBot);
+          eCtx.lineTo(tankR, tankBot); eCtx.lineTo(tankR, tankTop);
+          eCtx.stroke();
+          // Curved studio glass reflections on tank front
+          eCtx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+          eCtx.fillRect(tankL + 6, tankTop + 6, 4.5, tankBot - tankTop - 16);
+          eCtx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+          eCtx.fillRect(tankR - 10, tankTop + 10, 2.5, tankBot - tankTop - 22);
+
+          // High-contrast Dual-Encoded Anode & Cathode Badges
+          const anTxt = `阳极 + (${elState.anode})`;
+          eCtx.font = '700 12px "IBM Plex Sans", sans-serif';
+          const anTw = eCtx.measureText(anTxt).width + 12;
+          eCtx.fillStyle = '#8a4b08';
+          eCtx.fillRect(anX - anTw / 2, rodTop - 28, anTw, 20);
+          eCtx.fillStyle = '#fafbfa';
           eCtx.textAlign = 'center';
           eCtx.textBaseline = 'middle';
-          eCtx.fillText(catTxt, catX, rodTop - 14.5);
+          eCtx.fillText(anTxt, anX, rodTop - 18);
 
-          // 5. Electrode Gas Bubbles
+          const catTxt = `阴极 - (${elState.cathode})`;
+          const catTw = eCtx.measureText(catTxt).width + 12;
+          eCtx.fillStyle = '#0f5c8a';
+          eCtx.fillRect(catX - catTw / 2, rodTop - 28, catTw, 20);
+          eCtx.fillStyle = '#fafbfa';
+          eCtx.fillText(catTxt, catX, rodTop - 18);
+
+          // 5. Glassy Specular Electrode Gas Bubbles
           for (const b of elState.bubbles) {
             eCtx.beginPath();
             eCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
             eCtx.fillStyle = b.color;
+            eCtx.fill();
+            eCtx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+            eCtx.lineWidth = 0.7;
+            eCtx.stroke();
+            eCtx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            eCtx.beginPath();
+            eCtx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, Math.max(0.6, b.r * 0.28), 0, Math.PI * 2);
             eCtx.fill();
           }
         }
@@ -10872,41 +10996,108 @@
 
           updateNuclearUI();
 
-          // Render Nuclear Physics Chamber
+          // Render Brushed Stainless-Steel Reactor Pressure Vessel & Instrumentation Chamber
           nCtx.clearRect(0, 0, nW, nH);
+          const chX = 10, chW = nW - 20, chH = Math.max(80, botB - topB);
+          // Interior coolant / vacuum chamber backing
+          nCtx.fillStyle = nucState.mode === 'fission' ? 'rgba(15, 92, 138, 0.045)' : (nucState.mode === 'fusion' ? 'rgba(138, 75, 8, 0.04)' : '#fafbfa');
+          nCtx.fillRect(chX, topB, chW, chH);
+          // Double-walled brushed steel pressure vessel frame + corner flange bolts
+          nCtx.strokeStyle = '#87968f';
+          nCtx.lineWidth = 3.2;
+          nCtx.strokeRect(chX, topB, chW, chH);
+          nCtx.strokeStyle = '#c8d1cd';
+          nCtx.lineWidth = 1;
+          nCtx.strokeRect(chX + 4, topB + 4, chW - 8, chH - 8);
+          nCtx.fillStyle = '#6d7b75';
+          [[chX + 8, topB + 8], [chX + chW - 8, topB + 8], [chX + 8, botB - 8], [chX + chW - 8, botB - 8]].forEach(([bx, by]) => {
+            nCtx.beginPath(); nCtx.arc(bx, by, 2.2, 0, Math.PI * 2); nCtx.fill();
+          });
 
-          // Chamber border & Cherenkov glow
-          nCtx.strokeStyle = 'rgba(192, 132, 252, 0.22)';
-          nCtx.lineWidth = 1.5;
-          nCtx.strokeRect(10, topB, nW - 20, botB - topB);
-
-          // Control Rods (Fission)
+          // Graduated Metallic Cadmium Control Rods (Fission)
           if (nucState.mode === 'fission') {
             for (const rx of rodXs) {
-              nCtx.fillStyle = '#475569';
-              nCtx.strokeStyle = '#94a3b8';
-              nCtx.lineWidth = 1.2;
-              nCtx.fillRect(rx - 5, topB, 10, rodBotY - topB);
-              nCtx.strokeRect(rx - 5, topB, 10, rodBotY - topB);
+              const rodHNow = Math.max(4, rodBotY - topB);
+              // Top drive-shaft guide bushing
+              nCtx.fillStyle = '#334155';
+              nCtx.fillRect(rx - 8, topB - 3, 16, 7);
+              // Cylindrical metallic Cd rod shading
+              const rg = nCtx.createLinearGradient(rx - 5.5, 0, rx + 5.5, 0);
+              rg.addColorStop(0, '#334155'); rg.addColorStop(0.35, '#cbd5e1'); rg.addColorStop(0.7, '#64748b'); rg.addColorStop(1, '#1e293b');
+              nCtx.fillStyle = rg;
+              nCtx.fillRect(rx - 5.5, topB + 3, 11, Math.max(0, rodHNow - 3));
+              nCtx.strokeStyle = '#131917';
+              nCtx.lineWidth = 0.9;
+              nCtx.strokeRect(rx - 5.5, topB + 3, 11, Math.max(0, rodHNow - 3));
+              // Insertion graduation ticks along cadmium rod
+              nCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+              for (let ty = topB + 14; ty < rodBotY - 6; ty += 14) {
+                nCtx.beginPath(); nCtx.moveTo(rx - 4, ty); nCtx.lineTo(rx + 4, ty); nCtx.stroke();
+              }
+              // High-contrast amber absorber tip cap
+              if (rodHNow > 10) {
+                nCtx.fillStyle = '#b45309';
+                nCtx.fillRect(rx - 5.5, rodBotY - 5, 11, 5);
+              }
             }
           }
 
-          // Tokamak Plasma Aura (Fusion)
-          if (nucState.mode === 'fusion' && nucState.fusionTemp >= 100) {
-            const pGrad = nCtx.createRadialGradient(nW / 2, (topB + botB) / 2, 10, nW / 2, (topB + botB) / 2, nW * 0.45);
-            pGrad.addColorStop(0, 'rgba(251, 146, 60, 0.26)');
-            pGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            nCtx.fillStyle = pGrad;
-            nCtx.fillRect(10, topB, nW - 20, botB - topB);
+          // Tokamak Magnetic Confinement Toroidal Field Rings (Fusion)
+          if (nucState.mode === 'fusion') {
+            const fcx = nW * 0.5, fcy = (topB + botB) * 0.5;
+            nCtx.save();
+            nCtx.strokeStyle = nucState.fusionTemp >= 100 ? 'rgba(180, 83, 9, 0.34)' : 'rgba(15, 92, 138, 0.22)';
+            nCtx.lineWidth = 1.1;
+            nCtx.setLineDash([4, 4]);
+            [0.42, 0.30, 0.18].forEach(k => {
+              nCtx.beginPath();
+              nCtx.ellipse(fcx, fcy, chW * k, chH * k * 0.9, 0, 0, Math.PI * 2);
+              nCtx.stroke();
+            });
+            nCtx.restore();
+            if (nucState.fusionTemp >= 100) {
+              const pGrad = nCtx.createRadialGradient(fcx, fcy, 10, fcx, fcy, chW * 0.44);
+              pGrad.addColorStop(0, 'rgba(245, 158, 11, 0.24)');
+              pGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              nCtx.fillStyle = pGrad;
+              nCtx.fillRect(chX + 4, topB + 4, chW - 8, chH - 8);
+            }
           }
 
-          // Shielding Wall (Decay)
+          // Material-Textured Shielding Barrier (Decay: Cellulose Paper / Brushed Al / Interlocking Pb Bricks)
           if (nucState.mode === 'decay' && nucState.shield !== 'none') {
             const wallX = nW * 0.56;
-            const wWidth = nucState.shield === 'paper' ? 4 : (nucState.shield === 'al' ? 12 : 24);
-            const wColor = nucState.shield === 'paper' ? '#f8fafc' : (nucState.shield === 'al' ? '#94a3b8' : '#334155');
-            nCtx.fillStyle = wColor;
-            nCtx.fillRect(wallX - wWidth / 2, topB + 10, wWidth, botB - topB - 20);
+            const wWidth = nucState.shield === 'paper' ? 5 : (nucState.shield === 'al' ? 14 : 28);
+            const wy = topB + 12, wh = chH - 24;
+            if (nucState.shield === 'paper') {
+              nCtx.fillStyle = '#faf8f2';
+              nCtx.fillRect(wallX - wWidth / 2, wy, wWidth, wh);
+              nCtx.strokeStyle = '#a8a29e'; nCtx.lineWidth = 1;
+              nCtx.strokeRect(wallX - wWidth / 2, wy, wWidth, wh);
+            } else if (nucState.shield === 'al') {
+              const alg = nCtx.createLinearGradient(wallX - wWidth / 2, 0, wallX + wWidth / 2, 0);
+              alg.addColorStop(0, '#94a3b8'); alg.addColorStop(0.4, '#f1f5f9'); alg.addColorStop(1, '#64748b');
+              nCtx.fillStyle = alg;
+              nCtx.fillRect(wallX - wWidth / 2, wy, wWidth, wh);
+              nCtx.strokeStyle = '#334155'; nCtx.lineWidth = 1.1;
+              nCtx.strokeRect(wallX - wWidth / 2, wy, wWidth, wh);
+            } else {
+              const pbg = nCtx.createLinearGradient(wallX - wWidth / 2, 0, wallX + wWidth / 2, 0);
+              pbg.addColorStop(0, '#1e293b'); pbg.addColorStop(0.45, '#475569'); pbg.addColorStop(1, '#0f172a');
+              nCtx.fillStyle = pbg;
+              nCtx.fillRect(wallX - wWidth / 2, wy, wWidth, wh);
+              nCtx.strokeStyle = '#94a3b8'; nCtx.lineWidth = 0.8;
+              for (let by = wy + 18; by < wy + wh; by += 18) {
+                nCtx.beginPath(); nCtx.moveTo(wallX - wWidth / 2, by); nCtx.lineTo(wallX + wWidth / 2, by); nCtx.stroke();
+              }
+              nCtx.strokeStyle = '#131917'; nCtx.lineWidth = 1.3;
+              nCtx.strokeRect(wallX - wWidth / 2, wy, wWidth, wh);
+            }
+            const sLbl = nucState.shield === 'paper' ? '纸张 0.2mm' : (nucState.shield === 'al' ? '铝板 Al 5mm' : '铅砖 Pb 50mm');
+            nCtx.fillStyle = '#46544f';
+            nCtx.font = '700 9.5px "JetBrains Mono", ui-monospace, monospace';
+            nCtx.textAlign = 'center';
+            nCtx.fillText(sLbl, wallX, wy - 4);
           }
 
           // Nuclei (crisp non-glowing scientific particles with high-contrast outlines)
