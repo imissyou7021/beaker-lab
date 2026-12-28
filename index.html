@@ -2599,6 +2599,173 @@
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .electro-dock, .electro-eq-card, .equation-card, .titration-plot-card, .lab-ribbon, .air-panel, .sheet, .eln-sheet, .bench-nav-rail { background: var(--color-panel); }
     }
+
+    /* ==================================================================
+       FOCUS & CLARITY REFINEMENT LAYER  ·  v5.2 "SIGNAL OVER NOISE"
+       1. Strip non-essential boilerplate codes, minor ticks & tutorial clutter
+       2. Maximise contrast, scale & callout prominence on key data & insights
+       ================================================================== */
+
+    /* 1. Hide bureaucratic method codes, ambient boilerplate & redundant hints */
+    .lab-method-id,
+    .lab-ref-cond,
+    .bench-nav-btn .bn-idx,
+    .plot-footer > span:not(.plot-cursor-readout) {
+      display: none !important;
+    }
+
+    /* Softer background coordinate field so foreground data & curves dominate */
+    .beaker-screen, .apparatus-screen, .electro-screen, .nuclear-screen, .hplc-screen, .uni-screen {
+      background-image:
+        radial-gradient(ellipse 85% 55% at 50% 38%, var(--hud-field) 0%, transparent 72%),
+        linear-gradient(to right, var(--color-grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--color-grid-major) 1px, transparent 1px),
+        linear-gradient(180deg, var(--hud-bg-a) 0%, var(--hud-bg-b) 100%) !important;
+      background-size: 100% 100%, 140px 140px, 140px 140px, 100% 100% !important;
+    }
+
+    /* Remove corner-tick noise on control dock & plot wrapper; reserve for data cards */
+    .electro-dock::after,
+    .titration-plot-card::after {
+      display: none !important;
+    }
+
+    /* Clean slider rail: remove 50-tick micro comb, keep only 4 major quarter ticks */
+    .e-slider, input[type="range"] {
+      background-image:
+        linear-gradient(90deg, var(--hud-accent-2) 0%, var(--hud-accent) var(--p), transparent var(--p)),
+        linear-gradient(var(--track-bg), var(--track-bg)),
+        repeating-linear-gradient(90deg, var(--tick-ink) 0 1px, transparent 1px 25%) !important;
+      background-size: 100% 3.5px, 100% 3.5px, calc(100% - 1px) 5px !important;
+      background-position: 0 50%, 0 50%, 0 100% !important;
+    }
+
+    /* Top navigation tabs: cleaner, bolder bench names without tiny index prefixes */
+    .bench-nav-btn {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    /* 2. Primary Digital Readouts: BIG numbers, subdued secondary units */
+    #tempVal, #appTempDisp, #appPhDisp, #electroVoltDisp, #electroAmpDisp,
+    #hplcTimeDisp, #hplcPressDisp, #uniVal1Disp, #uniVal2Disp {
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: #ffffff;
+    }
+    #nucStatusTxt {
+      font-size: 14.5px;
+      font-weight: 750;
+      letter-spacing: 0.3px;
+    }
+    .temp-pill .unit,
+    #appMetricLbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      opacity: 0.76;
+      letter-spacing: 0.2px;
+    }
+
+    /* Quantitative telemetry cells (Faraday Q / mol, Nuclear ΔE / Δm / Status) */
+    .electro-calc-card .calc-k {
+      font-size: 10px;
+      letter-spacing: 0.4px;
+      opacity: 0.78;
+    }
+    .electro-calc-card .calc-v {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .slider-val {
+      font-size: 15.5px;
+      font-weight: 800;
+    }
+
+    /* 3. Core Chemical Equations, Phenomenon Callouts & Key Conclusion Badges */
+    .eq-formula {
+      font-size: 20px;
+      font-weight: 750;
+      line-height: 1.38;
+      color: var(--color-ink);
+    }
+    .eq-desc {
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--accent-tint);
+      border: 1px solid var(--glass-edge);
+      color: var(--color-ink);
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.45;
+    }
+    .electro-eq-tag {
+      font-size: 12.5px;
+      font-weight: 750;
+      color: var(--color-ch-signal);
+    }
+    .electro-eq-val {
+      font-size: 15.5px;
+      font-weight: 750;
+      color: var(--color-ink);
+    }
+    #appVolDisp {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--color-ch-signal);
+    }
+    .plot-ep-badge,
+    .hplc-rs-chip {
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .plot-cursor-readout {
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    /* Dynamic Phenomenon / Key-Conclusion Callout Strip inside bench cards */
+    .eq-hint {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 550;
+      line-height: 1.42;
+      color: var(--color-ink-secondary);
+    }
+    .eq-hint.is-key {
+      margin-top: 6px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: var(--ok-tint);
+      border-left: 3px solid var(--color-status-ok);
+      color: var(--color-ink);
+      font-size: 13.2px;
+      font-weight: 700;
+    }
+    .eq-hint.is-warn {
+      margin-top: 6px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: var(--alert-tint);
+      border-left: 3px solid var(--color-interlock);
+      color: var(--color-interlock);
+      font-size: 13.2px;
+      font-weight: 750;
+    }
+
+    @media (max-width: 374px) {
+      #tempVal, #appTempDisp, #appPhDisp, #electroVoltDisp, #electroAmpDisp,
+      #hplcTimeDisp, #hplcPressDisp, #uniVal1Disp, #uniVal2Disp { font-size: 14.8px; }
+      .electro-calc-card .calc-v { font-size: 14.5px; }
+      .eq-formula { font-size: 17.5px; }
+      .electro-eq-val, #appVolDisp { font-size: 14px; }
+      .bench-nav-btn { font-size: 11.8px; }
+    }
   </style>
 </head>
 <body>
@@ -2692,7 +2859,7 @@
 
       <!-- Chemical Equation Floating Banner -->
       <div class="equation-card empty-state" id="equationCard">
-        <div class="eq-empty" id="eqEmpty">点击右上角「添加」做实验 · <b>往左滑依次进入：器材台 → 电解池 → 核物理 → 色谱 ←</b></div>
+        <div class="eq-empty" id="eqEmpty">点击右上角 <b>「+ 添加」</b> 投入试剂观察化学反应</div>
         <div id="eqContent" style="display:none;">
           <div class="eq-top-row">
             <span class="eq-badge" id="eqBadge">化学反应</span>
@@ -2785,7 +2952,7 @@
               <span class="electro-eq-tag" id="appTitleTag">酸碱中和滴定</span>
               <span class="electro-eq-val" id="appVolDisp">V = 0.00 / 40.00 mL</span>
             </div>
-            <div class="eq-hint" id="appHintDisp">基准：20.00 mL 0.100 mol·L⁻¹ 底液 · 0.100 mol·L⁻¹ 滴定液（25.0 °C，101.3 kPa）；可点右上「曲线」查看 pH 与 dpH/dV 微分峰。</div>
+            <div class="eq-hint" id="appHintDisp">20.00 mL 底液 (0.100 M) · 点「▶ 自动滴定 DET」自动追踪等当点突跃</div>
           </div>
 
           <!-- Analytical Dual-Axis Titration Curve (pH + dpH/dV + pH 7.00 Baseline + Interactive Cursor) -->
@@ -2999,7 +3166,7 @@
 
           <div class="electro-eq-card">
             <div class="electro-eq-row"><span class="electro-eq-tag" id="nucModeTag">核裂变</span><span class="electro-eq-val" id="nucEqVal">²³⁵₉₂U + ¹₀n → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3¹₀n + 200 MeV</span></div>
-            <div class="eq-hint" id="nucDescVal">点击「发射中子」或轻点屏幕触发链式反应；拉下控制棒吸收中子防止超临界！</div>
+            <div class="eq-hint" id="nucDescVal">发射慢中子触发链式裂变（单次释放 200 MeV）；调节镉控制棒控制反应速率</div>
           </div>
 
           <div class="electro-calc-card">
@@ -3101,7 +3268,7 @@
               <span class="electro-eq-tag" id="hplcTitleTag">反相 C18 液相色谱</span>
               <span class="hplc-rs-chip" id="hplcRsDisp">R_s = 2.68 · 达标</span>
             </div>
-            <div class="eq-hint" id="hplcHintDisp">点「▶ 进样」观察分子色带穿过 C18 柱并实时出峰；点右上「原理演示」看 5 步拆解与整数心算。</div>
+            <div class="eq-hint" id="hplcHintDisp">极性大的组分先出峰，疏水组分保留更久；分离度 R_s ≥ 1.50 即达基线分离</div>
             <table class="peak-table" id="hplcPeakTable" aria-label="HPLC 色谱峰积分表">
               <thead>
                 <tr><th>峰</th><th>组分</th><th>t_R(m)</th><th>k</th><th>R_s</th><th>面积%</th></tr>
@@ -3197,10 +3364,10 @@
 
           <div class="electro-eq-card">
             <div class="electro-eq-row">
-              <span class="electro-eq-tag" id="uniTitleTag">有机化学 · 乙醇-水常压蒸馏与共沸精馏</span>
+              <span class="electro-eq-tag" id="uniTitleTag">有机化学 · 乙醇-水常压蒸馏</span>
               <span class="hplc-rs-chip" id="uniMetricChip">纯度 95.6% 共沸上限</span>
             </div>
-            <div class="eq-hint" id="uniHintDisp">开启冷凝水（下口进、上口出）后升温至 78.3 °C，乙醇率先汽化经直形冷凝管液化收集；未开冷凝水高温将触发安全告警。</div>
+            <div class="eq-hint" id="uniHintDisp">沸点差分离：78.3 °C 乙醇率先汽化，经冷凝水（下进上出）液化收集</div>
           </div>
         </div>
 
@@ -4557,10 +4724,9 @@
         c.closePath();
       }
 
-      // Digital-oscilloscope display: phosphor background + sub-division dot lattice + centre tick axes
+      // Digital-oscilloscope display: clean phosphor background + subtle centre reference cross
       function scopeBackdrop(c, x, y, w, h, th, opts = {}) {
         if (w < 8 || h < 8) return;
-        const cols = opts.cols || 10, rows = opts.rows || 8;
         c.save();
         const bg = c.createLinearGradient(0, y, 0, y + h);
         if (th.dark) {
@@ -4579,29 +4745,6 @@
           c.fillStyle = vg;
           c.fillRect(x, y, w, h);
         }
-        // Sub-division dot lattice (5 per division)
-        c.fillStyle = th.gridMinor;
-        const sx = w / (cols * 5), sy = h / (rows * 5);
-        if (sx > 3 && sy > 3) {
-          for (let i = 1; i < cols; i++) {
-            const gx = x + (w * i) / cols;
-            for (let j = 1; j < rows * 5; j++) c.fillRect(gx - 0.5, y + j * sy - 0.5, 1, 1);
-          }
-          for (let j = 1; j < rows; j++) {
-            const gy = y + (h * j) / rows;
-            for (let i = 1; i < cols * 5; i++) c.fillRect(x + i * sx - 0.5, gy - 0.5, 1, 1);
-          }
-        }
-        // Centre graticule with fine ticks
-        c.strokeStyle = th.chartGrid;
-        c.lineWidth = 1;
-        const cx = Math.round(x + w * 0.5) + 0.5, cy = Math.round(y + h * 0.5) + 0.5;
-        c.beginPath();
-        c.moveTo(cx, y); c.lineTo(cx, y + h);
-        c.moveTo(x, cy); c.lineTo(x + w, cy);
-        for (let i = 1; i < cols * 5; i++) { const tx = x + i * sx; c.moveTo(tx, cy - 2); c.lineTo(tx, cy + 2); }
-        for (let j = 1; j < rows * 5; j++) { const ty = y + j * sy; c.moveTo(cx - 2, ty); c.lineTo(cx + 2, ty); }
-        c.stroke();
         c.restore();
       }
 
@@ -4694,28 +4837,28 @@
       function scopeReadout(c, x, y, lines, th, rect, color) {
         if (!lines || !lines.length) return;
         c.save();
-        c.font = '600 9.5px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
+        c.font = '700 11px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
         let tw = 0;
         for (const ln of lines) tw = Math.max(tw, c.measureText(ln).width);
-        const bw = Math.ceil(tw) + 14, bh = lines.length * 12 + 7;
+        const bw = Math.ceil(tw) + 16, bh = lines.length * 14 + 8;
         let bx = x + 13;
         if (bx + bw > rect.x1 - 2) bx = x - 13 - bw;
         bx = Math.max(rect.x0 + 2, Math.min(rect.x1 - bw - 2, bx));
         let by = (y != null ? y : rect.y0 + 4) - bh - 9;
         if (by < rect.y0 + 2) by = (y != null ? y : rect.y0) + 9;
         by = Math.max(rect.y0 + 2, Math.min(rect.y1 - bh - 2, by));
-        hudRoundRect(c, bx, by, bw, bh, 4);
+        hudRoundRect(c, bx, by, bw, bh, 5);
         c.fillStyle = th.readoutBg;
         c.fill();
-        c.strokeStyle = colorA(color, 0.75);
-        c.lineWidth = 1;
+        c.strokeStyle = colorA(color, 0.85);
+        c.lineWidth = 1.2;
         c.stroke();
         c.fillStyle = color;
-        c.fillRect(bx, by + 3, 2, bh - 6);
+        c.fillRect(bx, by + 3, 2.5, bh - 6);
         c.fillStyle = th.readoutInk;
         c.textAlign = 'left';
         c.textBaseline = 'top';
-        lines.forEach((ln, i) => c.fillText(ln, bx + 7, by + 4 + i * 12));
+        lines.forEach((ln, i) => c.fillText(ln, bx + 8, by + 4 + i * 14));
         c.restore();
       }
 
@@ -4812,14 +4955,14 @@
         c.restore();
       }
 
-      // Crisp optical DAQ viewport reticles + calibrated micro-scale + telemetry stamp
-      function drawStemViewportHUD(c, w, topY, botY, tagText) {
+      // Clean optical 4-corner framing brackets (stripped of vernier tick clutter & technical watermarks)
+      function drawStemViewportHUD(c, w, topY, botY) {
         if (!c || botY - topY < 90) return;
         const dk = isDarkTheme();
         const acc = dk ? '0, 229, 255' : '14, 120, 220';
         const xL = 8, xR = w - 8;
         const yT = Math.round(topY) + 3, yB = Math.round(botY) - 3;
-        const arm = 11;
+        const arm = 10;
         c.save();
         c.lineCap = 'round';
         const bracket = () => {
@@ -4829,35 +4972,9 @@
           c.moveTo(xL, yB - arm); c.lineTo(xL, yB); c.lineTo(xL + arm, yB);
           c.moveTo(xR - arm, yB); c.lineTo(xR, yB); c.lineTo(xR, yB - arm);
         };
-        c.strokeStyle = `rgba(${acc}, ${dk ? 0.16 : 0.10})`;
-        c.lineWidth = 4;
+        c.strokeStyle = `rgba(${acc}, ${dk ? 0.55 : 0.42})`;
+        c.lineWidth = 1.2;
         bracket(); c.stroke();
-        c.strokeStyle = `rgba(${acc}, ${dk ? 0.75 : 0.6})`;
-        c.lineWidth = 1.3;
-        bracket(); c.stroke();
-
-        // Right-edge optical vernier ticks (every 16 px)
-        c.strokeStyle = `rgba(${acc}, ${dk ? 0.28 : 0.22})`;
-        c.lineWidth = 1;
-        c.beginPath();
-        for (let ty = yT + 18; ty < yB - 16; ty += 16) {
-          const major = ((ty - yT) % 48) < 16;
-          c.moveTo(xR, ty);
-          c.lineTo(xR - (major ? 6 : 3), ty);
-        }
-        c.stroke();
-
-        if (tagText) {
-          c.font = '600 9px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
-          c.textAlign = 'right';
-          c.textBaseline = 'top';
-          const tw = c.measureText(tagText).width;
-          const blink = 0.55 + 0.45 * Math.sin(performance.now() * 0.004);
-          c.fillStyle = `rgba(${dk ? '16, 240, 160' : '5, 150, 105'}, ${blink.toFixed(2)})`;
-          c.beginPath(); c.arc(xR - 10 - tw, yT + 7.5, 2.2, 0, Math.PI * 2); c.fill();
-          c.fillStyle = `rgba(${acc}, ${dk ? 0.85 : 0.72})`;
-          c.fillText(tagText, xR - 4, yT + 3);
-        }
         c.restore();
       }
 
@@ -4920,17 +5037,6 @@
           c.fillRect(x1, benchY - 1.5, x2 - x1, 5);
           c.globalAlpha = 1;
         }
-
-        // Laser-etched millimetre scale along the front edge
-        c.strokeStyle = dk ? 'rgba(0, 229, 255, 0.22)' : 'rgba(255, 255, 255, 0.45)';
-        c.lineWidth = 0.8;
-        c.beginPath();
-        for (let tx = x1 + 12; tx < x2 - 10; tx += 12) {
-          const tall = ((Math.round(tx - x1)) % 60) === 12;
-          c.moveTo(tx, benchY + 3);
-          c.lineTo(tx, benchY + (tall ? 7 : 5));
-        }
-        c.stroke();
         c.restore();
       }
 
@@ -8314,72 +8420,53 @@
         ctx.stroke();
         ctx.restore();
 
-        // 12. Full-Height Borosilicate Beaker Graduation Scale (bottom-to-top full phone height, 100% calibrated to liquid mL!)
+        // 12. Clean Calibrated Beaker Volume Scale (major 100 mL milestones only, zero micro-tick clutter)
         ctx.save();
         const maxH = getMaxFillHeight();
         const pxPerMl = maxH / 500;
         const barRect = beakerTopBarEl ? beakerTopBarEl.getBoundingClientRect() : null;
         const scaleTopLimitY = (barRect && barRect.bottom > 20 ? barRect.bottom : 64) + 12;
-        const maxScaleMl = Math.max(500, Math.floor(((beakerBotY - scaleTopLimitY) / pxPerMl) / 25) * 25);
+        const maxScaleMl = Math.max(500, Math.floor(((beakerBotY - scaleTopLimitY) / pxPerMl) / 50) * 50);
         const topMajorMl = Math.floor(maxScaleMl / 100) * 100;
-        const yTopMark = beakerBotY - maxScaleMl * pxPerMl;
-        const yBotMark = beakerBotY - 2;
-
-        // Crisp vertical ruler spine spanning full height of the phone beaker
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-        ctx.lineWidth = 4.4;
-        ctx.beginPath();
-        ctx.moveTo(2, yTopMark);
-        ctx.lineTo(2, yBotMark);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.78)';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(2, yTopMark);
-        ctx.lineTo(2, yBotMark);
-        ctx.stroke();
 
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        const dkScale = isDarkTheme();
 
-        for (let ml = 0; ml <= maxScaleMl; ml += 25) {
-          const ty = ml === 0 ? yBotMark : (beakerBotY - ml * pxPerMl);
-          const isMajor = (ml > 0 && ml % 100 === 0);
-          const isMid = (ml > 0 && !isMajor && ml % 50 === 0);
-          const tickLen = isMajor ? 42 : (isMid ? 26 : (ml === 0 ? 32 : 14));
+        for (let ml = 50; ml <= maxScaleMl; ml += 50) {
+          const ty = beakerBotY - ml * pxPerMl;
+          const isMajor = (ml % 100 === 0);
+          const tickLen = isMajor ? 28 : 13;
 
-          // White halo backing keeps ticks razor-sharp over ANY colored/dark liquid!
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-          ctx.lineWidth = isMajor ? 4.8 : (isMid ? 3.8 : 2.6);
+          if (!dkScale) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = isMajor ? 3.8 : 2.2;
+            ctx.beginPath();
+            ctx.moveTo(4, ty);
+            ctx.lineTo(4 + tickLen, ty);
+            ctx.stroke();
+          }
+
+          ctx.strokeStyle = dkScale
+            ? (isMajor ? 'rgba(180, 235, 255, 0.78)' : 'rgba(140, 200, 240, 0.30)')
+            : (isMajor ? 'rgba(15, 23, 42, 0.82)' : 'rgba(51, 65, 85, 0.34)');
+          ctx.lineWidth = isMajor ? 2.0 : 1.1;
           ctx.beginPath();
-          ctx.moveTo(2, ty);
-          ctx.lineTo(tickLen, ty);
-          ctx.stroke();
-
-          ctx.strokeStyle = isMajor ? 'rgba(15, 23, 42, 0.94)' : (isMid ? 'rgba(15, 23, 42, 0.74)' : 'rgba(30, 41, 59, 0.52)');
-          ctx.lineWidth = isMajor ? 2.6 : (isMid ? 1.9 : 1.3);
-          ctx.beginPath();
-          ctx.moveTo(2, ty);
-          ctx.lineTo(tickLen, ty);
+          ctx.moveTo(4, ty);
+          ctx.lineTo(4 + tickLen, ty);
           ctx.stroke();
 
           if (isMajor) {
             const label = ml === topMajorMl ? `${ml} mL` : `${ml}`;
-            ctx.font = '700 17px ui-monospace, "SF Mono", Menlo, monospace';
-            ctx.lineWidth = 4.4;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
-            ctx.strokeText(label, 48, ty);
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
-            ctx.fillText(label, 48, ty);
-          } else if (isMid) {
-            ctx.font = '600 13px ui-monospace, "SF Mono", Menlo, monospace';
-            ctx.lineWidth = 3.4;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-            ctx.strokeText(`${ml}`, 32, ty);
-            ctx.fillStyle = 'rgba(30, 41, 59, 0.74)';
-            ctx.fillText(`${ml}`, 32, ty);
+            ctx.font = '700 14.5px "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace';
+            if (!dkScale) {
+              ctx.lineWidth = 3.6;
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+              ctx.strokeText(label, 38, ty);
+            }
+            ctx.fillStyle = dkScale ? 'rgba(224, 244, 255, 0.90)' : 'rgba(15, 23, 42, 0.88)';
+            ctx.fillText(label, 38, ty);
           }
         }
         ctx.restore();
@@ -8441,25 +8528,17 @@
         ctx.fill();
         ctx.stroke();
 
-        // Micro PT100 tag beside probe collar + etched GG-17 Borosilicate 3.3 glassware stamp
-        ctx.font = '700 8.5px "JetBrains Mono", ui-monospace, monospace';
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = isFault ? '#dc2626' : (dkBeaker ? 'rgba(226, 240, 235, 0.75)' : 'rgba(15, 92, 138, 0.85)');
-        ctx.fillText(isFault ? 'PT100 FAULT' : 'PT100', probeX - 7, probeTopY + 8);
-
-        const stampY = Math.min(beakerBotY - 46, probeTopY + 46);
-        if (W >= 310 && stampY > probeTopY + 26) {
+        // Only surface probe alert label when sensor fault is active (zero routine text clutter)
+        if (isFault) {
+          ctx.font = '700 10px "JetBrains Mono", ui-monospace, monospace';
           ctx.textAlign = 'right';
-          ctx.font = '700 9.5px "JetBrains Mono", ui-monospace, monospace';
-          ctx.fillStyle = dkBeaker ? 'rgba(226, 232, 240, 0.34)' : 'rgba(30, 41, 59, 0.36)';
-          ctx.fillText('GG-17 · BORO 3.3', probeX - 9, stampY);
-          ctx.font = '600 8px "JetBrains Mono", ui-monospace, monospace';
-          ctx.fillText('In 20°C · ±5%', probeX - 9, stampY + 11);
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#ff3b5c';
+          ctx.fillText('探头断线!', probeX - 8, probeTopY + 8);
         }
         ctx.restore();
 
-        drawStemViewportHUD(ctx, W, scaleTopLimitY - 10, beakerBotY - 2, 'DAQ 60Hz · PT100 CLASS-A');
+        drawStemViewportHUD(ctx, W, scaleTopLimitY - 10, beakerBotY - 2);
       }
 
       // ============================================================
@@ -10546,38 +10625,46 @@
         const eqPh = appState.baseSol === 'Na2CO3' ? (atNa2CO3Ep1 ? '8.34' : '3.98') : meta.eq;
         const titrantName = meta.titrant;
 
+        const hintEl = document.getElementById('appHintDisp');
+        hintEl.classList.remove('is-key', 'is-warn');
         if (atNa2CO3Ep1) {
           document.getElementById('appTitleTag').textContent = '■ 第一等当点 (EP1 · HCO₃⁻)';
-          document.getElementById('appHintDisp').textContent = `CO₃²⁻ + H⁺ → HCO₃⁻ 完成：V₁ = ${appState.buretteVol.toFixed(2)} mL，pH = ${ph.toFixed(2)}（理论 8.34，酚酞由红褪色）；继续滴至 20.00 mL 检出 EP2。`;
+          hintEl.textContent = `终点一达成：V₁ = ${appState.buretteVol.toFixed(2)} mL · pH = ${ph.toFixed(2)}（酚酞由红褪为无色，CO₃²⁻ → HCO₃⁻）`;
+          hintEl.classList.add('is-key');
         } else if (atEndpoint) {
           document.getElementById('appTitleTag').textContent = appState.baseSol === 'Na2CO3' ? '■ 第二等当点 (EP2 · H₂CO₃)' : `■ 已达滴定终点 (EP1 · ${meta.lbl})`;
-          document.getElementById('appHintDisp').textContent = appState.baseSol === 'Na2CO3'
-            ? `HCO₃⁻ + H⁺ → H₂CO₃ 完成：V₂ = ${appState.buretteVol.toFixed(2)} mL，pH = ${ph.toFixed(2)}（理论 3.98，甲基橙变橙红）；c(Na₂CO₃) = 0.050 mol·L⁻¹。`
-            : `定量终点：V_eq = ${appState.buretteVol.toFixed(2)} mL（${titrantName}），${meta.lbl} = ${ph.toFixed(2)}（理论 ${eqPh}）${meta.ind ? ' · ' + meta.ind : ''}。`;
+          hintEl.textContent = appState.baseSol === 'Na2CO3'
+            ? `终点二达成：V₂ = ${appState.buretteVol.toFixed(2)} mL · pH = ${ph.toFixed(2)}（甲基橙变橙红）· 测得 c = 0.050 M`
+            : `滴定终点：V_eq = ${appState.buretteVol.toFixed(2)} mL · ${meta.lbl} = ${ph.toFixed(2)}（理论 ${eqPh}${meta.ind ? ' · ' + meta.ind : ''}）`;
+          hintEl.classList.add('is-key');
         } else if (atHalfBuf) {
-          document.getElementById('appTitleTag').textContent = '◐ 缓冲平台 (半等当点)';
-          document.getElementById('appHintDisp').textContent = `CH₃COOH / CH₃COO⁻ 缓冲区间（V = ${appState.buretteVol.toFixed(2)} mL）：pH ≈ pKa = 4.76，抗酸碱扰动最强。`;
+          document.getElementById('appTitleTag').textContent = '◐ 半等当点缓冲平台';
+          hintEl.textContent = `最大缓冲容量点（V = ${appState.buretteVol.toFixed(2)} mL）：[HA] = [A⁻]，pH ≈ pKa = 4.76`;
+          hintEl.classList.add('is-key');
         } else if (appState.evapProgress > 0.35 && (appState.baseSol === 'CuSO4' || appState.baseSol === 'NaCl')) {
-          document.getElementById('appTitleTag').textContent = '▶ 蒸发结晶进行中';
-          document.getElementById('appHintDisp').textContent = appState.baseSol === 'CuSO4'
-            ? '持续加热蒸发（100.0 °C），底部析出 CuSO₄·5H₂O 蓝色晶体。'
-            : '持续加热蒸发（100.0 °C），底部析出 NaCl 白色立方晶体。';
+          document.getElementById('appTitleTag').textContent = '▶ 饱和析晶';
+          hintEl.textContent = appState.baseSol === 'CuSO4'
+            ? '沸腾浓缩达过饱和：底部析出蓝色五水硫酸铜（CuSO₄·5H₂O）晶体'
+            : '沸腾浓缩达过饱和：底部析出白色氯化钠（NaCl）立方晶体';
+          hintEl.classList.add('is-key');
         } else if (appState.hasKSCN && appState.baseSol === 'FeCl3') {
-          document.getElementById('appTitleTag').textContent = '■ Fe³⁺ 络合检出';
-          document.getElementById('appHintDisp').textContent = '滴入 KSCN 后生成血红色 [Fe(SCN)]²⁺ 络合离子，确认 Fe³⁺ 存在。';
+          document.getElementById('appTitleTag').textContent = '■ Fe³⁺ 特征检出';
+          hintEl.textContent = '特征显色：Fe³⁺ + SCN⁻ → [Fe(SCN)]²⁺（溶液立即呈血红色）';
+          hintEl.classList.add('is-key');
         } else if (appState.hasAgCl) {
-          document.getElementById('appTitleTag').textContent = '■ Cl⁻ 沉淀检出';
-          document.getElementById('appHintDisp').textContent = '滴入 AgNO₃ 析出白色 AgCl↓ 沉淀，确认 Cl⁻ 存在。';
+          document.getElementById('appTitleTag').textContent = '■ Cl⁻ 特征检出';
+          hintEl.textContent = '特征沉淀：Ag⁺ + Cl⁻ → AgCl↓（析出不溶于稀硝酸的白色凝乳状沉淀）';
+          hintEl.classList.add('is-key');
         } else {
           const titleMap = {
-            Ca2_EDTA: '配位滴定 · EDTA 测水硬度 (pH 10)',
+            Ca2_EDTA: '配位滴定 · EDTA 测水硬度',
             Fe2_KMnO4: '氧化还原滴定 · KMnO₄ 测 Fe²⁺',
-            Cl_AgNO3: '沉淀滴定 · 莫尔法 AgNO₃ 测 Cl⁻'
+            Cl_AgNO3: '沉淀滴定 · 莫尔法测 Cl⁻'
           };
-          document.getElementById('appTitleTag').textContent = titleMap[appState.baseSol] || (appState.vessel === 'dish' ? '蒸发结晶台 (0–100 °C)' : '四大滴定 / 电位分析工作站');
-          document.getElementById('appHintDisp').textContent = isTitration
-            ? `基准：20.00 mL 底液 · 滴定液 ${titrantName}${meta.ind ? ' · ' + meta.ind : ''}；点「自动滴定 DET」或「曲线」观察突跃。`
-            : '基准：20.00 mL 0.100 mol·L⁻¹ 底液（25.0 °C，101.3 kPa）；可滴加检验试剂或点酒精灯蒸发结晶。';
+          document.getElementById('appTitleTag').textContent = titleMap[appState.baseSol] || (appState.vessel === 'dish' ? '蒸发浓缩结晶' : '分析滴定工作站');
+          hintEl.textContent = isTitration
+            ? `20.00 mL 底液 · 滴定剂 ${titrantName}${meta.ind ? ' · ' + meta.ind : ''}`
+            : '20.00 mL 试液 · 可滴加特征检验试剂或点燃酒精灯加热结晶';
         }
 
         if (window.TitrationPlot) {
@@ -10896,14 +10983,14 @@
           A.strokeStyle = 'rgba(51, 65, 85, 0.78)'; A.lineWidth = 1.2;
           A.beginPath(); A.ellipse(cx, menY, (bW - 3) / 2, 1.9, 0, 0, Math.PI); A.stroke();
 
-          // Class-A amber/dark enamel graduations (0..50 mL)
+          // Clean major burette graduations (0, 20, 40 mL only — zero crowded micro-labels)
           const gTop = bTop + 10, gBot = bTubeBot - 6;
-          A.strokeStyle = 'rgba(19, 25, 23, 0.72)'; A.lineWidth = 0.85;
-          for (let k = 0; k <= 50; k += 5) {
+          A.strokeStyle = hudTh.dark ? 'rgba(200, 230, 255, 0.55)' : 'rgba(19, 25, 23, 0.55)'; A.lineWidth = 0.9;
+          for (let k = 0; k <= 40; k += 10) {
             const ty = gTop + (gBot - gTop) * (k / 50);
-            const major = k % 10 === 0;
-            A.beginPath(); A.moveTo(bX, ty); A.lineTo(bX + (major ? 7.5 : 4.2), ty); A.stroke();
-            if (major) tinyText(String(k), bX - 3, ty, 'right');
+            const labeled = k % 20 === 0;
+            A.beginPath(); A.moveTo(bX, ty); A.lineTo(bX + (labeled ? 7 : 4), ty); A.stroke();
+            if (labeled) tinyText(String(k), bX - 3, ty, 'right');
           }
           A.strokeStyle = GLASS_LINE; A.lineWidth = 1.4;
           A.beginPath(); A.moveTo(bX, bTop); A.lineTo(bX, bTubeBot); A.moveTo(bX + bW, bTop); A.lineTo(bX + bW, bTubeBot); A.stroke();
@@ -11090,14 +11177,6 @@
             streak(cx - 17, vesselY - 22, cx - 41, vesselY + 32, 3.0, 'rgba(255,255,255,0.84)');
             streak(cx - 12, vesselY - 18, cx - 32, vesselY + 26, 1.1, 'rgba(255,255,255,0.48)');
             streak(cx + 21, vesselY - 14, cx + 40, vesselY + 28, 1.8, 'rgba(255,255,255,0.42)');
-            // White enamel Pyrex graduation marks
-            A.strokeStyle = 'rgba(51,65,85,0.68)'; A.lineWidth = 0.9; A.lineCap = 'butt';
-            [[0.25, '50'], [0.46, '100'], [0.68, '150']].forEach(function (g) {
-              const gy = vesselY + 44 - 74 * g[0];
-              const rx = cx + 32 - g[0] * 21;
-              A.beginPath(); A.moveTo(rx, gy); A.lineTo(rx + 8, gy); A.stroke();
-              tinyText(g[1], rx + 11, gy, 'left');
-            });
           } else if (appState.vessel === 'tube') {
             const tubePath = () => {
               A.beginPath();
@@ -12418,14 +12497,39 @@
         document.getElementById('nucStat3Val').textContent = `${dmU.toFixed(3)} u`;
 
         let status = '待机';
+        const nucDescEl = document.getElementById('nucDescVal');
+        nucDescEl.classList.remove('is-key', 'is-warn');
         if (nucState.mode === 'fission') {
           const nCount = nucState.particles.length;
           status = nCount === 0 ? '亚临界待机' : (nCount >= 14 ? '超临界雪崩!' : (nucState.rodDepth > 0.55 ? '受控稳定' : '链式增殖'));
+          if (nCount >= 14) {
+            nucDescEl.textContent = `超临界雪崩 (中子数 N=${nCount})：增殖速率失控，请立即下插镉控制棒吸收中子！`;
+            nucDescEl.classList.add('is-warn');
+          } else if (nCount > 0) {
+            nucDescEl.textContent = `链式反应进行中：单次 ²³⁵U 裂变释放 200 MeV 并产生 3 个新中子（当前控制棒插入 ${Math.round(nucState.rodDepth * 100)}%）`;
+            nucDescEl.classList.add('is-key');
+          } else {
+            nucDescEl.textContent = '发射慢中子轰击 ²³⁵U 触发链式裂变；镉控制棒可吸收中子调节 k_eff';
+          }
         } else if (nucState.mode === 'fusion') {
           status = nucState.fusionTemp >= 100 ? '聚变点火中' : '温度不足(排斥)';
+          if (nucState.fusionTemp >= 100) {
+            nucDescEl.textContent = `劳森判据点火达成 (${(nucState.fusionTemp / 100).toFixed(2)}亿°C ≥ 1亿°C)：氘氚克服库仑势垒聚变为 ⁴He + 17.6 MeV`;
+            nucDescEl.classList.add('is-key');
+          } else {
+            nucDescEl.textContent = '热运动动能不足以克服原子核正电库仑斥力（需升温至 ≥ 1.00 亿°C 点火）';
+          }
         } else {
           const map = { none: '全部穿透', paper: '已挡住 α', al: '已挡住 α, β', pb: '阻挡 α, β, γ' };
+          const descMap = {
+            none: '穿透力排序：γ 光子 > β 高速电子 > α 氦核；电离能力排序恰相反：α > β > γ',
+            paper: '纸张屏蔽：α 粒子（⁴He²⁺ 质量大、电离极强）已被薄纸完全阻挡，β 与 γ 穿透',
+            al: '铝板屏蔽：α 与 β 高速电子流均被铝板阻挡，仅高能 γ 光子继续穿透',
+            pb: '厚铅板屏蔽：α、β 完全阻断，绝大部分高能 γ 射线被高密度铅原子大幅衰减'
+          };
           status = map[nucState.shield];
+          nucDescEl.textContent = descMap[nucState.shield];
+          if (nucState.shield !== 'none') nucDescEl.classList.add('is-key');
         }
         document.getElementById('nucStat4Val').textContent = status;
         document.getElementById('nucStatusTxt').textContent = status;
@@ -12664,34 +12768,19 @@
           nCtx.stroke();
           nCtx.restore();
 
-          // Double-walled brushed steel pressure vessel frame + corner flange bolts + depth ticks
+          // Double-walled brushed steel pressure vessel frame + corner flange bolts (clean, zero wall tick clutter)
           nCtx.strokeStyle = dkNuc ? '#4b635c' : '#7b8b84';
           nCtx.lineWidth = 3.2;
           nCtx.strokeRect(chX, topB, chW, chH);
           nCtx.strokeStyle = dkNuc ? '#283733' : '#c8d1cd';
           nCtx.lineWidth = 1;
           nCtx.strokeRect(chX + 4, topB + 4, chW - 8, chH - 8);
-          // Left & right calibrated reactor vessel insertion scale ticks (0%..100%)
-          nCtx.strokeStyle = dkNuc ? 'rgba(165, 182, 176, 0.35)' : 'rgba(70, 84, 79, 0.35)';
-          nCtx.beginPath();
-          for (let k = 1; k <= 9; k++) {
-            const gy = topB + (chH * k) / 10;
-            const len = k === 5 ? 8 : 4.5;
-            nCtx.moveTo(chX + 4, gy); nCtx.lineTo(chX + 4 + len, gy);
-            nCtx.moveTo(chX + chW - 4, gy); nCtx.lineTo(chX + chW - 4 - len, gy);
-          }
-          nCtx.stroke();
           nCtx.fillStyle = '#5f6f86';
           [[chX + 8, topB + 8], [chX + chW - 8, topB + 8], [chX + 8, botB - 8], [chX + chW - 8, botB - 8]].forEach(([bx, by]) => {
             nCtx.beginPath(); nCtx.arc(bx, by, 2.4, 0, Math.PI * 2); nCtx.fill();
           });
-          nCtx.font = '600 8.5px "JetBrains Mono", ui-monospace, monospace';
-          nCtx.fillStyle = dkNuc ? 'rgba(165, 182, 176, 0.65)' : 'rgba(70, 84, 79, 0.68)';
-          nCtx.textAlign = 'right';
-          nCtx.textBaseline = 'bottom';
-          nCtx.fillText(`RPV-316L · N=${nucState.particles.length} · GEIGER ACTIVE`, chX + chW - 10, botB - 6);
 
-          // Graduated Metallic Cadmium Control Rods (Fission)
+          // Metallic Cadmium Control Rods (Fission)
           if (nucState.mode === 'fission') {
             for (const rx of rodXs) {
               const rodHNow = Math.max(4, rodBotY - topB);
@@ -12706,11 +12795,6 @@
               nCtx.strokeStyle = '#131917';
               nCtx.lineWidth = 0.9;
               nCtx.strokeRect(rx - 5.5, topB + 3, 11, Math.max(0, rodHNow - 3));
-              // Insertion graduation ticks along cadmium rod
-              nCtx.strokeStyle = 'rgba(255,255,255,0.45)';
-              for (let ty = topB + 14; ty < rodBotY - 6; ty += 14) {
-                nCtx.beginPath(); nCtx.moveTo(rx - 4, ty); nCtx.lineTo(rx + 4, ty); nCtx.stroke();
-              }
               // High-contrast amber absorber tip cap
               if (rodHNow > 10) {
                 nCtx.fillStyle = '#ea580c';
@@ -12936,15 +13020,13 @@
           const yT = (T) => padT + (1 - (T - minT) / Math.max(1, maxT - minT)) * phH;
           const yR = (r) => padT + (0.5 - Math.max(-maxRate, Math.min(maxRate, r)) / (2 * maxRate)) * phH;
 
-          // Oscilloscope phosphor display + hairline grid
+          // Oscilloscope phosphor display + minimal midline reference
           const th = getStemTheme();
-          scopeBackdrop(ctx, padL, padT, pw, phH, th, { cols: 8, rows: 4 });
+          scopeBackdrop(ctx, padL, padT, pw, phH, th);
           ctx.strokeStyle = th.chartGrid;
           ctx.lineWidth = 1;
-          for (let i = 0; i <= 4; i++) {
-            const y = padT + (phH * i) / 4;
-            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-          }
+          const midGy = padT + phH * 0.5;
+          ctx.beginPath(); ctx.moveTo(padL, midGy); ctx.lineTo(w - padR, midGy); ctx.stroke();
 
           // 25.0 °C ambient reference baseline (dotted green)
           const y25 = yT(25.0);
@@ -13177,19 +13259,14 @@
           const yPh = (p) => padT + (1 - Math.max(0, Math.min(1, (p - yMin) / (yMax - yMin)))) * phH;
           const yDer = (d) => padT + (1 - Math.max(0, Math.min(dMax, d)) / dMax) * phH;
 
-          // 1. Oscilloscope display + hairline grid
+          // 1. Oscilloscope display + minimal 20 mL midpoint reference
           const th = getStemTheme();
-          scopeBackdrop(ctx, padL, padT, pw, phH, th, { cols: 8, rows: 4 });
+          scopeBackdrop(ctx, padL, padT, pw, phH, th);
           ctx.strokeStyle = th.chartGrid;
           ctx.lineWidth = 1;
-          for (let g = 0; g <= 14; g += 3.5) {
-            const y = yPh(g);
-            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-          }
-          for (let vx = 0; vx <= 40; vx += 10) {
-            const x = xOf(vx);
-            ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
-          }
+          ctx.beginPath();
+          ctx.moveTo(xOf(20), padT); ctx.lineTo(xOf(20), h - padB);
+          ctx.stroke();
 
           // 2. Indicator transition band overlay (phenolphthalein / methyl orange / litmus)
           const IND_BANDS = {
@@ -13278,12 +13355,12 @@
               const px = xOf(pk.v), py = yDer(pk.d);
               ctx.fillStyle = th.deriv;
               ctx.beginPath();
-              ctx.moveTo(px, py - 5); ctx.lineTo(px - 4.5, py + 3); ctx.lineTo(px + 4.5, py + 3); ctx.closePath();
+              ctx.moveTo(px, py - 6); ctx.lineTo(px - 5, py + 3.5); ctx.lineTo(px + 5, py + 3.5); ctx.closePath();
               ctx.fill();
-              ctx.font = '700 9px "JetBrains Mono", ui-monospace, monospace';
+              ctx.font = '800 10.5px "JetBrains Mono", ui-monospace, monospace';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'bottom';
-              ctx.fillText(`EP${idx + 1}`, px, Math.max(padT + 10, py - 6));
+              ctx.fillText(`EP${idx + 1} (${pk.v.toFixed(1)}mL)`, px, Math.max(padT + 11, py - 7));
             });
             epBadge.textContent = peaks.map((pk, idx) => `EP${idx + 1}:${pk.v.toFixed(1)}`).join(' · ') + ' mL';
             if (peakTable && peakBody) {
@@ -13448,15 +13525,13 @@
           const yPct = (pct) => padT + (1 - pct / 100) * phH;
           const yNe = (ne) => padT + (1 - Math.min(maxNe, ne) / maxNe) * phH;
 
-          // Oscilloscope display + hairline grid
+          // Oscilloscope display + minimal 50% midpoint reference
           const th = getStemTheme();
-          scopeBackdrop(ctx, padL, padT, pw, phH, th, { cols: 8, rows: 4 });
+          scopeBackdrop(ctx, padL, padT, pw, phH, th);
           ctx.strokeStyle = th.chartGrid;
           ctx.lineWidth = 1;
-          for (let g = 0; g <= 100; g += 25) {
-            const y = yPct(g);
-            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-          }
+          const y50 = yPct(50);
+          ctx.beginPath(); ctx.moveTo(padL, y50); ctx.lineTo(w - padR, y50); ctx.stroke();
 
           // Stage 2 switchover vertical dotted reference
           if (stage2Time !== null) {
@@ -13631,15 +13706,9 @@
           const yK = (k) => padT + (1 - Math.max(0, Math.min(2.5, k)) / 2.5) * phH;
           const yF = (f) => padT + (1 - Math.max(0, Math.min(maxFlux, f)) / maxFlux) * phH;
 
-          // Oscilloscope display + hairline grid
+          // Oscilloscope display (critical k=1.00 baseline serves as primary reference)
           const th = getStemTheme();
-          scopeBackdrop(ctx, padL, padT, pw, phH, th, { cols: 8, rows: 5 });
-          ctx.strokeStyle = th.chartGrid;
-          ctx.lineWidth = 1;
-          [0, 0.5, 1.0, 1.5, 2.0, 2.5].forEach(g => {
-            const y = yK(g);
-            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-          });
+          scopeBackdrop(ctx, padL, padT, pw, phH, th);
 
           // Critical k_eff = 1.00 baseline (dotted green)
           ctx.save();
@@ -14413,24 +14482,30 @@
           labCtrls.style.display = hState.mode === 'lab' ? 'flex' : 'none';
           stepCtrls.style.display = hState.mode === 'demo' ? 'flex' : 'none';
 
+          hintDisp.classList.remove('is-key', 'is-warn');
           if (hState.mode === 'demo') {
             const st = DEMO_STEPS[hState.stepIdx];
             titleTag.textContent = hState.showMath ? '整数心算示例 (t₀ = 2 min)' : st.label;
             stepCounter.textContent = st.label;
             stepText.textContent = hState.showMath
-              ? 'k=(t_R-t₀)/t₀：A=(4-2)/2=1，B=(6-2)/2=2，C=(10-2)/2=4；α(B/A)=2/1=2.00；面积 20+50+30=100 → 20%/50%/30%。'
+              ? 'k=(t_R-t₀)/t₀：A=1，B=2，C=4 · 分离因子 α(B/A)=2.00 · 峰面积占比 20% / 50% / 30%'
               : st.text;
             hintDisp.textContent = stepText.textContent;
+            hintDisp.classList.add('is-key');
             stepDots.forEach((d, i) => {
               d.className = 'hplc-sdot' + (i < hState.stepIdx ? ' done' : (i === hState.stepIdx ? ' cur' : ''));
             });
             document.getElementById('hplcStepPrevBtn').disabled = hState.stepIdx === 0;
             document.getElementById('hplcStepNextBtn').disabled = hState.stepIdx === DEMO_STEPS.length - 1;
           } else {
-            titleTag.textContent = `C18 ${hState.colLen}mm · ${hState.acn}% ACN · N≈${m.N.toLocaleString()}`;
-            hintDisp.textContent = pass
-              ? `基线分离达标 (t₀=${m.t0.toFixed(2)} min)：点/滑谱图可查游标，调高 ACN% 加速出峰或切「难分异构体」观察峰重叠。`
-              : `▲ 分离度不足 (R_s=${m.minRs.toFixed(2)} < 1.50)：相邻峰已重叠！请调低乙腈 ACN% 或加长柱长至 250 mm。`;
+            titleTag.textContent = `C18 ${hState.colLen}mm · ${hState.acn}% 乙腈 · 塔板数 N≈${m.N.toLocaleString()}`;
+            if (pass) {
+              hintDisp.textContent = `基线分离达标 (最小分离度 R_s = ${m.minRs.toFixed(2)} ≥ 1.50 · 死时间 t₀ = ${m.t0.toFixed(2)} min)`;
+              if (hState.t > 1) hintDisp.classList.add('is-key');
+            } else {
+              hintDisp.textContent = `分离度不足 (R_s = ${m.minRs.toFixed(2)} < 1.50)：相邻峰严重重叠，请调低乙腈% 或换 250 mm 长柱`;
+              hintDisp.classList.add('is-warn');
+            }
           }
 
           peakTable.classList.toggle('has-peaks', hState.showPeaks);
@@ -14559,10 +14634,10 @@
             }
           }
           ctx.fillStyle = th.sub;
-          ctx.font = '700 9.5px "JetBrains Mono", monospace';
+          ctx.font = '700 10px -apple-system, "Segoe UI", "PingFang SC", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
-          ctx.fillText(`316SS C18 柱 (${hState.colLen}×4.6mm · 5μm · ${hState.acn}% ACN)`, colX + colW * 0.5, colY - 3);
+          ctx.fillText(`C18 色谱柱 · ${hState.acn}% 乙腈`, colX + colW * 0.5, colY - 3);
 
           const simT = hState.mode === 'demo' ? hState.animT : (hState.t > 0 ? hState.t : 12.0);
           const showBands = hState.mode === 'demo' || hState.t > 0;
@@ -14631,11 +14706,11 @@
           scopeBackdrop(ctx, padL, chartTop, plotW, chartH, th, { cols: 12, rows: 4 });
           ctx.strokeStyle = th.chartGrid;
           ctx.lineWidth = 1;
-          for (let g = 0; g <= 4; g++) {
+          for (let g = 1; g < 4; g++) {
             const gy = chartTop + (chartH * g) / 4;
             ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
           }
-          for (let tt = 0; tt <= tMax; tt += 2) {
+          for (let tt = 4; tt < tMax; tt += 4) {
             const tx = xOf(tt);
             ctx.beginPath(); ctx.moveTo(tx, chartTop); ctx.lineTo(tx, chartBot); ctx.stroke();
           }
@@ -14696,16 +14771,16 @@
           }
           scopeTrace(ctx, envPts, th.dark ? th.sig : th.ink, yOf(0), { width: 1.8, area: false, clip: [padL, chartTop, plotW, chartH] });
 
-          // Peak labels
+          // Peak labels (bold, high-visibility retention time markers)
           m.peaks.forEach(p => {
             if (p.tr <= simT && p.tr <= tMax) {
               let sumPk = 0;
               for (const q of m.peaks) sumPk += gauss(p.tr, q.tr, q.sigma, q.amp);
               ctx.fillStyle = p.col;
-              ctx.font = '700 9.5px "JetBrains Mono", monospace';
+              ctx.font = '800 10.5px "JetBrains Mono", monospace';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'bottom';
-              ctx.fillText(`${p.id} ${p.tr.toFixed(1)}m`, xOf(p.tr), Math.max(chartTop + 12, yOf(sumPk) - 4));
+              ctx.fillText(`${p.id} ${p.tr.toFixed(1)}m`, xOf(p.tr), Math.max(chartTop + 13, yOf(sumPk) - 4));
             }
           });
 
@@ -14717,21 +14792,22 @@
           scopeReticle(ctx, xOf(cT), yOf(cVal), th.sig, th, hRect);
           if (hState.cursorT !== null) scopeReadout(ctx, xOf(cT), yOf(cVal), [`t ${cT.toFixed(2)} min`, `${cVal.toFixed(0)} mAU`], th, hRect, th.sig);
 
-          // Axes & cursor readout inside chart top-right
+          // Clean axes (3 anchor ticks only) & bold live readout
           ctx.strokeStyle = th.chartFrame;
           ctx.lineWidth = 1;
           ctx.strokeRect(padL, chartTop, plotW, chartH);
           ctx.fillStyle = th.sub;
-          ctx.font = '600 9.5px "JetBrains Mono", monospace';
+          ctx.font = '700 10px "JetBrains Mono", monospace';
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
-          [0, Math.round(maxY / 2), maxY].forEach(u => ctx.fillText(String(u), padL - 4, yOf(u)));
+          [0, maxY].forEach(u => ctx.fillText(String(u), padL - 4, yOf(u)));
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
-          for (let tt = 0; tt <= tMax; tt += 2) ctx.fillText(tt + 'm', xOf(tt), chartBot + 4);
+          [0, 4, 8, 12].forEach(tt => ctx.fillText(tt + 'm', xOf(tt), chartBot + 4));
           ctx.textAlign = 'right';
+          ctx.font = '800 10.5px "JetBrains Mono", monospace';
           ctx.fillStyle = th.sig;
-          ctx.fillText(`t=${cT.toFixed(2)}m · ${cVal.toFixed(0)} mAU`, padL + plotW - 4, chartTop + 4);
+          ctx.fillText(`t=${cT.toFixed(2)}m · ${cVal.toFixed(0)} mAU`, padL + plotW - 5, chartTop + 4);
         }
 
         // Pointer cursor on chromatogram
@@ -15174,6 +15250,7 @@
         }
 
         function updateUI() {
+          hintDisp.classList.remove('is-key', 'is-warn');
           if (u.mode === 'distill') {
             const boilPt = u.distSub === 'ethanol' ? 78.3 : 77.1;
             const azeoPurity = Math.min(95.6, u.feedEth + (95.6 - u.feedEth) * 0.86);
@@ -15188,16 +15265,24 @@
             actionBtn.textContent = u.heating ? '■ 停加热' : '▶ 开始加热';
             actionBtn.classList.toggle('danger', u.heating);
             actionBtn.classList.toggle('primary', !u.heating);
-            titleTag.textContent = u.distSub === 'ethanol' ? '有机化学 · 乙醇-水常压蒸馏 (78.3°C)' : '有机合成 · 乙酸乙酯酯化回流 (77.1°C)';
+            titleTag.textContent = u.distSub === 'ethanol' ? '常压蒸馏 · 乙醇-水分离' : '有机合成 · 乙酸乙酯回流';
             metricChip.className = 'hplc-rs-chip' + (noCoolWarn ? ' fail' : '');
             metricChip.textContent = noCoolWarn
               ? '▲ 未开冷凝水·蒸气外逸!'
               : (u.distSub === 'ethanol' ? `馏分纯度 ${azeoPurity.toFixed(1)}%` : `沸点 ${boilPt}°C · 回流中`);
-            hintDisp.textContent = noCoolWarn
-              ? '安全联锁警告：冷凝水未开启，热蒸气正在直形冷凝管外逸！请立即点击「冷凝水:关」打开冷却水！'
-              : (u.distSub === 'ethanol'
-                  ? `温度计水银球平齐蒸馏头支管口；冷凝水「下口进、上口出」逆流换热，乙醇-水共沸点 78.15 °C (95.6%)。`
-                  : 'CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O（浓H₂SO₄催化加热回流），蒸气在球形/直形冷凝管液化滴回反应瓶。');
+            if (noCoolWarn) {
+              hintDisp.textContent = '安全警告：未通冷却水导致热蒸气外逸！请立即开启「冷凝水」（下进上出）';
+              hintDisp.classList.add('is-warn');
+            } else if (u.distVol > 0.5 || u.yieldPct > 5) {
+              hintDisp.textContent = u.distSub === 'ethanol'
+                ? `正在收集馏分：顶温稳定于 ${u.tempHead.toFixed(1)} °C · 乙醇纯度提浓至 ${azeoPurity.toFixed(1)}%（共沸上限 95.6%）`
+                : `酯化回流进行中：CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O · 当前转化产率 ${u.yieldPct.toFixed(0)}%`;
+              hintDisp.classList.add('is-key');
+            } else {
+              hintDisp.textContent = u.distSub === 'ethanol'
+                ? '核心要点：温度计水银球齐平支管口 · 冷凝水「下口进、上口出」逆流换热'
+                : '核心反应：CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O（浓硫酸催化加热回流）';
+            }
           } else if (u.mode === 'extract') {
             const sys = EXT_SYSTEMS[u.extSys];
             const ex = calcExtEff();
@@ -15211,12 +15296,15 @@
             actionBtn.textContent = u.extShakeTimer > 0 ? '振摇放气中...' : '▶ 振摇萃取';
             actionBtn.classList.add('primary');
             actionBtn.classList.remove('danger');
-            titleTag.textContent = `有机化学 · 分液漏斗萃取 (${sys.orgName})`;
+            titleTag.textContent = `液液萃取 · ${sys.orgName}体系`;
             metricChip.className = 'hplc-rs-chip';
-            metricChip.textContent = `${u.extRounds}×${u.extVorg}mL: ${ex.effPct.toFixed(1)}% vs 单次: ${ex.singleEffPct.toFixed(1)}%`;
-            hintDisp.textContent = u.extShaken
-              ? `分配平衡完成（K_D=${ex.KD}，V_水=30 mL）：${u.extRounds}次少量萃取效率 ${ex.effPct.toFixed(1)}% 明显高于等量单次萃取（${ex.singleEffPct.toFixed(1)}%）；点「放液分相」打开旋塞 V-02！`
-              : `分液漏斗原则：「下层液体从下口放出，上层液体从上口倒出」；点击「▶ 振摇萃取」观察相转移与静置分层。`;
+            metricChip.textContent = `${u.extRounds}次萃取 ${ex.effPct.toFixed(1)}% vs 单次 ${ex.singleEffPct.toFixed(1)}%`;
+            if (u.extShaken) {
+              hintDisp.textContent = `少量多次结论：${u.extRounds}×${u.extVorg} mL 累计萃取率达 ${ex.effPct.toFixed(1)}%（显著高于同体积单次萃取 ${ex.singleEffPct.toFixed(1)}%）`;
+              hintDisp.classList.add('is-key');
+            } else {
+              hintDisp.textContent = '分液原则：下层液从下口放出，上层液从上口倒出';
+            }
           } else if (u.mode === 'ir') {
             const cmp = IR_COMPOUNDS[u.irKey];
             const Tpct = calcIrTrans(u.irWn);
@@ -15232,12 +15320,17 @@
             actionBtn.classList.add('primary');
             actionBtn.classList.remove('danger');
             const hideName = u.irBlind && !u.irRevealed;
-            titleTag.textContent = hideName ? '仪器分析 · FT-IR 未知物盲测解析' : `仪器分析 · FT-IR 红外光谱 (${cmp.name})`;
+            titleTag.textContent = hideName ? 'FT-IR 未知物盲测解析' : `FT-IR 红外谱图 · ${cmp.name}`;
             metricChip.className = 'hplc-rs-chip';
-            metricChip.textContent = hit ? `${hit.wn} cm⁻¹ · ${hit.lbl}` : (u.irWn >= 1300 ? '官能团区 (4000–1300)' : '指纹区 (1300–400)');
-            hintDisp.textContent = hideName
-              ? '盲测模式：左右滑动波数游标或点「跳至强峰」读取关键官能团吸收峰，判断该未知有机物结构后点「揭晓结构」！'
-              : `FT-IR 横轴按惯例从左 4000 cm⁻¹ 向右递减至 400 cm⁻¹；纵轴为透过率 T%（向下凹谷即为吸收峰）。`;
+            metricChip.textContent = hit ? `${hit.wn} cm⁻¹ · ${hit.lbl}` : (u.irWn >= 1300 ? '官能团区' : '指纹区');
+            if (hit) {
+              hintDisp.textContent = `命中特征吸收峰：${hit.wn} cm⁻¹ → ${hit.lbl}${hideName ? '（据此推断官能团后点「揭晓结构」）' : `（归属 ${cmp.name}）`}`;
+              hintDisp.classList.add('is-key');
+            } else {
+              hintDisp.textContent = hideName
+                ? '盲测挑战：滑动波数或点「▶ 跳至强峰」定位特征官能团吸收谷'
+                : '读谱要点：4000–1300 cm⁻¹ 查特征官能团，向下尖锐凹谷即为强吸收峰';
+            }
           } else if (u.mode === 'uvvis') {
             const an = UV_ANALYTES[u.uvSub];
             const A = calcUvAbs(u.lambda, u.conc);
@@ -15253,12 +15346,15 @@
             actionBtn.textContent = u.unknownMeasured ? '■ 清除未知样' : '▶ 测未知样';
             actionBtn.classList.toggle('primary', !u.unknownMeasured);
             actionBtn.classList.toggle('danger', u.unknownMeasured);
-            titleTag.textContent = `仪器分析 · UV-Vis 朗伯-比尔定律 (A = εbc)`;
+            titleTag.textContent = `UV-Vis 分光光度 · A = εbc`;
             metricChip.className = 'hplc-rs-chip';
-            metricChip.textContent = u.unknownMeasured ? `检出 c_x = ${an.unkC.toFixed(2)} mg/L` : `R² = 0.9998 · b=1.00cm`;
-            hintDisp.textContent = u.unknownMeasured
-              ? `未知样测得 A_x = ${unkA.toFixed(3)}（λ=${u.lambda} nm），代入标准曲线解得 c_x = ${an.unkC.toFixed(2)} mg/L（${an.name}）。`
-              : `调波长至 λ_max=${an.lmax} nm 可获最高灵敏度；透过率 T = I/I₀ = 10⁻ᴬ，吸光度 A 与浓度 c 呈严格线性关系。`;
+            metricChip.textContent = u.unknownMeasured ? `检出 c_x = ${an.unkC.toFixed(2)} mg/L` : `λ_max = ${an.lmax} nm`;
+            if (u.unknownMeasured) {
+              hintDisp.textContent = `定量检出：未知样吸光度 A_x = ${unkA.toFixed(3)} → 标准曲线反解浓度 c_x = ${an.unkC.toFixed(2)} mg/L（${an.name}）`;
+              hintDisp.classList.add('is-key');
+            } else {
+              hintDisp.textContent = `朗伯-比尔定律：在最大吸收波长 λ_max = ${an.lmax} nm 处吸光度 A 与浓度 c 严格正比`;
+            }
           } else {
             const r = calcKinRate();
             const cNow = u.kinC0 * Math.exp(-r.k * u.kinT);
@@ -15272,10 +15368,11 @@
             actionBtn.textContent = u.kinRun ? '■ 暂停计时' : (u.kinT >= 119 ? '▶ 重测' : '▶ 开始计时');
             actionBtn.classList.toggle('danger', u.kinRun);
             actionBtn.classList.toggle('primary', !u.kinRun);
-            titleTag.textContent = `物理化学 · 一级反应动力学与阿伦尼乌斯方程`;
+            titleTag.textContent = `一级反应动力学 · k = A·e⁻ᴱᵃ/ᴿᵀ`;
             metricChip.className = 'hplc-rs-chip';
             metricChip.textContent = `c(${u.kinT.toFixed(0)}s) = ${cNow.toFixed(3)} M`;
-            hintDisp.textContent = `k = A·exp(-Ea/RT)：升高温度 T 或切换催化剂降低活化能 Ea（75→23 kJ/mol），反应速率常数 k 呈指数暴涨、半衰期 t½ = ln2/k 骤降！`;
+            hintDisp.textContent = `核心规律：催化剂将活化能降为 Ea = ${r.Ea} kJ/mol，半衰期 t½ = ${r.tHalf.toFixed(1)} s（与初浓 c₀ 无关）`;
+            if (u.kinCat !== 'none' || u.kinTemp >= 45) hintDisp.classList.add('is-key');
           }
           syncBadge();
         }
@@ -15658,13 +15755,11 @@
           ctx.textAlign = 'right';
           ctx.fillText('指纹区', padL + plotW - 5, chTop + 4);
 
-          // Grid lines
+          // Clean sparse reference lines (50% T + 3 key wavenumber anchors)
           ctx.strokeStyle = th.chartGrid; ctx.lineWidth = 1;
-          [20, 50, 80].forEach(t => {
-            const gy = yOf(t);
-            ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
-          });
-          [3500, 3000, 2500, 2000, 1500, 1000].forEach(wTick => {
+          const gy50 = yOf(50);
+          ctx.beginPath(); ctx.moveTo(padL, gy50); ctx.lineTo(padL + plotW, gy50); ctx.stroke();
+          [3000, 2000, 1000].forEach(wTick => {
             const gx = xOf(wTick);
             ctx.beginPath(); ctx.moveTo(gx, chTop); ctx.lineTo(gx, chBot); ctx.stroke();
           });
@@ -15672,16 +15767,16 @@
           // Transmittance Spectrum Curve (absorption bands hang from the 100 %T ceiling → gradient fills downward)
           const irPts = [];
           for (let wn = 4000; wn >= 400; wn -= 10) irPts.push([xOf(wn), yOf(calcIrTrans(wn))]);
-          scopeTrace(ctx, irPts, th.sig, chBot, { width: 1.7, areaAlpha: th.dark ? 0.22 : 0.15, clip: [padL, chTop, plotW, chH] });
+          scopeTrace(ctx, irPts, th.sig, chBot, { width: 1.9, areaAlpha: th.dark ? 0.22 : 0.15, clip: [padL, chTop, plotW, chH] });
 
-          // Annotate key diagnostic bands
+          // Annotate key diagnostic bands (bold, easy-to-read peak wavenumbers)
           cmp.bands.forEach(band => {
             const bx = xOf(band.wn), by = yOf(calcIrTrans(band.wn));
             ctx.fillStyle = th.deriv;
-            ctx.beginPath(); ctx.arc(bx, by, 2.8, 0, Math.PI * 2); ctx.fill();
-            ctx.font = '700 8.5px "JetBrains Mono", monospace';
+            ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.font = '800 10px "JetBrains Mono", monospace';
             ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-            ctx.fillText(String(band.wn), bx, Math.min(chBot - 11, by + 4));
+            ctx.fillText(String(band.wn), bx, Math.min(chBot - 13, by + 5));
           });
 
           // Interactive Wavenumber Crosshair Cursor
@@ -15690,15 +15785,15 @@
           scopeReticle(ctx, cx, cy, th.crimson, th, irRect);
           scopeReadout(ctx, cx, cy, [`${u.irWn} cm⁻¹`, `T ${calcIrTrans(u.irWn).toFixed(1)} %`], th, irRect, th.crimson);
 
-          // Frame & axis ticks
+          // Frame & clean sparse axis ticks
           ctx.strokeStyle = th.chartFrame; ctx.lineWidth = 1;
           ctx.strokeRect(padL, chTop, plotW, chH);
           ctx.fillStyle = th.sub;
-          ctx.font = '600 9px "JetBrains Mono", monospace';
+          ctx.font = '700 10px "JetBrains Mono", monospace';
           ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-          [0, 50, 100].forEach(t => ctx.fillText(t + '%', padL - 4, yOf(t)));
+          [0, 100].forEach(t => ctx.fillText(t + '%', padL - 4, yOf(t)));
           ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-          [4000, 3000, 2000, 1500, 1000, 400].forEach(wTick => ctx.fillText(String(wTick), xOf(wTick), chBot + 4));
+          [4000, 3000, 2000, 1000, 400].forEach(wTick => ctx.fillText(String(wTick), xOf(wTick), chBot + 4));
         }
 
         function drawExtraction(b) {
