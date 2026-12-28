@@ -7980,38 +7980,70 @@
           ctx.restore();
         }
 
-        // Permanent thick borosilicate GG-17 glass beaker floor slab (separates liquid from bench/coil!)
+        // Permanent thick borosilicate GG-17 glass beaker floor slab (3D curved refractive heel + emerald/ice optical dispersion)
         ctx.save();
         if (state.heater.slide > 0.02) {
-          ctx.fillStyle = '#e8ecea';
+          ctx.fillStyle = isDarkTheme() ? '#070e1c' : '#e8eef6';
           ctx.fillRect(0, beakerBotY, W, H - beakerBotY);
         }
-        const floorH = 10;
-        const floorG = ctx.createLinearGradient(0, beakerBotY - floorH, 0, beakerBotY + 2);
-        floorG.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
-        floorG.addColorStop(0.35, 'rgba(130, 182, 178, 0.24)');
-        floorG.addColorStop(0.85, 'rgba(92, 146, 142, 0.34)');
-        floorG.addColorStop(1, 'rgba(51, 65, 85, 0.44)');
+        const floorH = 13;
+        const dkFloor = isDarkTheme();
+        const floorG = ctx.createLinearGradient(0, beakerBotY - floorH, 0, beakerBotY + 3);
+        if (dkFloor) {
+          floorG.addColorStop(0, 'rgba(186, 230, 253, 0.28)');
+          floorG.addColorStop(0.28, 'rgba(56, 189, 248, 0.14)');
+          floorG.addColorStop(0.75, 'rgba(14, 116, 144, 0.34)');
+          floorG.addColorStop(1, 'rgba(2, 6, 23, 0.78)');
+        } else {
+          floorG.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+          floorG.addColorStop(0.28, 'rgba(186, 224, 242, 0.34)');
+          floorG.addColorStop(0.75, 'rgba(105, 162, 182, 0.40)');
+          floorG.addColorStop(1, 'rgba(30, 58, 95, 0.52)');
+        }
         ctx.fillStyle = floorG;
-        ctx.fillRect(0, beakerBotY - floorH, W, floorH + 2);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(8, beakerBotY - floorH + 0.5); ctx.lineTo(W - 8, beakerBotY - floorH + 0.5); ctx.stroke();
-        ctx.strokeStyle = 'rgba(51, 65, 85, 0.48)';
+        ctx.fillRect(0, beakerBotY - floorH, W, floorH + 3);
+        // Internal refractive lens highlight curve across thick glass floor
+        const lensG = ctx.createRadialGradient(W * 0.5, beakerBotY - 4, W * 0.05, W * 0.5, beakerBotY - 4, W * 0.52);
+        lensG.addColorStop(0, dkFloor ? 'rgba(125, 211, 252, 0.30)' : 'rgba(255, 255, 255, 0.75)');
+        lensG.addColorStop(0.7, dkFloor ? 'rgba(56, 189, 248, 0.08)' : 'rgba(224, 242, 254, 0.25)');
+        lensG.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = lensG;
+        ctx.fillRect(10, beakerBotY - floorH + 1, W - 20, floorH - 2);
+        // Upper inner floor meniscus seam & outer bottom bevel
+        ctx.strokeStyle = dkFloor ? 'rgba(186, 230, 253, 0.52)' : 'rgba(255, 255, 255, 0.90)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(8, beakerBotY - floorH + 0.6); ctx.lineTo(W - 8, beakerBotY - floorH + 0.6); ctx.stroke();
+        ctx.strokeStyle = dkFloor ? 'rgba(56, 189, 248, 0.42)' : 'rgba(51, 65, 85, 0.52)';
         ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.moveTo(0, beakerBotY + 1); ctx.lineTo(W, beakerBotY + 1); ctx.stroke();
         ctx.restore();
 
-        // 5. Precipitates (with crisp edge so white precipitates stand out cleanly on white!)
+        // 5. Realistic Crystalline & Flocculent Precipitates (3D shaded micro-crystals with top highlight)
         for (const pr of state.precipitates) {
+          ctx.save();
+          ctx.translate(pr.x, pr.y);
+          const pGrad = ctx.createRadialGradient(-pr.r * 0.32, -pr.r * 0.32, pr.r * 0.08, 0, 0, pr.r * 1.08);
+          pGrad.addColorStop(0, '#ffffff');
+          pGrad.addColorStop(0.38, pr.color);
+          pGrad.addColorStop(1, pr.color);
+          ctx.fillStyle = pGrad;
+          ctx.globalAlpha = 0.96;
           ctx.beginPath();
-          ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
-          ctx.fillStyle = pr.color;
-          ctx.globalAlpha = 0.95;
+          // Subtle faceted hexagonal crystal grain for settled precipitates
+          const sides = 6;
+          const rot0 = (pr.x * 0.13) % Math.PI;
+          for (let k = 0; k < sides; k++) {
+            const a = rot0 + (k / sides) * Math.PI * 2;
+            const rad = pr.r * (k % 2 === 0 ? 1.04 : 0.90);
+            if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          }
+          ctx.closePath();
           ctx.fill();
-          ctx.strokeStyle = 'rgba(71, 85, 105, 0.36)';
-          ctx.lineWidth = 0.8;
+          ctx.strokeStyle = isDarkTheme() ? 'rgba(15, 23, 42, 0.45)' : 'rgba(51, 65, 85, 0.32)';
+          ctx.lineWidth = 0.75;
           ctx.stroke();
+          ctx.restore();
         }
         ctx.globalAlpha = 1;
 
@@ -8417,6 +8449,30 @@
         ctx.beginPath();
         ctx.moveTo(wallW * 0.55, 0); ctx.lineTo(wallW * 0.55, beakerBotY);
         ctx.moveTo(W - wallW * 0.55, 0); ctx.lineTo(W - wallW * 0.55, beakerBotY);
+        ctx.stroke();
+
+        // Top Rolled Borosilicate Rim & Left Pouring Spout Beak (烧杯卷边杯口 + 左侧鹰嘴倾倒导流口)
+        const rimBar = beakerTopBarEl ? beakerTopBarEl.getBoundingClientRect() : null;
+        const rimY = Math.max(58, (rimBar && rimBar.bottom > 20 ? rimBar.bottom : 62) + 3);
+        const rimG2 = ctx.createLinearGradient(0, rimY - 3, 0, rimY + 4);
+        rimG2.addColorStop(0, qTh.dark ? 'rgba(200, 240, 255, 0.55)' : 'rgba(255, 255, 255, 0.92)');
+        rimG2.addColorStop(0.5, qTh.dark ? 'rgba(56, 189, 248, 0.28)' : 'rgba(148, 190, 232, 0.42)');
+        rimG2.addColorStop(1, 'rgba(51, 65, 85, 0.32)');
+        ctx.strokeStyle = rimG2;
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        // Left pouring spout dip (V-beak) + full horizontal rolled lip
+        ctx.moveTo(1.5, rimY - 3);
+        ctx.quadraticCurveTo(10, rimY + 7, 22, rimY);
+        ctx.lineTo(W - 3, rimY);
+        ctx.stroke();
+        ctx.strokeStyle = qTh.dark ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.95)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(2, rimY - 3.6);
+        ctx.quadraticCurveTo(10, rimY + 5.8, 22, rimY - 0.8);
+        ctx.lineTo(W - 4, rimY - 0.8);
         ctx.stroke();
         ctx.restore();
 
@@ -10466,6 +10522,8 @@
         crystals: [],
         droplets: [],
         steams: [],
+        dropperTimer: 0,
+        dropperCol: '#f472b6',
         time: 0
       };
 
@@ -10689,6 +10747,7 @@
         appState.crystals = [];
         appState.droplets = [];
         appState.steams = [];
+        appState.dropperTimer = 0;
         appState.indicator = (appState.baseSol === 'NaOH' || appState.baseSol === 'HCl' || appState.baseSol === 'CH3COOH' || appState.baseSol === 'Na2CO3') ? 'phenol' : 'none';
         if (window.TitrationPlot) window.TitrationPlot.reset(appState.baseSol, getAppPH());
         if (window.ChemLabELN) {
@@ -10773,8 +10832,10 @@
       document.getElementById('appDropperPills').addEventListener('click', (e) => {
         const b = e.target.closest('.e-pill'); if (!b) return;
         const d = b.dataset.drop;
-        const dropCol = d === 'litmus' ? '#a855f7' : (d === 'methyl' ? '#ea580c' : '#f472b6');
-        appState.droplets.push({ x: aW * 0.5 + 14, y: 112, vy: 120, color: dropCol });
+        const dropCol = d === 'litmus' ? '#a855f7' : (d === 'methyl' ? '#ea580c' : (d === 'kscn' ? '#dc2626' : (d === 'agno3' ? '#cbd5e1' : '#f472b6')));
+        appState.dropperTimer = 1.65;
+        appState.dropperCol = dropCol;
+        appState.droplets.push({ x: aW * 0.5 - 8, y: 126, vy: 115, color: dropCol });
         if (d === 'phenol') { appState.indicator = 'phenol'; if (window.ChemLabELN) window.ChemLabELN.log('IND', '加入指示剂：酚酞 (变色范围 pH 8.2–10.0)', 'info'); }
         else if (d === 'methyl') { appState.indicator = 'methyl'; if (window.ChemLabELN) window.ChemLabELN.log('IND', '加入指示剂：甲基橙 (变色范围 pH 3.1–4.4)', 'info'); }
         else if (d === 'litmus') { appState.indicator = 'litmus'; if (window.ChemLabELN) window.ChemLabELN.log('IND', '加入指示剂：石蕊 (变色范围 pH 5.5–8.0)', 'info'); }
@@ -10796,6 +10857,7 @@
         if (currentPage === 1) {
           appState.time += dt;
           if (appState.stirTimer > 0) appState.stirTimer = Math.max(0, appState.stirTimer - dt);
+          if (appState.dropperTimer > 0) appState.dropperTimer = Math.max(0, appState.dropperTimer - dt);
 
           const appBounds = getPageSafeBounds(appScreenEl, 0.22, 175);
           const appSafeH = Math.max(150, appBounds.bot - appBounds.top);
@@ -11023,12 +11085,71 @@
             A.fillRect(cx + 7, scY + 1.5, 16, 4);
             A.fillRect(cx + 21, scY + 0.3, 3.2, 6.4);
           }
-          // Drawn capillary delivery tip
-          A.strokeStyle = 'rgba(51, 65, 85, 0.72)'; A.lineWidth = 1.3;
+          // Drawn capillary delivery tip + hanging pendant meniscus drop
+          A.strokeStyle = GLASS_LINE; A.lineWidth = 1.3;
           A.beginPath();
           A.moveTo(cx - 3.6, scY + 7); A.lineTo(cx - 3.0, bBot - 8); A.lineTo(cx - 0.8, bBot);
           A.moveTo(cx + 3.6, scY + 7); A.lineTo(cx + 3.0, bBot - 8); A.lineTo(cx + 0.8, bBot);
           A.stroke();
+          // Surface-tension pendant micro-bead clinging to glass capillary tip
+          const pendR = valveOpen ? (1.6 + (Math.sin(appState.time * 22) * 0.5 + 0.5) * 1.1) : 1.25;
+          A.fillStyle = valveOpen ? 'rgba(125, 211, 252, 0.82)' : 'rgba(186, 230, 253, 0.58)';
+          A.beginPath(); A.arc(cx, bBot + pendR * 0.85, pendR, 0, Math.PI * 2); A.fill();
+          A.fillStyle = 'rgba(255,255,255,0.9)';
+          A.beginPath(); A.arc(cx - pendR * 0.3, bBot + pendR * 0.6, 0.55, 0, Math.PI * 2); A.fill();
+
+          // 2.5 Photorealistic Red Rubber-Bulb Pasteur Glass Dropper (胶头滴管: 挤压红胶头 + 锥形玻璃吸管 + 悬滴)
+          if (appState.dropperTimer > 0) {
+            const dp = Math.min(1, appState.dropperTimer / 0.25); // smooth entry/exit fade
+            const squeeze = appState.dropperTimer > 1.15 ? Math.sin(((1.65 - appState.dropperTimer) / 0.5) * Math.PI) : 0;
+            A.save();
+            A.globalAlpha = dp;
+            A.translate(cx - 26, vesselY - 82 + (1 - dp) * (-14));
+            A.rotate(0.28); // angled cleanly toward vessel mouth!
+
+            // Tapered borosilicate glass pipette stem + reagent column inside
+            A.fillStyle = 'rgba(200, 230, 255, 0.22)';
+            A.beginPath();
+            A.moveTo(-3.2, 0); A.lineTo(-2.6, 26); A.lineTo(-0.9, 44);
+            A.lineTo(0.9, 44); A.lineTo(2.6, 26); A.lineTo(3.2, 0);
+            A.closePath(); A.fill();
+            // Colored reagent inside glass pipette
+            A.fillStyle = colorA(appState.dropperCol, 0.78);
+            A.beginPath();
+            A.moveTo(-2.2, 12 + squeeze * 6); A.lineTo(-2.0, 26); A.lineTo(-0.7, 43);
+            A.lineTo(0.7, 43); A.lineTo(2.0, 26); A.lineTo(2.2, 12 + squeeze * 6);
+            A.closePath(); A.fill();
+            // Glass pipette outline + crisp specular highlight streak
+            A.strokeStyle = GLASS_LINE; A.lineWidth = 1.1;
+            A.beginPath();
+            A.moveTo(-3.2, 0); A.lineTo(-2.6, 26); A.lineTo(-0.9, 44);
+            A.moveTo(3.2, 0); A.lineTo(2.6, 26); A.lineTo(0.9, 44);
+            A.stroke();
+            streak(-1.7, 3, -1.3, 36, 1.0, 'rgba(255,255,255,0.88)');
+
+            // Molded red latex rubber teat bulb (pinches inward realistically when squeezed!)
+            const pinch = 1 - squeeze * 0.28;
+            const bulbG = A.createRadialGradient(-2.2 * pinch, -15, 1.2, 0, -13, 11);
+            bulbG.addColorStop(0, '#fca5a5');
+            bulbG.addColorStop(0.35, '#ef4444');
+            bulbG.addColorStop(0.78, '#b91c1c');
+            bulbG.addColorStop(1, '#7f1d1d');
+            A.fillStyle = bulbG;
+            A.beginPath();
+            A.moveTo(-4.4, 1);
+            A.lineTo(-4.4, -3);
+            A.bezierCurveTo(-8.2 * pinch, -9, -7.8 * pinch, -23, 0, -24);
+            A.bezierCurveTo(7.8 * pinch, -23, 8.2 * pinch, -9, 4.4, -3);
+            A.lineTo(4.4, 1);
+            A.closePath();
+            A.fill();
+            A.strokeStyle = 'rgba(69, 10, 10, 0.72)'; A.lineWidth = 0.85; A.stroke();
+            // Ribbed rubber collar grip ring
+            A.fillStyle = '#991b1b';
+            hudRoundRect(A, -5.0, -2.5, 10.0, 3.8, 1.4); A.fill(); A.stroke();
+            streak(-3.2 * pinch, -19, -3.5 * pinch, -9, 1.3, 'rgba(255,255,255,0.48)');
+            A.restore();
+          }
 
           // Glossy teardrop falling droplets
           for (const dr of appState.droplets) {
@@ -11234,23 +11355,56 @@
           }
           A.restore();
 
-          // Crystals / precipitate settled at vessel bottom
+          // Crystals / precipitate settled at vessel bottom (3D faceted crystal grains!)
           for (const cr of appState.crystals) {
-            A.fillStyle = cr.color;
+            const crX = cx + cr.dx * (appState.vessel === 'tube' ? 0.3 : 0.8);
+            const crY = vesselY + 40 - cr.dy * 0.5;
+            A.save();
+            A.translate(crX, crY);
+            A.rotate(cr.dx * 0.12);
+            const cg2 = A.createLinearGradient(-cr.r, -cr.r, cr.r, cr.r);
+            cg2.addColorStop(0, '#ffffff');
+            cg2.addColorStop(0.45, cr.color);
+            cg2.addColorStop(1, appState.baseSol === 'CuSO4' ? '#0284c7' : '#cbd5e1');
+            A.fillStyle = cg2;
             A.beginPath();
-            A.arc(cx + cr.dx * (appState.vessel === 'tube' ? 0.3 : 0.8), vesselY + 40 - cr.dy * 0.5, cr.r, 0, Math.PI * 2);
-            A.fill();
-            A.strokeStyle = 'rgba(71,85,105,0.34)'; A.lineWidth = 0.6; A.stroke();
+            if (appState.baseSol === 'CuSO4') {
+              // Triclinic CuSO4·5H2O blue vitriol rhombic crystal
+              A.moveTo(0, -cr.r * 1.15); A.lineTo(cr.r * 1.1, -cr.r * 0.2);
+              A.lineTo(0, cr.r * 1.15); A.lineTo(-cr.r * 1.1, cr.r * 0.2);
+            } else {
+              // Cubic NaCl / microcrystalline AgCl grain
+              A.rect(-cr.r * 0.85, -cr.r * 0.85, cr.r * 1.7, cr.r * 1.7);
+            }
+            A.closePath(); A.fill();
+            A.strokeStyle = 'rgba(30, 58, 95, 0.42)'; A.lineWidth = 0.6; A.stroke();
+            A.restore();
           }
 
-          // Glass stirring rod
+          // Refractive Borosilicate Glass Stirring Rod + Swirl Vortex Rings
           if (appState.stirTimer > 0) {
             const sx = Math.sin(appState.time * 14) * 14;
+            const xTop = cx + sx * 0.45 + 18, yTop = vesselY - 78;
+            const xBot = cx + sx, yBot = appState.vessel === 'dish' ? vesselY + 38 : vesselY + 35;
+            A.save();
             A.lineCap = 'round';
-            A.strokeStyle = 'rgba(71, 85, 105, 0.62)'; A.lineWidth = 4.6;
-            A.beginPath(); A.moveTo(cx + sx * 0.5 + 16, vesselY - 76); A.lineTo(cx + sx, vesselY + 34); A.stroke();
-            A.strokeStyle = 'rgba(241, 245, 249, 0.96)'; A.lineWidth = 2.2;
-            A.beginPath(); A.moveTo(cx + sx * 0.5 + 16, vesselY - 76); A.lineTo(cx + sx, vesselY + 34); A.stroke();
+            // Outer glass cylinder edge
+            A.strokeStyle = hudTh.dark ? 'rgba(125, 211, 252, 0.72)' : 'rgba(51, 85, 125, 0.68)';
+            A.lineWidth = 5.4;
+            A.beginPath(); A.moveTo(xTop, yTop); A.lineTo(xBot, yBot); A.stroke();
+            // Translucent glass core
+            A.strokeStyle = hudTh.dark ? 'rgba(186, 230, 253, 0.35)' : 'rgba(226, 240, 253, 0.88)';
+            A.lineWidth = 3.6;
+            A.beginPath(); A.moveTo(xTop, yTop); A.lineTo(xBot, yBot); A.stroke();
+            // Razor white specular reflection along rod
+            A.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+            A.lineWidth = 1.3;
+            A.beginPath(); A.moveTo(xTop - 1.1, yTop + 1); A.lineTo(xBot - 1.1, yBot - 1); A.stroke();
+            // Subtle liquid swirl ripple around immersed rod tip
+            A.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            A.lineWidth = 0.9;
+            A.beginPath(); A.ellipse(xBot, yBot - 4, 8, 2.2, 0, 0, Math.PI * 2); A.stroke();
+            A.restore();
           }
 
           // Rising steam plumes
@@ -11315,8 +11469,9 @@
           A.beginPath(); A.moveTo(cx - 24, lampY + 32.5); A.lineTo(cx + 24, lampY + 32.5); A.stroke();
           A.restore();
 
-          // Outer glass body contour & reflections
-          A.strokeStyle = 'rgba(51, 65, 85, 0.74)'; A.lineWidth = 1.6; lampBody(); A.stroke();
+          // Outer glass body contour & Fresnel optical rim + reflections
+          A.strokeStyle = GLASS_LINE; A.lineWidth = 1.6; lampBody(); A.stroke();
+          hudGlassRim(A, lampBody, hudTh, { width: 1.5 });
           streak(cx - 31, lampY + 6, cx - 34, lampY + 25, 2.8, 'rgba(255,255,255,0.92)');
           streak(cx - 25, lampY + 9, cx - 27, lampY + 24, 1.1, 'rgba(255,255,255,0.50)');
           streak(cx + 29, lampY + 8, cx + 32, lampY + 23, 1.6, 'rgba(255,255,255,0.44)');
@@ -12212,50 +12367,66 @@
             eCtx.restore();
           }
 
-          // Precision Benchtop DC Power Supply Box + binding posts (OLED Dual V/A Meter)
-          const boxW = 122, boxH = 32;
+          // Precision Benchtop DC Power Supply Box + Insulated Silicone Test Leads + Alligator Boots
+          const elTh = getStemTheme();
+          const boxW = 128, boxH = 34;
           const boxL = eW * 0.5 - boxW * 0.5, boxR = eW * 0.5 + boxW * 0.5;
-          // Red positive lead (Anode -> Power Supply +)
-          eCtx.strokeStyle = '#e11d48';
-          eCtx.lineWidth = 3.2;
-          eCtx.lineCap = 'round';
-          eCtx.lineJoin = 'round';
-          eCtx.beginPath();
-          eCtx.moveTo(anX, rodTop);
-          eCtx.lineTo(anX, wireTop);
-          eCtx.lineTo(boxL, wireTop);
-          eCtx.stroke();
-          // Blue-slate negative lead (Power Supply - -> Cathode)
-          eCtx.strokeStyle = '#1d6fe0';
-          eCtx.beginPath();
-          eCtx.moveTo(boxR, wireTop);
-          eCtx.lineTo(catX, wireTop);
-          eCtx.lineTo(catX, rodTop);
-          eCtx.stroke();
 
-          const psuGrad = eCtx.createLinearGradient(0, wireTop - boxH / 2, 0, wireTop + boxH / 2);
-          psuGrad.addColorStop(0, '#eef2f0'); psuGrad.addColorStop(1, '#cfd8d4');
-          eCtx.fillStyle = psuGrad;
-          eCtx.strokeStyle = elState.powerOn ? '#1d6fe0' : '#7b8b84';
-          eCtx.lineWidth = 1.5;
-          eCtx.fillRect(boxL, wireTop - boxH / 2, boxW, boxH);
-          eCtx.strokeRect(boxL, wireTop - boxH / 2, boxW, boxH);
-          // Inner recessed dark OLED V/A readout screen
-          eCtx.fillStyle = '#0d1513';
-          eCtx.fillRect(boxL + 11, wireTop - 11, boxW - 22, 22);
-          eCtx.strokeStyle = '#384b45';
-          eCtx.lineWidth = 0.9;
-          eCtx.strokeRect(boxL + 11, wireTop - 11, boxW - 22, 22);
+          // Natural catenary-curved insulated silicone test leads with inner specular sheen
+          const drawSiliconeLead = (x1, y1, x2, y2, col, hiCol, isLeft) => {
+            const cx1 = isLeft ? x1 : x2;
+            const cy1 = y2 - 12;
+            eCtx.save();
+            eCtx.lineCap = 'round';
+            // Drop shadow / outer sheath
+            eCtx.strokeStyle = 'rgba(15, 23, 42, 0.32)';
+            eCtx.lineWidth = 4.6;
+            eCtx.beginPath();
+            eCtx.moveTo(x1, y1);
+            eCtx.bezierCurveTo(cx1, cy1, (x1 + x2) * 0.5, y2 - 6, x2, y2);
+            eCtx.stroke();
+            // Colored PVC/silicone insulation
+            eCtx.strokeStyle = col;
+            eCtx.lineWidth = 3.4;
+            eCtx.stroke();
+            // Glossy wire highlight
+            eCtx.strokeStyle = hiCol;
+            eCtx.lineWidth = 1.0;
+            eCtx.stroke();
+            eCtx.restore();
+          };
+          drawSiliconeLead(anX, rodTop - 5, boxL + 5, wireTop, '#e11d48', 'rgba(255, 200, 210, 0.65)', true);
+          drawSiliconeLead(boxR - 5, wireTop, catX, rodTop - 5, '#1d6fe0', 'rgba(190, 230, 255, 0.65)', false);
+
+          // CNC Brushed Aluminium Benchtop DC Power Supply Chassis
+          hudBrushedMetal(eCtx, boxL, wireTop - boxH / 2, boxW, boxH, elTh, { radius: 6 });
+          // Inner recessed dark anti-glare OLED V/A readout screen
+          hudRoundRect(eCtx, boxL + 13, wireTop - 11.5, boxW - 26, 23, 4);
+          eCtx.fillStyle = '#060d18';
+          eCtx.fill();
+          eCtx.strokeStyle = elState.powerOn ? 'rgba(56, 189, 248, 0.55)' : '#334155';
+          eCtx.lineWidth = 1;
+          eCtx.stroke();
+          // Power indicator micro-LED
+          eCtx.fillStyle = elState.powerOn ? '#10f0a0' : '#475569';
+          eCtx.beginPath(); eCtx.arc(boxL + 18, wireTop - 6.5, 1.7, 0, Math.PI * 2); eCtx.fill();
           eCtx.fillStyle = elState.powerOn ? '#7dd3fc' : '#64748b';
           eCtx.font = '700 10.5px "JetBrains Mono", ui-monospace, monospace';
           eCtx.textAlign = 'center';
           eCtx.textBaseline = 'middle';
-          eCtx.fillText(`${elState.voltage.toFixed(1)}V · ${current.toFixed(2)}A`, eW * 0.5, wireTop + 0.5);
-          // Red (+) and Blue (-) knurled 4mm banana binding posts
-          eCtx.fillStyle = '#e11d48'; eCtx.beginPath(); eCtx.arc(boxL + 5, wireTop, 3.8, 0, Math.PI * 2); eCtx.fill();
-          eCtx.fillStyle = '#1d6fe0'; eCtx.beginPath(); eCtx.arc(boxR - 5, wireTop, 3.8, 0, Math.PI * 2); eCtx.fill();
+          eCtx.fillText(`${elState.voltage.toFixed(1)}V · ${current.toFixed(2)}A`, eW * 0.5 + 2, wireTop + 0.5);
+          // Knurled 4mm gold-plated banana binding posts with red (+) & blue (-) insulated collars
+          const drawBindingPost = (bx, by, col) => {
+            eCtx.fillStyle = col;
+            eCtx.beginPath(); eCtx.arc(bx, by, 4.5, 0, Math.PI * 2); eCtx.fill();
+            eCtx.strokeStyle = 'rgba(15,23,42,0.6)'; eCtx.lineWidth = 0.8; eCtx.stroke();
+            eCtx.fillStyle = '#fbbf24';
+            eCtx.beginPath(); eCtx.arc(bx, by, 2.0, 0, Math.PI * 2); eCtx.fill();
+          };
+          drawBindingPost(boxL + 6, wireTop, '#e11d48');
+          drawBindingPost(boxR - 6, wireTop, '#1d6fe0');
 
-          // Crisp non-glowing flowing electron markers (e-) along external wire: Anode -> Power -> Cathode
+          // Crisp flowing electron markers (e-) along external circuit: Anode -> Power -> Cathode
           if (current > 0.02) {
             const seg1 = rodTop - wireTop;
             const seg2 = catX - anX;
@@ -12264,45 +12435,75 @@
               let d = el.t * totalLen;
               let ex = anX, ey = rodTop;
               if (d < seg1) { ex = anX; ey = rodTop - d; }
-              else if (d < seg1 + seg2) { ex = anX + (d - seg1); ey = wireTop; }
+              else if (d < seg1 + seg2) { ex = anX + (d - seg1); ey = wireTop - 4 * Math.sin(((d - seg1) / seg2) * Math.PI); }
               else { ex = catX; ey = wireTop + (d - seg1 - seg2); }
-              if (ex > boxL - 2 && ex < boxR + 2 && Math.abs(ey - wireTop) < 4) continue;
-              eCtx.fillStyle = '#fafbfa';
-              eCtx.strokeStyle = '#1d6fe0';
+              if (ex > boxL - 3 && ex < boxR + 3 && Math.abs(ey - wireTop) < 12) continue;
+              eCtx.fillStyle = '#ffffff';
+              eCtx.strokeStyle = '#0ea5e9';
               eCtx.lineWidth = 1.4;
               eCtx.beginPath();
-              eCtx.arc(ex, ey, 3.4, 0, Math.PI * 2);
+              eCtx.arc(ex, ey, 3.2, 0, Math.PI * 2);
               eCtx.fill();
               eCtx.stroke();
             }
           }
 
-          // 4. Cylindrical Metallic/Graphite Electrodes + Alligator Clips + Crystalline Plating
+          // 4. Cylindrical Metallic / Porous Graphite Electrodes + Insulated Alligator Clips + Crystalline Plating
           const rodH = tankBot - rodTop - 12;
           const anW = Math.max(8, 18 * (1 - elState.anodeWear * 0.55));
           const catW = 18;
 
-          const drawElectrodeRod = (rx, rw, matKey) => {
+          const drawElectrodeRod = (rx, rw, matKey, bootCol) => {
             const c = EL_ROD_COLOR[matKey] || ['#475569', '#1e293b'];
+            const isGraphite = matKey === 'C';
             const rg = eCtx.createLinearGradient(rx - rw / 2, 0, rx + rw / 2, 0);
-            rg.addColorStop(0, c[1]); rg.addColorStop(0.32, c[0]); rg.addColorStop(0.55, '#f8fafc'); rg.addColorStop(0.85, c[0]); rg.addColorStop(1, c[1]);
+            if (isGraphite) {
+              // Matte micro-textured carbon graphite rod
+              rg.addColorStop(0, '#0f172a'); rg.addColorStop(0.30, '#334155');
+              rg.addColorStop(0.52, '#64748b'); rg.addColorStop(0.82, '#1e293b'); rg.addColorStop(1, '#090d16');
+            } else {
+              // High-luster polished metal cylinder (Cu / Fe / Ag)
+              rg.addColorStop(0, c[1]); rg.addColorStop(0.28, c[0]);
+              rg.addColorStop(0.48, '#ffffff'); rg.addColorStop(0.76, c[0]); rg.addColorStop(1, c[1]);
+            }
             eCtx.fillStyle = rg;
-            eCtx.fillRect(rx - rw / 2, rodTop, rw, rodH);
-            eCtx.strokeStyle = 'rgba(19, 25, 23, 0.55)';
+            hudRoundRect(eCtx, rx - rw / 2, rodTop, rw, rodH, 2.5);
+            eCtx.fill();
+            // 3D bottom cylindrical end-cap ellipse
+            eCtx.fillStyle = c[1];
+            eCtx.beginPath(); eCtx.ellipse(rx, rodTop + rodH, rw / 2, 2.4, 0, 0, Math.PI); eCtx.fill();
+            // Subtle porous grain stipple on carbon graphite rod
+            if (isGraphite) {
+              eCtx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+              for (let gy = rodTop + 10; gy < rodTop + rodH - 4; gy += 7) {
+                eCtx.fillRect(rx - rw * 0.28 + ((gy % 14) * 0.2), gy, 1.5, 1.5);
+                eCtx.fillRect(rx + rw * 0.12 - ((gy % 14) * 0.15), gy + 3, 1.3, 1.3);
+              }
+            }
+            eCtx.strokeStyle = 'rgba(15, 23, 42, 0.62)';
             eCtx.lineWidth = 1;
-            eCtx.strokeRect(rx - rw / 2, rodTop, rw, rodH);
-            // Metallic alligator clip jaws gripping top of electrode
-            eCtx.fillStyle = '#cbd5e1';
+            hudRoundRect(eCtx, rx - rw / 2, rodTop, rw, rodH, 2.5);
+            eCtx.stroke();
+
+            // Serrated steel alligator clip jaws + colored rubber insulating boot
+            eCtx.fillStyle = '#e2e8f0';
             eCtx.strokeStyle = '#334155';
             eCtx.lineWidth = 1;
             eCtx.beginPath();
-            eCtx.moveTo(rx - 5, rodTop - 6); eCtx.lineTo(rx + 5, rodTop - 6);
-            eCtx.lineTo(rx + 7, rodTop + 6); eCtx.lineTo(rx - 7, rodTop + 6);
+            eCtx.moveTo(rx - 4.5, rodTop - 3); eCtx.lineTo(rx + 4.5, rodTop - 3);
+            eCtx.lineTo(rx + 6.8, rodTop + 7); eCtx.lineTo(rx - 6.8, rodTop + 7);
             eCtx.closePath(); eCtx.fill(); eCtx.stroke();
+            // Alligator teeth serration line
+            eCtx.strokeStyle = '#475569'; eCtx.lineWidth = 0.8;
+            eCtx.beginPath(); eCtx.moveTo(rx - 5, rodTop + 3.5); eCtx.lineTo(rx + 5, rodTop + 3.5); eCtx.stroke();
+            // Colored rubber sleeve boot above jaws
+            eCtx.fillStyle = bootCol;
+            hudRoundRect(eCtx, rx - 4.2, rodTop - 10, 8.4, 7.5, 2);
+            eCtx.fill(); eCtx.stroke();
           };
 
-          drawElectrodeRod(anX, anW, elState.anode);
-          drawElectrodeRod(catX, catW, elState.cathode);
+          drawElectrodeRod(anX, anW, elState.anode, '#e11d48');
+          drawElectrodeRod(catX, catW, elState.cathode, '#1d6fe0');
 
           // Realistic granular/crystalline metal electroplating layer on submerged Cathode
           const activePlateColor = rule.plateColor || elState.plateColorLast;
@@ -12310,33 +12511,55 @@
             const pp = elState.cathodePlate;
             const t = Math.min(1, pp / 0.5);
             const extra = pp * 7.5;
+            const plTop = liqTop + 3;
+            const plH = rodTop + rodH - liqTop + extra * 0.4;
             eCtx.save();
             eCtx.globalAlpha = t * t * (3 - 2 * t);
             const pg = eCtx.createLinearGradient(catX - catW / 2 - extra, 0, catX + catW / 2 + extra, 0);
             pg.addColorStop(0, activePlateColor);
-            pg.addColorStop(0.45, '#ffffff');
+            pg.addColorStop(0.42, '#ffffff');
             pg.addColorStop(1, activePlateColor);
             eCtx.fillStyle = pg;
-            eCtx.fillRect(catX - catW / 2 - extra, liqTop + 2, catW + extra * 2, rodTop + rodH - liqTop + extra * 0.4);
-            eCtx.strokeStyle = 'rgba(19, 25, 23, 0.35)';
+            hudRoundRect(eCtx, catX - catW / 2 - extra, plTop, catW + extra * 2, plH, 3);
+            eCtx.fill();
+            // Crystalline dendritic nodules along plated cathode edges!
+            eCtx.fillStyle = activePlateColor;
+            for (let ny = plTop + 5; ny < plTop + plH - 3; ny += 6.5) {
+              const nr = 1.2 + extra * 0.28 + (ny % 13 === 0 ? 0.6 : 0);
+              eCtx.beginPath();
+              eCtx.arc(catX - catW / 2 - extra, ny, nr, 0, Math.PI * 2);
+              eCtx.arc(catX + catW / 2 + extra, ny + 2.5, nr, 0, Math.PI * 2);
+              eCtx.fill();
+            }
+            eCtx.strokeStyle = 'rgba(19, 25, 23, 0.38)';
             eCtx.lineWidth = 0.8;
-            eCtx.strokeRect(catX - catW / 2 - extra, liqTop + 2, catW + extra * 2, rodTop + rodH - liqTop + extra * 0.4);
+            hudRoundRect(eCtx, catX - catW / 2 - extra, plTop, catW + extra * 2, plH, 3);
+            eCtx.stroke();
             eCtx.restore();
           }
 
-          // Borosilicate Glass Tank Outer Walls, Thick Green-Tinted Floor Slab & Specular Reflections
-          eCtx.fillStyle = 'rgba(120, 165, 225, 0.28)';
-          eCtx.fillRect(tankL, tankBot - 6, tankW, 6);
-          eCtx.strokeStyle = 'rgba(51, 65, 85, 0.72)';
-          eCtx.lineWidth = 1.8;
-          eCtx.beginPath();
-          eCtx.moveTo(tankL, tankTop); eCtx.lineTo(tankL, tankBot);
-          eCtx.lineTo(tankR, tankBot); eCtx.lineTo(tankR, tankTop);
-          eCtx.stroke();
+          // Borosilicate Glass Tank Outer Walls, Rolled Rim, Thick Refractive Floor Slab & Fresnel Reflections
+          const floorG3 = eCtx.createLinearGradient(0, tankBot - 8, 0, tankBot + 1);
+          floorG3.addColorStop(0, 'rgba(255, 255, 255, 0.65)');
+          floorG3.addColorStop(0.45, 'rgba(125, 195, 240, 0.32)');
+          floorG3.addColorStop(1, 'rgba(30, 58, 95, 0.50)');
+          eCtx.fillStyle = floorG3;
+          eCtx.fillRect(tankL, tankBot - 7, tankW, 7);
+          const tankOutline = () => {
+            eCtx.beginPath();
+            eCtx.moveTo(tankL, tankTop); eCtx.lineTo(tankL, tankBot);
+            eCtx.lineTo(tankR, tankBot); eCtx.lineTo(tankR, tankTop);
+          };
+          hudGlassRim(eCtx, tankOutline, elTh, { width: 1.8 });
+          // Rolled glass lip caps on left & right top rim corners
+          eCtx.fillStyle = elTh.dark ? 'rgba(186, 230, 253, 0.65)' : 'rgba(255, 255, 255, 0.92)';
+          eCtx.strokeStyle = elTh.glassEdge; eCtx.lineWidth = 1.1;
+          eCtx.beginPath(); eCtx.arc(tankL, tankTop, 2.5, 0, Math.PI * 2); eCtx.fill(); eCtx.stroke();
+          eCtx.beginPath(); eCtx.arc(tankR, tankTop, 2.5, 0, Math.PI * 2); eCtx.fill(); eCtx.stroke();
           // Curved studio glass reflections on tank front
-          eCtx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+          eCtx.fillStyle = elTh.dark ? 'rgba(200, 240, 255, 0.28)' : 'rgba(255, 255, 255, 0.62)';
           eCtx.fillRect(tankL + 6, tankTop + 6, 4.5, tankBot - tankTop - 16);
-          eCtx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+          eCtx.fillStyle = elTh.dark ? 'rgba(200, 240, 255, 0.14)' : 'rgba(255, 255, 255, 0.30)';
           eCtx.fillRect(tankR - 10, tankTop + 10, 2.5, tankBot - tankTop - 22);
 
           // High-contrast Dual-Encoded Anode & Cathode Badges
@@ -15448,139 +15671,247 @@
           ctx.fillStyle = '#1e293b';
           ctx.fillRect(fx + 33, (mBot + benchY) * 0.5 - 4.5, 4.5, 9);
 
-          // Wooden/cork support block under conical receiving flask on right benchtop
-          ctx.fillStyle = '#8a6d4b';
-          ctx.strokeStyle = '#4a3723';
-          ctx.lineWidth = 0.9;
-          ctx.fillRect(recX - 28, recY + 26, 56, benchY - (recY + 26));
-          ctx.strokeRect(recX - 28, recY + 26, 56, benchY - (recY + 26));
+          // CNC Acrylic / Brushed Aluminium Support Platform under conical receiving flask
+          hudBrushedMetal(ctx, recX - 28, recY + 26, 56, benchY - (recY + 26), th, { radius: 2 });
 
-          // 1. Electric Heating Mantle under Round-Bottom Flask
+          // 1. Hemispherical Glass-Fiber Electric Heating Mantle (电热套 + 玻璃纤维织物内胆 + 温控旋钮)
           const heatGlow = u.heating ? Math.min(1, u.power / 100) : 0;
-          const mg = ctx.createLinearGradient(fx - 36, 0, fx + 36, 0);
-          mg.addColorStop(0, '#334155'); mg.addColorStop(0.38, '#64748b'); mg.addColorStop(1, '#1e293b');
+          const mg = ctx.createLinearGradient(fx - 37, 0, fx + 37, 0);
+          mg.addColorStop(0, '#1e293b'); mg.addColorStop(0.28, '#64748b');
+          mg.addColorStop(0.55, '#475569'); mg.addColorStop(1, '#0f172a');
           ctx.fillStyle = mg;
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 1.3;
           ctx.beginPath();
           ctx.moveTo(fx - 37, fy + 5); ctx.lineTo(fx - 31, mBot); ctx.lineTo(fx + 31, mBot); ctx.lineTo(fx + 37, fy + 5);
           ctx.closePath(); ctx.fill(); ctx.stroke();
-          // Power toggle LED + dial on heating mantle front
-          ctx.fillStyle = u.heating ? '#f97316' : '#475569';
-          ctx.fillRect(fx - 14, mBot - 11, 5, 5);
-          ctx.fillStyle = '#cbd5e1';
-          ctx.beginPath(); ctx.arc(fx + 10, mBot - 8.5, 3.6, 0, Math.PI * 2); ctx.fill();
+          // Top woven fiberglass heating cradle rim cradling the round-bottom flask
+          ctx.fillStyle = heatGlow > 0.05 ? `rgba(251, 146, 60, ${(0.45 + 0.45 * heatGlow).toFixed(2)})` : '#cbd5e1';
+          ctx.beginPath(); ctx.ellipse(fx, fy + 5.5, 36.5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)'; ctx.lineWidth = 0.8; ctx.stroke();
+          // Power toggle LED + metallic temperature dial knob on heating mantle front
+          ctx.fillStyle = u.heating ? '#10f0a0' : '#475569';
+          ctx.beginPath(); ctx.arc(fx - 14, mBot - 9, 2.5, 0, Math.PI * 2); ctx.fill();
+          const knobG = ctx.createRadialGradient(fx + 9, mBot - 10, 0.5, fx + 10, mBot - 8.5, 4.4);
+          knobG.addColorStop(0, '#ffffff'); knobG.addColorStop(1, '#64748b');
+          ctx.fillStyle = knobG;
+          ctx.beginPath(); ctx.arc(fx + 10, mBot - 8.5, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.8; ctx.stroke();
           if (heatGlow > 0.05) {
-            const hg = ctx.createRadialGradient(fx, fy + 14, 4, fx, fy + 14, 35);
-            hg.addColorStop(0, `rgba(249, 115, 22, ${(0.72 * heatGlow).toFixed(2)})`);
+            const hg = ctx.createRadialGradient(fx, fy + 14, 4, fx, fy + 14, 36);
+            hg.addColorStop(0, `rgba(249, 115, 22, ${(0.76 * heatGlow).toFixed(2)})`);
             hg.addColorStop(1, 'rgba(249, 115, 22, 0)');
             ctx.fillStyle = hg;
-            ctx.beginPath(); ctx.arc(fx, fy + 14, 35, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(fx, fy + 14, 36, 0, Math.PI * 2); ctx.fill();
           }
 
-          // 2. Borosilicate Round-Bottom Flask (圆底烧瓶) + boiling ethanol/water liquid
+          // 2. Photorealistic Borosilicate Round-Bottom Flask (圆底烧瓶: 球面光学折射 + 椭圆弯月面 + 沸石气泡)
+          const rbfGrad = ctx.createRadialGradient(fx - fr * 0.35, fy - fr * 0.32, 3, fx, fy, fr);
+          rbfGrad.addColorStop(0, 'rgba(255, 255, 255, 0.36)');
+          rbfGrad.addColorStop(0.55, 'rgba(186, 224, 248, 0.12)');
+          rbfGrad.addColorStop(1, 'rgba(120, 175, 232, 0.28)');
+          ctx.fillStyle = rbfGrad;
+          ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI * 2); ctx.fill();
+
           ctx.save();
           ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI * 2); ctx.clip();
           const liqFrac = Math.max(0.18, 0.56 - (u.distVol / 80));
           const liqTopY = fy + fr - (fr * 2) * liqFrac;
-          ctx.fillStyle = u.distSub === 'ethanol' ? 'rgba(148, 198, 224, 0.36)' : 'rgba(246, 212, 130, 0.38)';
+          const dyM = liqTopY - fy;
+          const menRx = Math.max(6, Math.sqrt(Math.max(16, fr * fr - dyM * dyM)));
+          const liqG2 = ctx.createLinearGradient(0, liqTopY, 0, fy + fr);
+          if (u.distSub === 'ethanol') {
+            liqG2.addColorStop(0, 'rgba(148, 208, 242, 0.42)');
+            liqG2.addColorStop(1, 'rgba(56, 152, 212, 0.58)');
+          } else {
+            liqG2.addColorStop(0, 'rgba(251, 218, 132, 0.44)');
+            liqG2.addColorStop(1, 'rgba(217, 155, 42, 0.62)');
+          }
+          ctx.fillStyle = liqG2;
           ctx.fillRect(fx - fr, liqTopY, fr * 2, fr * 2);
-          // Boiling bubbles + white PTFE boiling stone inside round-bottom flask
+          // 3D elliptical concave meniscus inside spherical flask
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+          ctx.beginPath(); ctx.ellipse(fx, liqTopY, menRx, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.55)'; ctx.lineWidth = 1.0;
+          ctx.beginPath(); ctx.ellipse(fx, liqTopY, menRx, 2.8, 0, 0, Math.PI); ctx.stroke();
+          // Porous ceramic / PTFE boiling chips + rising vapor bubbles
           ctx.fillStyle = '#f8fafc';
-          ctx.fillRect(fx - 4, fy + fr - 5, 7, 2.6);
+          ctx.fillRect(fx - 5, fy + fr - 5.5, 6, 2.6);
+          ctx.fillRect(fx + 2, fy + fr - 4.8, 4.5, 2.2);
           if (u.tempB >= 72) {
-            ctx.fillStyle = 'rgba(255,255,255,0.84)';
-            for (let i = 0; i < 9; i++) {
-              const pr = (u.time * (1.2 + (i % 3) * 0.3) + i * 0.29) % 1;
-              const bx = fx + Math.sin(i * 3.1 + u.time * 5) * 16;
-              const by = fy + fr - 4 - pr * (fy + fr - liqTopY - 4);
-              ctx.beginPath(); ctx.arc(bx, by, 1.5 + (i % 2), 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.88)';
+            for (let i = 0; i < 10; i++) {
+              const pr = (u.time * (1.25 + (i % 3) * 0.3) + i * 0.29) % 1;
+              const bx = fx + Math.sin(i * 3.1 + u.time * 5) * (14 * (1 - pr * 0.25));
+              const by = fy + fr - 4 - pr * Math.max(6, fy + fr - liqTopY - 4);
+              ctx.beginPath(); ctx.arc(bx, by, 1.4 + (i % 2) * 0.9, 0, Math.PI * 2); ctx.fill();
             }
           }
-          ctx.strokeStyle = 'rgba(51, 65, 85, 0.55)'; ctx.lineWidth = 1.1;
-          ctx.beginPath(); ctx.moveTo(fx - fr, liqTopY); ctx.lineTo(fx + fr, liqTopY); ctx.stroke();
           ctx.restore();
 
-          ctx.strokeStyle = th.dark ? 'rgba(148, 184, 180, 0.78)' : 'rgba(51, 65, 85, 0.78)'; ctx.lineWidth = 1.7;
-          ctx.beginPath(); ctx.arc(fx, fy, fr, -Math.PI * 0.38, Math.PI * 1.38); ctx.stroke();
-          // Flask neck + frosted 24/40 standard ground-glass joint + distillation head
-          ctx.fillStyle = 'rgba(130, 182, 178, 0.16)';
-          ctx.fillRect(fx - 8.5, headY, 17, fy - fr - headY + 4);
-          ctx.strokeRect(fx - 8.5, headY, 17, fy - fr - headY + 4);
-          // Frosted ground-glass joint collar (磨口 24/40)
-          ctx.fillStyle = 'rgba(203, 213, 225, 0.48)';
-          ctx.fillRect(fx - 9.2, fy - fr - 8, 18.4, 8);
+          const rbfArc = () => { ctx.beginPath(); ctx.arc(fx, fy, fr, -Math.PI * 0.38, Math.PI * 1.38); };
+          hudGlassRim(ctx, rbfArc, th, { width: 1.7 });
+          // Curved studio window highlight arc on spherical glass belly
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(fx, fy, fr - 4.2, Math.PI * 0.72, Math.PI * 1.22); ctx.stroke();
+          ctx.restore();
 
-          // 3. Thermometer positioned cleanly with mercury bulb aligned at side-arm!
-          ctx.fillStyle = '#fafbfa'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
-          ctx.fillRect(fx - 2.2, headY - 36, 4.4, 56);
-          ctx.strokeRect(fx - 2.2, headY - 36, 4.4, 56);
+          // Three-Way Still Head (蒸馏头) + Frosted 24/40 Ground-Glass Tapered Joints + Side-Arm
+          const neckG2 = ctx.createLinearGradient(fx - 8.5, 0, fx + 8.5, 0);
+          neckG2.addColorStop(0, 'rgba(140, 185, 235, 0.26)');
+          neckG2.addColorStop(0.32, 'rgba(255, 255, 255, 0.45)');
+          neckG2.addColorStop(1, 'rgba(120, 165, 225, 0.28)');
+          ctx.fillStyle = neckG2;
+          ctx.fillRect(fx - 8.5, headY, 17, fy - fr - headY + 4);
+          // Glass side-arm connecting still head cleanly into slanted condenser inlet!
+          ctx.save();
+          ctx.strokeStyle = th.glassEdge;
+          ctx.lineWidth = 7.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(fx + 5, headY + 18); ctx.lineTo(condX1 + 4, condY1 + 1); ctx.stroke();
+          ctx.strokeStyle = u.tempHead >= 74 ? 'rgba(241, 248, 255, 0.85)' : 'rgba(200, 230, 255, 0.32)';
+          ctx.lineWidth = 5.0;
+          ctx.stroke();
+          ctx.restore();
+          ctx.strokeStyle = th.glassEdge; ctx.lineWidth = 1.3;
+          ctx.strokeRect(fx - 8.5, headY, 17, fy - fr - headY + 4);
+          // Rising hot vapor mist inside still head when boiling
+          if (u.tempB >= 75) {
+            const vAlpha = Math.min(0.55, (u.tempB - 74) / 16);
+            const vg = ctx.createLinearGradient(0, fy - fr, 0, headY + 10);
+            vg.addColorStop(0, `rgba(255, 255, 255, ${vAlpha.toFixed(2)})`);
+            vg.addColorStop(1, 'rgba(255, 255, 255, 0.08)');
+            ctx.fillStyle = vg;
+            ctx.fillRect(fx - 7, headY + 10, 14, fy - fr - headY - 8);
+          }
+          // Frosted 24/40 ground-glass joint collar (底部磨砂接口 + 顶部温度计磨口塞)
+          const frostG = ctx.createLinearGradient(fx - 9.5, 0, fx + 9.5, 0);
+          frostG.addColorStop(0, 'rgba(148, 163, 184, 0.65)');
+          frostG.addColorStop(0.4, 'rgba(248, 250, 252, 0.88)');
+          frostG.addColorStop(1, 'rgba(148, 163, 184, 0.68)');
+          ctx.fillStyle = frostG;
+          ctx.fillRect(fx - 9.4, fy - fr - 8, 18.8, 8.5);
+          ctx.strokeRect(fx - 9.4, fy - fr - 8, 18.8, 8.5);
+          ctx.fillRect(fx - 6.5, headY - 5, 13, 6);
+          ctx.strokeRect(fx - 6.5, headY - 5, 13, 6);
+
+          // 3. Mercury / Red-Spirit Glass Thermometer with Yellow Enamel Backing & Immersion Bulb
+          ctx.fillStyle = '#fef9c3'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+          ctx.fillRect(fx - 2.3, headY - 36, 4.6, 55);
+          ctx.strokeRect(fx - 2.3, headY - 36, 4.6, 55);
           const mercH = Math.max(4, Math.min(46, ((u.tempHead - 20) / 85) * 46));
           ctx.fillStyle = '#e11d48';
-          ctx.fillRect(fx - 1.1, headY + 18 - mercH, 2.2, mercH);
-          ctx.beginPath(); ctx.arc(fx, headY + 19, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(fx - 1.0, headY + 18 - mercH, 2.0, mercH);
+          // Metallic-red glass sensing bulb aligned right at side-arm takeoff!
+          const tbG = ctx.createRadialGradient(fx - 1, headY + 18.5, 0.4, fx, headY + 19.5, 3.6);
+          tbG.addColorStop(0, '#fda4af'); tbG.addColorStop(0.45, '#e11d48'); tbG.addColorStop(1, '#881337');
+          ctx.fillStyle = tbG;
+          ctx.beginPath(); ctx.arc(fx, headY + 19.5, 3.4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(51,65,85,0.6)'; ctx.lineWidth = 0.7; ctx.stroke();
           ctx.fillStyle = th.ink;
           ctx.font = '700 9.5px "JetBrains Mono", monospace';
           ctx.textAlign = 'right';
           ctx.fillText(`顶温 ${u.tempHead.toFixed(1)}°C`, fx - 13, headY - 12);
 
-          // 4. Slanted Liebig Condenser + Translucent Silicone Cooling Water Hoses (直形冷凝管 + 硅胶水管)
+          // 4. Photorealistic Liebig Water-Jacketed Condenser + Double-Wall Silicone Hoses (直形冷凝管)
           const dx = condX2 - condX1, dy = condY2 - condY1;
           const len = Math.hypot(dx, dy);
           const ang = Math.atan2(dy, dx);
           const cosA = Math.cos(ang), sinA = Math.sin(ang);
-          // Compute world positions of lower-right inlet nipple & upper-left outlet nipple for silicone hoses
           const inWX = condX1 + (len - 18) * cosA - 21 * sinA;
           const inWY = condY1 + (len - 18) * sinA + 21 * cosA;
           const outWX = condX1 + 18 * cosA - (-21) * sinA;
           const outWY = condY1 + 18 * sinA + (-21) * cosA;
-          ctx.save();
-          ctx.strokeStyle = u.coolingWater ? 'rgba(14, 116, 178, 0.55)' : 'rgba(148, 163, 184, 0.40)';
-          ctx.lineWidth = 3.4;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          // Lower-right silicone water inlet hose from bench supply
-          ctx.moveTo(inWX, inWY);
-          ctx.bezierCurveTo(inWX - 6, inWY + 26, inWX + 18, benchY - 14, inWX + 24, benchY);
-          // Upper-left silicone water drain hose curving down to sink behind stand
-          ctx.moveTo(outWX, outWY);
-          ctx.bezierCurveTo(outWX + 10, outWY - 18, -44, -44, -44, benchY);
-          ctx.stroke();
-          ctx.restore();
+          // Translucent double-walled silicone cooling hoses (outer wall + water lumen + highlight)
+          const drawWaterHose = (mx, my, c1x, c1y, c2x, c2y, ex, ey) => {
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = u.coolingWater ? 'rgba(14, 116, 178, 0.72)' : 'rgba(100, 116, 139, 0.52)';
+            ctx.lineWidth = 4.8;
+            ctx.beginPath(); ctx.moveTo(mx, my); ctx.bezierCurveTo(c1x, c1y, c2x, c2y, ex, ey); ctx.stroke();
+            ctx.strokeStyle = u.coolingWater ? 'rgba(125, 211, 252, 0.75)' : 'rgba(226, 232, 240, 0.45)';
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.70)';
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+            ctx.restore();
+          };
+          drawWaterHose(inWX, inWY, inWX - 6, inWY + 26, inWX + 18, benchY - 14, inWX + 24, benchY);
+          drawWaterHose(outWX, outWY, outWX + 10, outWY - 18, -44, -44, -44, benchY);
 
           ctx.save();
           ctx.translate(condX1, condY1);
           ctx.rotate(ang);
-          // Outer cooling water jacket
-          ctx.fillStyle = u.coolingWater ? 'rgba(15, 92, 138, 0.20)' : 'rgba(203, 213, 225, 0.16)';
-          ctx.strokeStyle = th.dark ? 'rgba(148, 184, 180, 0.78)' : 'rgba(51, 65, 85, 0.75)'; ctx.lineWidth = 1.3;
-          ctx.fillRect(10, -11, len - 20, 22);
-          ctx.strokeRect(10, -11, len - 20, 22);
-          // Keck plastic joint clips (绿色/蓝色标准磨口夹) at both condenser joints
-          ctx.fillStyle = '#1d6fe0';
-          ctx.fillRect(1, -6.5, 5, 13);
-          ctx.fillRect(len - 6, -6.5, 5, 13);
-          // Animated cooling water flow arrows (lower-right IN -> upper-left OUT!)
+          // Cylindrical outer cooling water jacket with 3D glass gradient & specular streak
+          const jkG = ctx.createLinearGradient(0, -11.5, 0, 11.5);
           if (u.coolingWater) {
-            ctx.fillStyle = th.sig;
+            jkG.addColorStop(0, 'rgba(56, 189, 248, 0.36)');
+            jkG.addColorStop(0.25, 'rgba(255, 255, 255, 0.58)');
+            jkG.addColorStop(0.75, 'rgba(14, 116, 178, 0.28)');
+            jkG.addColorStop(1, 'rgba(3, 105, 161, 0.44)');
+          } else {
+            jkG.addColorStop(0, 'rgba(148, 163, 184, 0.25)');
+            jkG.addColorStop(0.28, 'rgba(255, 255, 255, 0.45)');
+            jkG.addColorStop(1, 'rgba(100, 116, 139, 0.28)');
+          }
+          ctx.fillStyle = jkG;
+          hudRoundRect(ctx, 10, -11.5, len - 20, 23, 5);
+          ctx.fill();
+          ctx.strokeStyle = th.glassEdge; ctx.lineWidth = 1.3;
+          ctx.stroke();
+          // Frosted ground-glass joints at both ends + blue Keck clips
+          ctx.fillStyle = 'rgba(203, 213, 225, 0.68)';
+          ctx.fillRect(0, -5.5, 9, 11); ctx.strokeRect(0, -5.5, 9, 11);
+          ctx.fillRect(len - 9, -5.5, 9, 11); ctx.strokeRect(len - 9, -5.5, 9, 11);
+          ctx.fillStyle = '#1d6fe0';
+          hudRoundRect(ctx, 1.5, -7, 4.5, 14, 1.5); ctx.fill();
+          hudRoundRect(ctx, len - 6, -7, 4.5, 14, 1.5); ctx.fill();
+          // Animated counter-current cooling water micro-bubbles (lower-right IN -> upper-left OUT!)
+          if (u.coolingWater) {
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.92)';
             const ph = (now * 0.0014) % 1;
             for (let i = 0; i < 6; i++) {
               const wx = (len - 16) - (((i / 6) + ph) % 1) * (len - 32);
-              ctx.beginPath(); ctx.arc(wx, -7.2, 2.0, 0, Math.PI * 2); ctx.fill();
-              ctx.beginPath(); ctx.arc(wx, 7.2, 2.0, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(wx, -7.4, 1.8, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(wx, 7.4, 1.8, 0, Math.PI * 2); ctx.fill();
             }
           }
-          // Water inlet (bottom-right) & outlet (top-left) glass hose barbs
-          ctx.strokeStyle = u.coolingWater ? th.sig : '#7d8fab'; ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.moveTo(len - 18, 11); ctx.lineTo(len - 18, 22);
-          ctx.moveTo(18, -11); ctx.lineTo(18, -22);
-          ctx.stroke();
-          // Inner vapor tube
-          ctx.fillStyle = u.tempHead >= 75 ? 'rgba(241, 245, 249, 0.85)' : 'rgba(255, 255, 255, 0.45)';
+          // Ribbed glass hose barbs (上下进出水宝塔接头)
+          const drawBarb = (bx, dirY) => {
+            ctx.fillStyle = 'rgba(226, 240, 253, 0.75)';
+            ctx.strokeStyle = th.glassEdge; ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(bx - 2.6, dirY * 11.5);
+            ctx.lineTo(bx - 3.2, dirY * 17);
+            ctx.lineTo(bx - 2.0, dirY * 22);
+            ctx.lineTo(bx + 2.0, dirY * 22);
+            ctx.lineTo(bx + 3.2, dirY * 17);
+            ctx.lineTo(bx + 2.6, dirY * 11.5);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          };
+          drawBarb(len - 18, 1);
+          drawBarb(18, -1);
+          // Inner vapor condensation tube (hot vapor on left -> condensing liquid film & beads on right!)
+          const inG = ctx.createLinearGradient(0, 0, len, 0);
+          if (u.tempHead >= 74 && u.coolingWater) {
+            inG.addColorStop(0, 'rgba(255, 255, 255, 0.90)');
+            inG.addColorStop(0.48, 'rgba(186, 230, 253, 0.72)');
+            inG.addColorStop(1, 'rgba(56, 189, 248, 0.85)');
+          } else {
+            inG.addColorStop(0, 'rgba(255, 255, 255, 0.48)');
+            inG.addColorStop(1, 'rgba(226, 240, 253, 0.36)');
+          }
+          ctx.fillStyle = inG;
           ctx.fillRect(0, -4, len, 8);
-          ctx.strokeStyle = 'rgba(51, 65, 85, 0.75)'; ctx.lineWidth = 1.1;
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.75)'; ctx.lineWidth = 1.05;
           ctx.strokeRect(0, -4, len, 8);
+          // Studio highlight line along outer water jacket
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(14, -8.5); ctx.lineTo(len - 14, -8.5); ctx.stroke();
           ctx.restore();
 
           // Inlet/Outlet labels
@@ -15590,29 +15921,56 @@
           ctx.fillText(u.coolingWater ? '冷水进 ↑' : '水阀关!', condX2 - 14, condY2 + 34);
           ctx.fillText('温水出 ↑', condX1 + 24, condY1 - 24);
 
-          // 5. Receiving Adapter + Conical Receiver Flask (接收瓶)
-          ctx.strokeStyle = th.dark ? 'rgba(148, 184, 180, 0.78)' : 'rgba(51, 65, 85, 0.75)'; ctx.lineWidth = 1.4;
+          // 5. Curved Glass Vacuum Take-Off Adapter (牛角接引管) + Conical Erlenmeyer Receiver
+          ctx.save();
+          ctx.strokeStyle = th.glassEdge; ctx.lineWidth = 6.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
           ctx.beginPath();
-          ctx.moveTo(condX2, condY2); ctx.lineTo(recX, condY2 + 6); ctx.lineTo(recX, recY - 26);
+          ctx.moveTo(condX2 - 1, condY2);
+          ctx.quadraticCurveTo(recX - 2, condY2 + 4, recX, recY - 22);
           ctx.stroke();
-          // Falling distillate droplets
+          ctx.strokeStyle = 'rgba(240, 249, 255, 0.82)'; ctx.lineWidth = 3.6;
+          ctx.stroke();
+          ctx.restore();
+          // Glossy teardrop falling distillate droplets
           for (const dr of u.drops) {
             ctx.fillStyle = th.sig;
-            ctx.beginPath(); ctx.arc(recX, dr.y, 2.4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(recX, dr.y - 3.4);
+            ctx.quadraticCurveTo(recX + 2.6, dr.y + 0.5, recX, dr.y + 2.6);
+            ctx.quadraticCurveTo(recX - 2.6, dr.y + 0.5, recX, dr.y - 3.4);
+            ctx.fill();
           }
-          // Conical receiver glass body
+          // Conical receiver glass body + Fresnel rim + elliptical meniscus + beaded mouth
           const recPath = () => {
             ctx.beginPath();
             ctx.moveTo(recX - 9, recY - 28); ctx.lineTo(recX - 9, recY - 14);
-            ctx.lineTo(recX - 28, recY + 26); ctx.lineTo(recX + 28, recY + 26);
+            ctx.lineTo(recX - 27, recY + 24);
+            ctx.quadraticCurveTo(recX - 28, recY + 26, recX - 24, recY + 26);
+            ctx.lineTo(recX + 24, recY + 26);
+            ctx.quadraticCurveTo(recX + 28, recY + 26, recX + 27, recY + 24);
             ctx.lineTo(recX + 9, recY - 14); ctx.lineTo(recX + 9, recY - 28);
           };
+          const recGlassG = ctx.createLinearGradient(recX - 28, 0, recX + 28, 0);
+          recGlassG.addColorStop(0, 'rgba(140, 185, 235, 0.24)');
+          recGlassG.addColorStop(0.25, 'rgba(255, 255, 255, 0.36)');
+          recGlassG.addColorStop(1, 'rgba(120, 165, 225, 0.26)');
+          recPath(); ctx.fillStyle = recGlassG; ctx.fill();
           ctx.save(); recPath(); ctx.clip();
           const recH = Math.min(34, (u.distVol / 40) * 34);
-          ctx.fillStyle = 'rgba(15, 92, 138, 0.30)';
-          ctx.fillRect(recX - 30, recY + 26 - recH, 60, recH + 2);
+          if (recH > 0.4) {
+            const rMenY = recY + 26 - recH;
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.42)';
+            ctx.fillRect(recX - 30, rMenY, 60, recH + 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+            ctx.beginPath(); ctx.ellipse(recX, rMenY, 24, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+          }
           ctx.restore();
-          ctx.strokeStyle = th.dark ? 'rgba(148, 184, 180, 0.78)' : 'rgba(51, 65, 85, 0.78)'; ctx.lineWidth = 1.5; recPath(); ctx.stroke();
+          hudGlassRim(ctx, recPath, th, { width: 1.5 });
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.6)';
+          ctx.strokeStyle = th.glassEdge; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.ellipse(recX, recY - 28, 10.5, 2.0, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(recX - 11, recY - 10); ctx.lineTo(recX - 23, recY + 20); ctx.stroke();
           ctx.fillStyle = th.sub;
           ctx.font = '700 9.5px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
@@ -15662,17 +16020,37 @@
           drawOptBox(xMono, '单色器', `${u.lambda}nm`);
           drawOptBox(xDet, '检测器', `T ${(T * 100).toFixed(0)}%`);
 
-          // 1.00 cm Quartz Cuvette filled with analyte solution
+          // 1.00 cm Hellma-Style Optical Quartz Cuvette (石英比色皿: 顶部白色 PTFE 四氟盖 + 凹液面 + 透光窗口棱边)
           const [cr, cg, cb] = an.col;
-          const cuvAlpha = Math.min(0.85, 0.08 + (u.conc / 10) * 0.72);
+          const cuvAlpha = Math.min(0.88, 0.12 + (u.conc / 10) * 0.74);
+          const cuvTop = optY - optH / 2;
+          // Recessed black anodized cuvette cell holder base
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(xCuv - 2, optY + optH / 2 - 3, 32, 4.5);
+          // Quartz glass walls & solution fill
+          ctx.fillStyle = 'rgba(200, 230, 255, 0.18)';
+          ctx.fillRect(xCuv, cuvTop, 28, optH);
+          const liqTopCuv = cuvTop + 6;
           ctx.fillStyle = `rgba(${cr},${cg},${cb},${cuvAlpha.toFixed(2)})`;
-          ctx.fillRect(xCuv + 2, optY - optH / 2 + 4, 24, optH - 6);
-          hudGlassRim(ctx, () => { ctx.beginPath(); ctx.rect(xCuv, optY - optH / 2, 28, optH); }, th, { width: 1.4 });
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-          ctx.fillRect(xCuv + 3, optY - optH / 2 + 3, 2, optH - 6);
+          ctx.fillRect(xCuv + 2.2, liqTopCuv, 23.6, optH - 8.5);
+          // Elliptical concave meniscus inside cuvette
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+          ctx.beginPath(); ctx.ellipse(xCuv + 14, liqTopCuv, 11.6, 1.7, 0, 0, Math.PI * 2); ctx.fill();
+          // Thick quartz optical bottom slab
+          ctx.fillStyle = 'rgba(148, 210, 248, 0.35)';
+          ctx.fillRect(xCuv + 1.5, optY + optH / 2 - 3, 25, 2.5);
+          hudGlassRim(ctx, () => { ctx.beginPath(); ctx.rect(xCuv, cuvTop, 28, optH); }, th, { width: 1.4 });
+          // Left & right polished quartz optical window bevels
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          ctx.fillRect(xCuv + 2.2, cuvTop + 2, 1.8, optH - 5);
+          // White PTFE Teflon stopper cap atop quartz cuvette
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 0.9;
+          hudRoundRect(ctx, xCuv - 1, cuvTop - 3.5, 30, 4, 1.2);
+          ctx.fill(); ctx.stroke();
           ctx.fillStyle = th.sub; ctx.font = '700 8.5px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
-          ctx.fillText('1.00cm', xCuv + 14, optY - optH / 2 - 5);
+          ctx.fillText('1.00cm', xCuv + 14, cuvTop - 6.5);
 
           // 2. Split Analytical Charts: Left = Absorption Spectrum (A-λ), Right = Calibration Line (A-c)
           const chTop = optY + optH / 2 + (compact ? 14 : 18);
@@ -15808,30 +16186,21 @@
 
           drawStemViewportHUD(ctx, u.w, b.top, b.bot, `LIQ-LIQ EXT · Kd=${sys.Kd}`);
 
-          // Stationary Phenolic Lab Benchtop + Steel Retort Stand + Cast-Iron Support Ring
+          // Stationary CNC Optical Lab Benchtop + Brushed Titanium Stand + Support Ring
           ctx.save();
           ctx.translate(cx, b.top + safeH * 0.5);
           ctx.scale(sc, sc);
           drawLabBenchSurface(ctx, -148, 148, 110, 15);
-          // Cast-iron retort stand base + vertical brushed steel rod on left (-74)
-          ctx.fillStyle = '#374151';
-          ctx.strokeStyle = '#111827';
-          ctx.lineWidth = 0.9;
-          ctx.fillRect(-92, 105.5, 96, 4.5);
-          ctx.strokeRect(-92, 105.5, 96, 4.5);
-          const rodG = ctx.createLinearGradient(-77, 0, -71, 0);
-          rodG.addColorStop(0, '#4b5563'); rodG.addColorStop(0.4, '#f1f5f9'); rodG.addColorStop(1, '#374151');
-          ctx.fillStyle = rodG;
-          ctx.fillRect(-76.5, -104, 5.2, 209.5);
-          // Boss-head + cast-iron funnel support ring (铁圈架) at y = -16
-          ctx.fillStyle = '#475569';
-          ctx.fillRect(-80, -21, 12, 10);
-          ctx.strokeStyle = '#374151';
+          hudBrushedMetal(ctx, -92, 105.5, 96, 4.5, th, { radius: 1.5 });
+          hudBrushedMetal(ctx, -76.5, -104, 5.4, 209.5, th, { vertical: true, accent: true });
+          // CNC boss-head clamp + rubber-padded support ring (铁圈架) at y = -16
+          hudBrushedMetal(ctx, -81, -21.5, 13, 11, th, { radius: 2 });
+          ctx.strokeStyle = th.dark ? '#64748b' : '#475569';
           ctx.lineWidth = 3.2;
           ctx.beginPath(); ctx.moveTo(-68, -16); ctx.lineTo(-34, -16); ctx.stroke();
           if (u.extShakeTimer <= 0) {
-            ctx.strokeStyle = '#334155';
-            ctx.lineWidth = 3.0;
+            ctx.strokeStyle = th.dark ? '#7d8fab' : '#334155';
+            ctx.lineWidth = 3.2;
             ctx.beginPath(); ctx.ellipse(0, -16, 35, 4.2, 0, 0, Math.PI * 2); ctx.stroke();
           }
           ctx.restore();
@@ -15841,28 +16210,31 @@
           ctx.scale(sc, sc);
           ctx.rotate(shakeRot);
 
-          // Pear-shaped Borosilicate Separatory Funnel (梨形分液漏斗: y = -98 .. +42)
+          // Pear-shaped Borosilicate Separatory Funnel (梨形分液漏斗: 斜切下流尖嘴 + 磨砂塞 + PTFE 四氟旋塞)
           const funPath = () => {
             ctx.beginPath();
             ctx.moveTo(-11, -92); ctx.lineTo(-11, -76);
-            ctx.bezierCurveTo(-48, -62, -52, -26, -7, 14);
-            ctx.lineTo(-7, 46); ctx.lineTo(7, 46);
-            ctx.lineTo(7, 14);
+            ctx.bezierCurveTo(-48, -62, -52, -26, -6.5, 14);
+            ctx.lineTo(-5.5, 29);
+            ctx.lineTo(-3.2, 47);
+            ctx.lineTo(3.2, 44.5); // authentic beveled glass drip tip!
+            ctx.lineTo(5.5, 29);
+            ctx.lineTo(6.5, 14);
             ctx.bezierCurveTo(52, -26, 48, -62, 11, -76);
             ctx.lineTo(11, -92);
             ctx.closePath();
           };
 
           const fg = ctx.createLinearGradient(-46, 0, 46, 0);
-          fg.addColorStop(0, 'rgba(140, 185, 235, 0.24)');
-          fg.addColorStop(0.24, 'rgba(255, 255, 255, 0.34)');
-          fg.addColorStop(0.76, 'rgba(148, 163, 184, 0.14)');
-          fg.addColorStop(1, 'rgba(120, 165, 225, 0.26)');
+          fg.addColorStop(0, 'rgba(140, 185, 235, 0.28)');
+          fg.addColorStop(0.22, 'rgba(255, 255, 255, 0.44)');
+          fg.addColorStop(0.65, 'rgba(241, 245, 249, 0.08)');
+          fg.addColorStop(1, 'rgba(120, 165, 225, 0.30)');
           funPath(); ctx.fillStyle = fg; ctx.fill();
 
           const extTransfer = u.extShaken ? (ex.effPct / 100) : 0.08;
-          const aqAlpha = Math.max(0.08, 0.68 * (1 - extTransfer * 0.85));
-          const orgAlpha = Math.min(0.86, 0.10 + extTransfer * 0.74);
+          const aqAlpha = Math.max(0.10, 0.72 * (1 - extTransfer * 0.85));
+          const orgAlpha = Math.min(0.88, 0.14 + extTransfer * 0.74);
           const aqRgb = sys.aqCol, orgRgb = sys.orgCol;
           const topCol = sys.orgBottom
             ? `rgba(${aqRgb[0]},${aqRgb[1]},${aqRgb[2]},${aqAlpha.toFixed(2)})`
@@ -15875,55 +16247,111 @@
           const topLiqY = -58 + u.extDrainProg * 28;
           const splitY = -20 + u.extDrainProg * 36;
           if (u.extShakeTimer > 0) {
-            ctx.fillStyle = `rgba(${Math.round((aqRgb[0]+orgRgb[0])*0.5)},${Math.round((aqRgb[1]+orgRgb[1])*0.5)},${Math.round((aqRgb[2]+orgRgb[2])*0.5)},0.62)`;
-            ctx.fillRect(-52, topLiqY, 104, 80);
+            // Dispersed liquid-liquid emulsion micro-droplets during vigorous shaking!
+            const mr = Math.round((aqRgb[0] + orgRgb[0]) * 0.5);
+            const mg2 = Math.round((aqRgb[1] + orgRgb[1]) * 0.5);
+            const mb = Math.round((aqRgb[2] + orgRgb[2]) * 0.5);
+            ctx.fillStyle = `rgba(${mr},${mg2},${mb},0.65)`;
+            ctx.fillRect(-52, topLiqY, 104, 82);
+            for (let ei = 0; ei < 18; ei++) {
+              const exX = Math.sin(ei * 2.7 + u.time * 18) * 26;
+              const exY = topLiqY + 8 + ((ei * 7 + u.time * 40) % 52);
+              ctx.fillStyle = ei % 2 === 0 ? `rgba(${orgRgb[0]},${orgRgb[1]},${orgRgb[2]},0.75)` : 'rgba(255,255,255,0.55)';
+              ctx.beginPath(); ctx.arc(exX, exY, 1.6 + (ei % 3) * 0.8, 0, Math.PI * 2); ctx.fill();
+            }
           } else {
             ctx.fillStyle = topCol;
             ctx.fillRect(-52, topLiqY, 104, Math.max(0, splitY - topLiqY));
             if (u.extDrainProg < 0.98) {
               ctx.fillStyle = botCol;
               ctx.fillRect(-52, splitY, 104, 48 - splitY);
-              ctx.strokeStyle = 'rgba(51, 65, 85, 0.65)'; ctx.lineWidth = 1.2;
-              ctx.beginPath(); ctx.moveTo(-48, splitY); ctx.lineTo(48, splitY); ctx.stroke();
+              // 3D elliptical liquid-liquid phase interface meniscus!
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+              ctx.beginPath(); ctx.ellipse(0, splitY, 34, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = 'rgba(30, 41, 59, 0.62)'; ctx.lineWidth = 1.15;
+              ctx.beginPath(); ctx.ellipse(0, splitY, 34, 2.5, 0, 0, Math.PI); ctx.stroke();
             }
           }
-          ctx.strokeStyle = 'rgba(51, 65, 85, 0.55)'; ctx.lineWidth = 1.1;
-          ctx.beginPath(); ctx.moveTo(-48, topLiqY); ctx.lineTo(48, topLiqY); ctx.stroke();
+          // Upper air-liquid concave meniscus ellipse
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.beginPath(); ctx.ellipse(0, topLiqY, 32, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.55)'; ctx.lineWidth = 1.05;
+          ctx.beginPath(); ctx.ellipse(0, topLiqY, 32, 2.6, 0, 0, Math.PI); ctx.stroke();
           ctx.restore();
 
-          ctx.strokeStyle = 'rgba(51, 65, 85, 0.78)'; ctx.lineWidth = 1.6; funPath(); ctx.stroke();
-          ctx.strokeStyle = 'rgba(255,255,255,0.88)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(-34, -52); ctx.quadraticCurveTo(-38, -28, -14, 2); ctx.stroke();
+          hudGlassRim(ctx, funPath, th, { width: 1.6 });
+          // Curved studio window reflections on pear-shaped glass bulb
+          ctx.strokeStyle = 'rgba(255,255,255,0.90)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-33, -53); ctx.quadraticCurveTo(-39, -28, -13, 3); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(31, -48); ctx.quadraticCurveTo(35, -26, 13, 1); ctx.stroke();
 
-          ctx.fillStyle = 'rgba(203, 213, 225, 0.72)'; ctx.strokeStyle = 'rgba(51, 65, 85, 0.75)'; ctx.lineWidth = 1.2;
-          ctx.fillRect(-10, -104, 20, 12); ctx.strokeRect(-10, -104, 20, 12);
-          ctx.beginPath(); ctx.arc(0, -109, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Frosted Ground-Glass Neck Collar + Hexagonal Hollow Glass Stopper (磨砂玻璃塞)
+          const stpG = ctx.createLinearGradient(-11, 0, 11, 0);
+          stpG.addColorStop(0, '#94a3b8'); stpG.addColorStop(0.4, '#f8fafc'); stpG.addColorStop(1, '#94a3b8');
+          ctx.fillStyle = stpG; ctx.strokeStyle = 'rgba(51, 65, 85, 0.75)'; ctx.lineWidth = 1.1;
+          // Tapered frosted stopper plug inside neck
+          ctx.beginPath();
+          ctx.moveTo(-9.5, -92); ctx.lineTo(-8.2, -79); ctx.lineTo(8.2, -79); ctx.lineTo(9.5, -92);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Flattened glass thumb-grip paddle atop stopper
+          hudRoundRect(ctx, -12, -104, 24, 10, 3); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ctx.beginPath(); ctx.ellipse(0, -106, 7.5, 2.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
-          ctx.fillRect(-8, 22, 16, 8); ctx.strokeRect(-8, 22, 16, 8);
+          // Tapered White PTFE Stopcock Barrel + Blue Retaining Nut + Ergonomic Wing Valve
+          const scG = ctx.createLinearGradient(-9, 0, 9, 0);
+          scG.addColorStop(0, '#cbd5e1'); scG.addColorStop(0.45, '#ffffff'); scG.addColorStop(1, '#cbd5e1');
+          ctx.fillStyle = scG; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(-8.5, 20.5); ctx.lineTo(8.5, 21.3); ctx.lineTo(8.5, 28.7); ctx.lineTo(-8.5, 29.5);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1d6fe0';
+          ctx.fillRect(-12, 22.5, 3.5, 5);
           ctx.fillStyle = u.extDraining ? '#ea580c' : '#1d6fe0';
-          if (u.extDraining) ctx.fillRect(10, 16, 5, 19);
-          else ctx.fillRect(8, 23.5, 16, 5);
-
-          if (u.extDraining && u.extDrainProg < 0.98) {
-            ctx.strokeStyle = botCol; ctx.lineWidth = 2.6;
-            ctx.beginPath(); ctx.moveTo(0, 46); ctx.lineTo(0, 100); ctx.stroke();
+          if (u.extDraining) {
+            ctx.fillRect(8.5, 23, 3.5, 4);
+            hudRoundRect(ctx, 11, 15.5, 4.8, 19, 1.5); ctx.fill();
+          } else {
+            hudRoundRect(ctx, 8.5, 22.5, 16.5, 5, 1.5); ctx.fill();
           }
 
+          if (u.extDraining && u.extDrainProg < 0.98) {
+            ctx.strokeStyle = botCol; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(0, 46); ctx.lineTo(0, 102); ctx.stroke();
+          }
+
+          // Conical Erlenmeyer Receiver Flask with Fresnel Rim, Rolled Lip & Concave Meniscus
           const rPath = () => {
             ctx.beginPath();
             ctx.moveTo(-10, 58); ctx.lineTo(-10, 72);
-            ctx.lineTo(-34, 108); ctx.lineTo(34, 108);
+            ctx.lineTo(-33, 105);
+            ctx.quadraticCurveTo(-34, 108, -29, 108);
+            ctx.lineTo(29, 108);
+            ctx.quadraticCurveTo(34, 108, 33, 105);
             ctx.lineTo(10, 72); ctx.lineTo(10, 58);
           };
+          const rfG = ctx.createLinearGradient(-34, 0, 34, 0);
+          rfG.addColorStop(0, 'rgba(140, 185, 235, 0.22)');
+          rfG.addColorStop(0.28, 'rgba(255, 255, 255, 0.36)');
+          rfG.addColorStop(1, 'rgba(120, 165, 225, 0.26)');
+          rPath(); ctx.fillStyle = rfG; ctx.fill();
           ctx.save(); rPath(); ctx.clip();
           const colH = u.extDrainProg * 30;
           if (colH > 0.5) {
+            const cTopY = 108 - colH;
             ctx.fillStyle = botCol;
-            ctx.fillRect(-36, 108 - colH, 72, colH + 2);
+            ctx.fillRect(-36, cTopY, 72, colH + 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.42)';
+            ctx.beginPath(); ctx.ellipse(0, cTopY, 26, 2.2, 0, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
-          ctx.strokeStyle = 'rgba(51, 65, 85, 0.78)'; ctx.lineWidth = 1.5; rPath(); ctx.stroke();
+          hudGlassRim(ctx, rPath, th, { width: 1.5 });
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.6)';
+          ctx.strokeStyle = th.glassEdge; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.ellipse(0, 58, 11.5, 2.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-12, 75); ctx.lineTo(-27, 102); ctx.stroke();
 
           ctx.font = '700 9.5px -apple-system, "Segoe UI", "PingFang SC", sans-serif';
           ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
