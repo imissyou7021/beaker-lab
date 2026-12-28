@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f1f3f2" />
+  <meta name="theme-color" content="#eef3fa" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -19,41 +19,61 @@
        Fit      : iPhone SE 375×667 → Pro Max 430×932 & 1280/1440 desktop, zero overflow
        ================================================================== */
     :root {
-      /* 1. Bench & ELN Surfaces (精密仪器铝合金面板 / 理化台面 / 工程坐标纸) */
-      --color-bg: #edf1ef;
-      --color-panel: #f8faf9;
-      --color-panel-grad: linear-gradient(180deg, #ffffff 0%, #eff3f1 100%);
-      --color-well: #dfe5e2;
-      --color-ink: #101715;
-      --color-ink-secondary: #3e4c47;
-      --color-ink-muted: #63726c;
-      --color-rule: #bcc7c2;
-      --color-rule-strong: #7b8b84;
-      --color-bevel-top: #ffffff;
-      --color-grid-minor: rgba(123, 139, 132, 0.11);
-      --color-grid-major: rgba(123, 139, 132, 0.22);
+      /* 1. Light Titanium Optical Surfaces (冷白钛金光学屏 · 石英毛玻璃 · 微距十字点阵) */
+      --color-bg: #eef3fa;
+      --color-panel: #f8fbff;
+      --color-panel-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(238, 244, 252, 0.86) 100%);
+      --color-well: #e3eaf4;
+      --color-ink: #0b1526;
+      --color-ink-secondary: #33435c;
+      --color-ink-muted: #5f6f86;
+      --color-rule: #d3dceb;
+      --color-rule-strong: #a7b6cc;
+      --color-bevel-top: rgba(255, 255, 255, 0.95);
+      --color-grid-minor: rgba(59, 130, 246, 0.05);
+      --color-grid-major: rgba(59, 130, 246, 0.10);
 
-      /* Recessed Digital Meter Window (OLED / VFD Anti-Glare Readout) */
-      --meter-bg: #101816;
-      --meter-border: #384b45;
-      --meter-bevel: #1c2a26;
-      --meter-ink: #e8f6f2;
-      --meter-unit: #7bb5cf;
-      --meter-hot-bg: #2a1010;
-      --meter-hot-ink: #fecaca;
+      /* Telemetry Pod Display Window (深邃内嵌数显屏 · 两主题统一高对比度) */
+      --meter-bg: #07101f;
+      --meter-border: rgba(56, 189, 248, 0.38);
+      --meter-bevel: rgba(255, 255, 255, 0.06);
+      --meter-ink: #e9f8ff;
+      --meter-unit: #38bdf8;
+      --meter-hot-bg: #26070f;
+      --meter-hot-ink: #ffd1da;
 
-      /* 2. Analytical Channels & Process Signals (Okabe-Ito 思路微调，兼顾色盲区分) */
-      --color-ch-signal: #0f5c8a;     /* 主检测信号：吸光度 / 电位 / 热流 / pH */
-      --color-ch-deriv: #8a4b08;      /* 一阶导数 / 微分曲线 / 参比 */
-      --color-ch-blank: #3f6212;      /* 空白 / 标样 / 基线 */
-      --color-temp-set: #b45309;      /* 设定温度 / 加热套 */
-      --color-interlock: #991b1b;     /* 联锁报警 / 超温 / 泄压 */
-      --color-status-ok: #166534;
+      /* 2. Analytical Channels & Process Signals (光学亮色信号通道) */
+      --color-ch-signal: #1d6fe0;     /* 主检测信号：激光蓝 */
+      --color-ch-deriv: #d97706;      /* 一阶导数：等离子琥珀 */
+      --color-ch-blank: #059669;      /* 基线 / 标样：翡翠脉冲 */
+      --color-temp-set: #ea580c;      /* 设定温度 / 加热区 */
+      --color-interlock: #e11d48;     /* 联锁绯红 */
+      --color-status-ok: #059669;
 
-      /* 3. Typography (等宽读数 + 严谨无衬线 + 化学式/期刊衬线，离线安全回退) */
-      --font-ui: "IBM Plex Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-      --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-      --font-chem: "Source Serif 4", "Noto Serif SC", "Songti SC", Georgia, serif;
+      /* HUD optical glass system */
+      --hud-accent: #0ea5e9;
+      --hud-accent-2: #3b82f6;
+      --hud-glow: rgba(14, 165, 233, 0.28);
+      --hud-bg-a: #f2f6fc;
+      --hud-bg-b: #e6eef8;
+      --hud-dot: rgba(51, 92, 150, 0.16);
+      --hud-field: rgba(255, 255, 255, 0.85);
+      --glass-fill: rgba(255, 255, 255, 0.76);
+      --glass-fill-strong: rgba(255, 255, 255, 0.9);
+      --glass-edge: rgba(148, 170, 202, 0.42);
+      --glass-spec: rgba(255, 255, 255, 0.95);
+      --glass-blur: blur(20px) saturate(180%);
+      --shadow-float: 0 1px 1px rgba(15, 30, 60, 0.04), 0 4px 10px rgba(15, 30, 60, 0.06), 0 14px 32px -8px rgba(15, 30, 60, 0.14);
+      --shadow-key: 0 1px 1px rgba(15, 30, 60, 0.05), 0 2px 6px rgba(15, 30, 60, 0.07);
+      --key-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(236, 242, 250, 0.9) 100%);
+      --key-edge: rgba(140, 162, 196, 0.55);
+      --track-bg: rgba(148, 166, 194, 0.38);
+      --tick-ink: rgba(95, 115, 145, 0.55);
+
+      /* 3. Typography (现代几何无衬线 + 精密等宽数字，离线系统字体回退) */
+      --font-ui: "Inter", "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI", "Noto Sans SC", Roboto, "Helvetica Neue", sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+      --font-chem: var(--font-ui);
 
       --text-micro: 0.6875rem;   /* 11px: 通道、单位、批号、稀释倍数 */
       --text-xs: 0.75rem;        /* 12px: 坐标刻度、时间戳、CAS/Lot */
@@ -70,23 +90,23 @@
       --space-6: 1.5rem;
       --space-8: 2rem;
 
-      --radius-instrument: 2px;
-      --radius-control: 4px;
+      --radius-instrument: 6px;
+      --radius-control: 9px;
       --border-hairline: 1px solid var(--color-rule);
       --shadow-none: none;
 
       /* Semantic surface tints (restrained, high-contrast) */
-      --panel-glass: rgba(250, 251, 250, 0.96);
-      --card-glass: rgba(250, 251, 250, 0.96);
-      --press: #dfe5e2;
-      --accent-press: #0b466a;
-      --accent-tint: rgba(15, 92, 138, 0.10);
-      --deriv-tint: rgba(138, 75, 8, 0.10);
-      --blank-tint: rgba(63, 98, 18, 0.10);
-      --alert-tint: #f9eded;
-      --heat-tint: #fbf1e6;
-      --ok-tint: #ebf4ee;
-      --cobalt: #1d3f9e;
+      --panel-glass: rgba(255, 255, 255, 0.76);
+      --card-glass: rgba(255, 255, 255, 0.82);
+      --press: rgba(29, 111, 224, 0.10);
+      --accent-press: #1554b8;
+      --accent-tint: rgba(29, 111, 224, 0.10);
+      --deriv-tint: rgba(217, 119, 6, 0.11);
+      --blank-tint: rgba(5, 150, 105, 0.10);
+      --alert-tint: rgba(225, 29, 72, 0.08);
+      --heat-tint: rgba(234, 88, 12, 0.10);
+      --ok-tint: rgba(5, 150, 105, 0.10);
+      --cobalt: #1d4ed8;
 
       /* Legacy token aliases mapped strictly to Chemistry Lab Tokens */
       --bg: var(--color-bg);
@@ -127,40 +147,59 @@
     }
 
     /* Low-Glare Darkroom / Oscilloscope Engineering Console Theme (1-click switchable) */
+    /* Deep-Space Obsidian Telemetry Theme (深空黑曜石遥测主机屏 · 1-click switchable) */
     html[data-theme="dark"] {
       color-scheme: dark;
-      --color-bg: #0e1413;
-      --color-panel: #161f1d;
-      --color-panel-grad: linear-gradient(180deg, #1c2725 0%, #131b19 100%);
-      --color-well: #0b100f;
-      --color-ink: #e6efec;
-      --color-ink-secondary: #a5b6b0;
-      --color-ink-muted: #768882;
-      --color-rule: #283733;
-      --color-rule-strong: #415852;
-      --color-bevel-top: #263532;
-      --color-grid-minor: rgba(148, 179, 169, 0.06);
-      --color-grid-major: rgba(148, 179, 169, 0.14);
-      --color-ch-signal: #38bdf8;
+      --color-bg: #070c16;
+      --color-panel: #0f1828;
+      --color-panel-grad: linear-gradient(180deg, rgba(20, 31, 50, 0.92) 0%, rgba(11, 18, 32, 0.88) 100%);
+      --color-well: #08101d;
+      --color-ink: #e6f0ff;
+      --color-ink-secondary: #a3b5d1;
+      --color-ink-muted: #6f84a6;
+      --color-rule: rgba(96, 140, 200, 0.20);
+      --color-rule-strong: rgba(110, 160, 220, 0.36);
+      --color-bevel-top: rgba(160, 200, 255, 0.08);
+      --color-grid-minor: rgba(56, 189, 248, 0.035);
+      --color-grid-major: rgba(56, 189, 248, 0.075);
+      --color-ch-signal: #00e5ff;
       --color-ch-deriv: #f59e0b;
-      --color-ch-blank: #84cc16;
+      --color-ch-blank: #10b981;
       --color-temp-set: #fb923c;
-      --color-interlock: #f87171;
-      --color-status-ok: #4ade80;
-      --panel-glass: rgba(22, 31, 29, 0.95);
-      --card-glass: rgba(22, 31, 29, 0.95);
-      --press: #22302d;
-      --accent-tint: rgba(56, 189, 248, 0.14);
-      --deriv-tint: rgba(245, 158, 11, 0.14);
-      --blank-tint: rgba(132, 204, 22, 0.14);
-      --alert-tint: rgba(153, 27, 27, 0.28);
-      --heat-tint: rgba(180, 83, 9, 0.25);
-      --ok-tint: rgba(22, 101, 52, 0.28);
-      --meter-bg: #070b0a;
-      --meter-border: #3a524b;
-      --meter-bevel: #131d1a;
-      --meter-ink: #f0fdfa;
-      --meter-unit: #7dd3fc;
+      --color-interlock: #f43f5e;
+      --color-status-ok: #10b981;
+      --panel-glass: rgba(13, 21, 36, 0.78);
+      --card-glass: rgba(13, 21, 36, 0.84);
+      --press: rgba(0, 229, 255, 0.10);
+      --accent-press: #0891b2;
+      --accent-tint: rgba(0, 229, 255, 0.11);
+      --deriv-tint: rgba(245, 158, 11, 0.13);
+      --blank-tint: rgba(16, 185, 129, 0.13);
+      --alert-tint: rgba(244, 63, 94, 0.15);
+      --heat-tint: rgba(251, 146, 60, 0.15);
+      --ok-tint: rgba(16, 185, 129, 0.15);
+      --meter-bg: #030812;
+      --meter-border: rgba(0, 229, 255, 0.34);
+      --meter-bevel: rgba(255, 255, 255, 0.05);
+      --meter-ink: #eafcff;
+      --meter-unit: #00e5ff;
+      --hud-accent: #00e5ff;
+      --hud-accent-2: #3b82f6;
+      --hud-glow: rgba(0, 229, 255, 0.32);
+      --hud-bg-a: #060a12;
+      --hud-bg-b: #0b1220;
+      --hud-dot: rgba(56, 189, 248, 0.16);
+      --hud-field: rgba(30, 64, 120, 0.35);
+      --glass-fill: rgba(13, 21, 36, 0.78);
+      --glass-fill-strong: rgba(13, 21, 36, 0.9);
+      --glass-edge: rgba(100, 160, 230, 0.20);
+      --glass-spec: rgba(170, 215, 255, 0.10);
+      --shadow-float: 0 1px 1px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.35), 0 18px 40px -10px rgba(0, 0, 0, 0.55);
+      --shadow-key: 0 1px 1px rgba(0, 0, 0, 0.35), 0 3px 8px rgba(0, 0, 0, 0.3);
+      --key-fill: linear-gradient(180deg, rgba(30, 44, 68, 0.92) 0%, rgba(15, 24, 40, 0.92) 100%);
+      --key-edge: rgba(110, 160, 220, 0.28);
+      --track-bg: rgba(90, 130, 190, 0.30);
+      --tick-ink: rgba(120, 160, 215, 0.42);
     }
 
     * {
@@ -2053,6 +2092,513 @@
       }
       .plot-canvas-wrap { height: 158px; }
     }
+
+    /* ==================================================================
+       NEXT-GEN SCI-TECH HUD LAYER  ·  v5 "ORBITRAP / CREW-DRAGON"
+       Light Titanium optical glass  ⇄  Dark Obsidian telemetry console
+       Rules: visual-only overrides (color / glass / glow / radius / motion).
+       No box-model size changes → mobile 320–440 px & desktop layouts and
+       getPageSafeBounds() measurements stay byte-identical.
+       ================================================================== */
+
+    /* ---- Optical light-field background + precision crosshair dot lattice ---- */
+    html, html body, .pager-viewport { background: var(--hud-bg-a); }
+    .beaker-screen, .apparatus-screen, .electro-screen, .nuclear-screen, .hplc-screen, .uni-screen {
+      background-color: var(--hud-bg-a);
+      background-image:
+        radial-gradient(ellipse 85% 55% at 50% 38%, var(--hud-field) 0%, transparent 70%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 55v10M55 60h10' stroke='%233b6fb5' stroke-opacity='.28' stroke-width='1'/%3E%3C/svg%3E"),
+        radial-gradient(circle, var(--hud-dot) 0.9px, transparent 1.3px),
+        linear-gradient(to right, var(--color-grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--color-grid-major) 1px, transparent 1px),
+        linear-gradient(180deg, var(--hud-bg-a) 0%, var(--hud-bg-b) 100%);
+      background-size: 100% 100%, 120px 120px, 24px 24px, 120px 120px, 120px 120px, 100% 100%;
+      background-position: center, center, center, center, center, center;
+      background-repeat: no-repeat, repeat, repeat, repeat, repeat, no-repeat;
+    }
+    html[data-theme="dark"] .beaker-screen, html[data-theme="dark"] .apparatus-screen,
+    html[data-theme="dark"] .electro-screen, html[data-theme="dark"] .nuclear-screen,
+    html[data-theme="dark"] .hplc-screen, html[data-theme="dark"] .uni-screen {
+      background-image:
+        radial-gradient(ellipse 80% 55% at 50% 36%, var(--hud-field) 0%, transparent 72%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 55v10M55 60h10' stroke='%2338bdf8' stroke-opacity='.30' stroke-width='1'/%3E%3C/svg%3E"),
+        radial-gradient(circle, var(--hud-dot) 0.9px, transparent 1.3px),
+        linear-gradient(to right, var(--color-grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--color-grid-major) 1px, transparent 1px),
+        linear-gradient(180deg, var(--hud-bg-a) 0%, var(--hud-bg-b) 100%);
+    }
+
+    /* Smooth 1-tap theme cross-fade (enabled only during the switch) */
+    html.theme-xfade *, html.theme-xfade *::before, html.theme-xfade *::after {
+      transition: background-color .38s ease, color .38s ease, border-color .38s ease, box-shadow .38s ease, fill .38s ease !important;
+    }
+
+    /* ---- Typography: geometric sans + tabular mono, zero serif ---- */
+    html, body, button, input, select, textarea { font-family: var(--font-ui); font-feature-settings: "cv11", "ss01"; }
+    .eq-formula, .electro-eq-val, .reagent-formula, .inspect-title { font-family: var(--font-ui); letter-spacing: 0.1px; }
+    .calc-v, .slider-val, .temp-pill, .lab-ribbon, .plot-legend, .plot-cursor-readout, .plot-ep-badge,
+    .peak-table, .eln-lot-table, .ribbon-btn, .run-state-badge, .bench-nav-btn .bn-idx, .hplc-rs-chip,
+    .eln-kv-v, .eln-time, #hplcStepCounter { font-family: var(--font-mono); font-variant-numeric: tabular-nums slashed-zero; }
+
+    /* ---- Shared quartz-glass floating panel material ---- */
+    .electro-dock, .electro-eq-card, .electro-calc-card, .equation-card, .titration-plot-card,
+    .lab-ribbon, .air-panel, .guide-card, .sheet, .eln-sheet, .flame-info-card {
+      background: var(--glass-fill);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-edge);
+      box-shadow: inset 0 1px 0 var(--glass-spec), var(--shadow-float);
+    }
+    .sheet, .eln-sheet { background: var(--glass-fill-strong); }
+
+    /* Machined corner brackets (CNC chamfer ticks) on telemetry modules */
+    .equation-card, .electro-eq-card, .electro-calc-card, .titration-plot-card { position: relative; }
+    .equation-card::after, .electro-eq-card::after, .electro-calc-card::after, .titration-plot-card::after, .electro-dock::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0.85;
+      background:
+        linear-gradient(var(--hud-accent), var(--hud-accent)) left top / 9px 1.5px no-repeat,
+        linear-gradient(var(--hud-accent), var(--hud-accent)) left top / 1.5px 9px no-repeat,
+        linear-gradient(var(--hud-accent), var(--hud-accent)) right top / 9px 1.5px no-repeat,
+        linear-gradient(var(--hud-accent), var(--hud-accent)) right top / 1.5px 9px no-repeat,
+        linear-gradient(var(--hud-accent), var(--hud-accent)) left bottom / 9px 1.5px no-repeat,
+        linear-gradient(var(--hud-accent), var(--hud-accent)) left bottom / 1.5px 9px no-repeat,
+        linear-gradient(var(--hud-accent), var(--hud-accent)) right bottom / 9px 1.5px no-repeat,
+        linear-gradient(var(--hud-accent), var(--hud-accent)) right bottom / 1.5px 9px no-repeat;
+    }
+
+    /* ---- Equation / status telemetry cards with luminous signal rail ---- */
+    .equation-card, .electro-eq-card { border-left: 1px solid var(--glass-edge); border-radius: 12px; }
+    .equation-card::before, .electro-eq-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      bottom: 9px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: linear-gradient(180deg, var(--hud-accent), var(--hud-accent-2));
+      box-shadow: 0 0 10px var(--hud-glow);
+      pointer-events: none;
+    }
+    .equation-card.reacting { border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-spec), 0 0 0 1px var(--hud-glow), var(--shadow-float); }
+    .equation-card.reacting::before { animation: hudPulse 1.4s ease-in-out infinite; }
+    .eq-badge {
+      border-radius: 999px;
+      background: var(--color-well);
+      color: var(--color-ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      border: 1px solid var(--glass-edge);
+    }
+    .eq-badge.active { background: var(--accent-tint); color: var(--color-ch-signal); border-color: var(--color-ch-signal); box-shadow: 0 0 10px var(--hud-glow); }
+    .eq-badge.warn { background: var(--deriv-tint); color: var(--color-ch-deriv); border-color: var(--color-ch-deriv); }
+    .eq-badge.done { background: var(--ok-tint); color: var(--color-status-ok); border-color: var(--color-status-ok); }
+    .eq-badge.fire { background: var(--alert-tint); color: var(--color-interlock); border-color: var(--color-interlock); }
+    .eq-formula { font-weight: 650; letter-spacing: 0.2px; }
+    .electro-eq-row + .electro-eq-row { border-top: 1px solid var(--color-rule); }
+    .electro-eq-tag { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.5px; text-transform: uppercase; }
+    .chem-eq .eq-top, .chem-eq .eq-bot { color: var(--color-ch-signal); }
+
+    /* ---- Telemetry Pod: deep inset display with glowing readout & breathing LED ---- */
+    .temp-pill {
+      position: relative;
+      border-radius: 10px;
+      border: 1px solid var(--meter-border);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 42%),
+        radial-gradient(120% 140% at 50% 0%, #0c1d38 0%, var(--meter-bg) 70%);
+      color: var(--meter-ink);
+      box-shadow:
+        inset 0 1px 0 var(--meter-bevel),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+        inset 0 8px 18px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 4px 14px -4px rgba(8, 30, 70, 0.35);
+      text-shadow: 0 0 8px rgba(56, 220, 255, 0.55);
+    }
+    html[data-theme="dark"] .temp-pill { box-shadow: inset 0 1px 0 var(--meter-bevel), inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 8px 18px rgba(0, 0, 0, 0.6), 0 0 18px -6px var(--hud-glow); }
+    .temp-pill::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #10f0a0;
+      box-shadow: 0 0 6px #10f0a0, 0 0 12px rgba(16, 240, 160, 0.6);
+      animation: hudBreath 2.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .temp-pill:active, span.temp-pill:active { background: radial-gradient(120% 140% at 50% 0%, #0c1d38 0%, var(--meter-bg) 70%); }
+    .temp-pill .unit, .temp-pill .ic, .temp-pill .ic.ic-s { color: var(--meter-unit); text-shadow: none; }
+    .temp-pill .sep { color: rgba(120, 170, 230, 0.45); }
+    .temp-pill.hot {
+      border-color: rgba(244, 63, 94, 0.75);
+      background: radial-gradient(120% 140% at 50% 0%, #3a0a17 0%, var(--meter-hot-bg) 70%);
+      color: var(--meter-hot-ink);
+      text-shadow: 0 0 8px rgba(255, 80, 110, 0.65);
+      box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.5), 0 0 16px -4px rgba(244, 63, 94, 0.55);
+    }
+    .temp-pill.hot::after { background: #ff3b5c; box-shadow: 0 0 6px #ff3b5c, 0 0 14px rgba(255, 59, 92, 0.7); animation-duration: 0.9s; }
+    .temp-pill.hot .ic, .temp-pill.hot .unit { color: #ff9fb1; }
+    .temp-pill.explosive {
+      border: 1px dashed rgba(244, 63, 94, 0.95);
+      background: repeating-linear-gradient(135deg, rgba(244, 63, 94, 0.16) 0 6px, transparent 6px 12px), var(--meter-hot-bg);
+      color: var(--meter-hot-ink);
+    }
+    .temp-pill.explosive::after { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; animation-duration: 0.5s; }
+    #electroVoltDisp, #electroAmpDisp, #nucStatusTxt { color: var(--meter-ink); }
+
+    /* ---- Faraday / reactor quantitative strip → embedded telemetry display ---- */
+    .electro-calc-card {
+      border-radius: 12px;
+      border-color: var(--meter-border);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 30%),
+        repeating-linear-gradient(0deg, rgba(0, 229, 255, 0.025) 0 1px, transparent 1px 3px),
+        radial-gradient(130% 120% at 50% 0%, #0d1f3b 0%, #050b17 75%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 10px 24px rgba(0, 0, 0, 0.5), var(--shadow-float);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .electro-calc-card .calc-cell:nth-child(even) { border-left: 1px solid rgba(56, 189, 248, 0.18); }
+    .electro-calc-card .calc-k { color: #7f97bd; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.6px; text-transform: uppercase; }
+    .electro-calc-card .calc-v { color: #eaf6ff; font-family: var(--font-mono); text-shadow: 0 0 9px rgba(120, 200, 255, 0.45); }
+    .electro-calc-card .calc-v.cyan { color: #22e6ff; text-shadow: 0 0 10px rgba(0, 229, 255, 0.6); }
+    .electro-calc-card .calc-v.red { color: #ff5a7a; text-shadow: 0 0 10px rgba(244, 63, 94, 0.6); }
+    .electro-calc-card .calc-v.gold { color: #ffc35a; text-shadow: 0 0 10px rgba(245, 158, 11, 0.55); }
+
+    /* ---- Lab ribbon: slim glass telemetry bus ---- */
+    .lab-ribbon { border-radius: 9px; padding-left: 7px; }
+    .lab-method-id { color: var(--color-ch-signal); letter-spacing: 0.6px; }
+    .lab-method-id::before {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin-right: 5px;
+      border-radius: 50%;
+      vertical-align: 1px;
+      background: var(--hud-accent);
+      box-shadow: 0 0 6px var(--hud-accent);
+      animation: hudBreath 2.6s ease-in-out infinite;
+    }
+    .run-state-badge { border-radius: 999px; letter-spacing: 0.5px; }
+    .run-state-badge[data-state="acquiring"], .run-state-badge[data-state="dosing"] { box-shadow: 0 0 10px var(--hud-glow); animation: hudPulse 1.6s ease-in-out infinite; }
+    .run-state-badge[data-state="sensor-fault"], .run-state-badge[data-state="interlock"] { box-shadow: 0 0 12px rgba(244, 63, 94, 0.45); animation: hudPulse 0.9s ease-in-out infinite; }
+    .ribbon-btn {
+      border-radius: 6px;
+      border: 1px solid var(--key-edge);
+      background: var(--key-fill);
+      color: var(--color-ink);
+      box-shadow: inset 0 1px 0 var(--glass-spec), 0 1px 2px rgba(15, 30, 60, 0.08);
+      transition: transform .12s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .ribbon-btn.active { color: var(--color-ch-signal); border-color: var(--color-ch-signal); background: var(--accent-tint); box-shadow: 0 0 10px var(--hud-glow); }
+    .ribbon-btn.estop { border-color: rgba(244, 63, 94, 0.7); color: var(--color-interlock); background: var(--alert-tint); }
+    .ribbon-btn.estop.tripped { background: linear-gradient(180deg, #ff4d6d, #c81e45); color: #fff; box-shadow: 0 0 14px rgba(244, 63, 94, 0.65); animation: hudPulse .9s ease-in-out infinite; }
+    .interlock-banner {
+      border-radius: 9px;
+      border: 1px solid var(--color-interlock);
+      background: repeating-linear-gradient(135deg, var(--alert-tint) 0 8px, transparent 8px 16px), var(--glass-fill);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.28);
+    }
+    .interlock-banner.warn { border-color: var(--color-temp-set); background: repeating-linear-gradient(135deg, var(--heat-tint) 0 8px, transparent 8px 16px), var(--glass-fill); box-shadow: 0 0 14px rgba(245, 158, 11, 0.25); }
+    .interlock-reset-btn { border-radius: 6px; background: var(--glass-fill-strong); }
+
+    /* ---- Precision touch keys ---- */
+    .ctrl-btn {
+      border-radius: 10px;
+      border: 1px solid var(--key-edge);
+      background: var(--key-fill);
+      color: var(--color-ink);
+      box-shadow: inset 0 1px 0 var(--glass-spec), var(--shadow-key);
+      transition: transform .14s cubic-bezier(.2, .8, .2, 1), box-shadow .22s ease, background .22s ease, border-color .22s ease, color .22s ease;
+    }
+    .ctrl-btn:active { transform: scale(0.965); background: var(--key-fill); box-shadow: inset 0 1px 3px rgba(15, 30, 60, 0.18); }
+    .ctrl-btn.primary {
+      border-color: rgba(29, 111, 224, 0.9);
+      background: linear-gradient(180deg, #4b9bff 0%, #1d6fe0 55%, #1657c2 100%);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 0 1px rgba(29, 111, 224, 0.15), 0 6px 16px -4px rgba(29, 111, 224, 0.55);
+      text-shadow: 0 1px 0 rgba(0, 40, 110, 0.35);
+    }
+    html[data-theme="dark"] .ctrl-btn.primary {
+      border-color: rgba(0, 229, 255, 0.7);
+      background: linear-gradient(180deg, rgba(0, 229, 255, 0.30) 0%, rgba(59, 130, 246, 0.36) 100%);
+      color: #eafcff;
+      box-shadow: inset 0 1px 0 rgba(180, 245, 255, 0.35), 0 0 16px -2px rgba(0, 229, 255, 0.45);
+      text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+    }
+    .ctrl-btn.primary:active { background: linear-gradient(180deg, #1d6fe0, #1554b8); }
+    .ctrl-btn.danger { color: var(--color-interlock); border-color: rgba(225, 29, 72, 0.55); background: var(--key-fill); }
+    .ctrl-btn.danger:active { background: var(--alert-tint); }
+    html[data-theme="dark"] .ctrl-btn.danger { box-shadow: inset 0 1px 0 var(--glass-spec), 0 0 12px -4px rgba(244, 63, 94, 0.55); }
+    .ctrl-btn.sensor-on, .ctrl-btn.active {
+      background: linear-gradient(180deg, var(--accent-tint), transparent), var(--key-fill);
+      color: var(--color-ch-signal);
+      border-color: var(--color-ch-signal);
+      box-shadow: inset 0 1px 0 var(--glass-spec), 0 0 0 1px var(--hud-glow), 0 0 14px -2px var(--hud-glow);
+    }
+    .ctrl-btn.match-on {
+      background: linear-gradient(180deg, var(--heat-tint), transparent), var(--key-fill);
+      color: var(--color-temp-set);
+      border-color: var(--color-temp-set);
+      box-shadow: inset 0 1px 0 var(--glass-spec), 0 0 14px -2px rgba(245, 158, 11, 0.5);
+    }
+    .ctrl-btn:disabled, .e-pill:disabled { opacity: 0.45; }
+    @media (hover: hover) and (pointer: fine) {
+      .ctrl-btn:hover, .e-pill:hover, .ribbon-btn:hover, .bench-nav-btn:hover { filter: brightness(1.04); }
+      .ctrl-btn:hover { box-shadow: inset 0 1px 0 var(--glass-spec), 0 0 0 1px var(--hud-glow), var(--shadow-key); }
+    }
+
+    /* ---- Edge index tabs & heating-coil handles: glass blades ---- */
+    .page-switch-pill, .coil-tab {
+      background: var(--glass-fill);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border-color: var(--glass-edge);
+      color: var(--color-ink-secondary);
+      box-shadow: inset 0 1px 0 var(--glass-spec), var(--shadow-key);
+    }
+    .page-switch-pill .ic { color: var(--hud-accent); filter: drop-shadow(0 0 3px var(--hud-glow)); }
+    .coil-tab.active, .coil-tab.active:active {
+      background: linear-gradient(180deg, #ff8a3d 0%, #ea580c 100%);
+      border-color: rgba(255, 170, 100, 0.9);
+      color: #fff;
+      box-shadow: 0 0 18px -2px rgba(255, 120, 40, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    /* ---- Bottom precision control deck ---- */
+    .electro-dock {
+      border-radius: 16px;
+      border: 1px solid var(--glass-edge);
+      border-top: 1px solid var(--glass-edge);
+      box-shadow: inset 0 1px 0 var(--glass-spec), var(--shadow-float);
+    }
+    .electro-dock::before {
+      content: "";
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      top: -1px;
+      height: 1.5px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent, var(--hud-accent), transparent);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+    .electro-lbl { font-size: 11.5px; letter-spacing: 0.6px; color: var(--color-ink-muted); }
+    .e-pill {
+      border-radius: 999px;
+      border: 1px solid var(--key-edge);
+      background: var(--key-fill);
+      color: var(--color-ink-secondary);
+      box-shadow: inset 0 1px 0 var(--glass-spec), 0 1px 2px rgba(15, 30, 60, 0.06);
+      transition: transform .14s cubic-bezier(.2, .8, .2, 1), background .22s ease, box-shadow .22s ease, color .22s ease, border-color .22s ease;
+    }
+    .e-pill:active { transform: scale(0.96); background: var(--press); }
+    .e-pill.active {
+      background: linear-gradient(180deg, #45a3ff 0%, #1d6fe0 100%);
+      border-color: rgba(29, 111, 224, 0.95);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px -3px rgba(29, 111, 224, 0.6);
+    }
+    html[data-theme="dark"] .e-pill.active {
+      background: linear-gradient(180deg, rgba(0, 229, 255, 0.30), rgba(59, 130, 246, 0.30));
+      border-color: rgba(0, 229, 255, 0.75);
+      color: #eafcff;
+      box-shadow: inset 0 1px 0 rgba(180, 245, 255, 0.3), 0 0 14px -2px rgba(0, 229, 255, 0.55);
+      text-shadow: 0 0 6px rgba(0, 229, 255, 0.55);
+    }
+    .e-pill.anode-active {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border: 1px dashed rgba(255, 220, 150, 0.95);
+      color: #1a0f00;
+      box-shadow: 0 0 14px -3px rgba(245, 158, 11, 0.7);
+    }
+    .e-pill.valve-open {
+      background: linear-gradient(180deg, #ff8a3d 0%, #ea580c 100%);
+      border-color: rgba(255, 170, 100, 0.9);
+      color: #fff;
+      box-shadow: 0 0 14px -3px rgba(234, 88, 12, 0.7);
+    }
+    .slider-val { font-family: var(--font-mono); color: var(--color-ch-signal); text-shadow: 0 0 8px var(--hud-glow); }
+
+    /* ---- CNC fader: graduated rail with luminous fill + machined cap ---- */
+    .e-slider, input[type="range"] {
+      --p: 50%;
+      background-image:
+        linear-gradient(90deg, var(--hud-accent-2) 0%, var(--hud-accent) var(--p), transparent var(--p)),
+        linear-gradient(var(--track-bg), var(--track-bg)),
+        repeating-linear-gradient(90deg, var(--tick-ink) 0 1px, transparent 1px 10%),
+        repeating-linear-gradient(90deg, var(--tick-ink) 0 1px, transparent 1px 2%);
+      background-size: 100% 3px, 100% 3px, calc(100% - 1px) 6px, calc(100% - 1px) 3px;
+      background-position: 0 50%, 0 50%, 0 100%, 0 100%;
+      background-repeat: no-repeat;
+      border-radius: 2px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      width: 16px;
+      height: 24px;
+      margin-top: 2px;
+      border-radius: 6px;
+      border: 1px solid var(--hud-accent);
+      background:
+        linear-gradient(90deg, transparent 6.5px, var(--hud-accent) 6.5px 8.5px, transparent 8.5px),
+        linear-gradient(180deg, #ffffff 0%, #e7eef8 48%, #c9d5e6 52%, #f4f7fb 100%);
+      box-shadow: 0 0 0 3px var(--hud-glow), 0 2px 6px rgba(10, 30, 70, 0.35), inset 0 1px 0 #fff;
+      transition: box-shadow .2s ease, transform .12s ease;
+    }
+    html[data-theme="dark"] input[type="range"]::-webkit-slider-thumb {
+      background:
+        linear-gradient(90deg, transparent 6.5px, var(--hud-accent) 6.5px 8.5px, transparent 8.5px),
+        linear-gradient(180deg, #3a4b66 0%, #1d2a40 48%, #111a2b 52%, #26354f 100%);
+      box-shadow: 0 0 0 3px var(--hud-glow), 0 0 12px rgba(0, 229, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.08); box-shadow: 0 0 0 5px var(--hud-glow), 0 0 16px var(--hud-glow); }
+    input[type="range"]::-moz-range-track { height: 3px; background: transparent; }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--hud-accent);
+      background: linear-gradient(180deg, #ffffff 0%, #e7eef8 48%, #c9d5e6 52%, #f4f7fb 100%);
+      box-shadow: 0 0 0 3px var(--hud-glow);
+    }
+
+    /* ---- Flagship workstation top rail with luminous active-bay light bar ---- */
+    .bench-nav-rail {
+      background: var(--glass-fill);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--glass-edge);
+      box-shadow: inset 0 -1px 0 var(--glass-spec), 0 6px 20px -12px rgba(10, 30, 70, 0.35);
+    }
+    .bench-nav-rail::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--hud-accent) 50%, transparent 100%);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .bench-nav-btn {
+      border-bottom-color: transparent;
+      border-radius: 7px 7px 0 0;
+      color: var(--color-ink-muted);
+      letter-spacing: 0.3px;
+      transition: color .25s ease, background .25s ease;
+    }
+    .bench-nav-btn .bn-idx { color: var(--color-ink-muted); opacity: 0.85; }
+    .bench-nav-btn::after {
+      content: "";
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+      background: linear-gradient(90deg, transparent, var(--hud-accent) 20%, var(--hud-accent-2) 80%, transparent);
+      box-shadow: 0 0 10px var(--hud-accent), 0 -2px 12px var(--hud-glow);
+      opacity: 0;
+      transform: scaleX(0.3);
+      transition: opacity .3s ease, transform .35s cubic-bezier(.2, .9, .2, 1);
+      pointer-events: none;
+    }
+    .bench-nav-btn.active {
+      color: var(--color-ch-signal);
+      border-bottom-color: transparent;
+      background: linear-gradient(180deg, transparent 0%, var(--accent-tint) 100%);
+      text-shadow: 0 0 10px var(--hud-glow);
+    }
+    .bench-nav-btn.active::after { opacity: 1; transform: scaleX(1); }
+    .bench-nav-btn.active .bn-idx { color: var(--color-ch-signal); opacity: 1; }
+    .bench-theme-btn {
+      border-radius: 999px;
+      border: 1px solid var(--key-edge);
+      background: var(--key-fill);
+      color: var(--color-ink);
+      box-shadow: inset 0 1px 0 var(--glass-spec), 0 0 0 1px transparent;
+      letter-spacing: 0.4px;
+      transition: box-shadow .25s ease, color .25s ease;
+    }
+    html[data-theme="dark"] .bench-theme-btn { color: var(--hud-accent); border-color: rgba(0, 229, 255, 0.45); box-shadow: 0 0 10px -2px var(--hud-glow); }
+
+    /* ---- Floating callouts, toasts, popovers ---- */
+    .inspect-tip, .toast {
+      background: rgba(7, 14, 28, 0.88);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 12px;
+      color: #e6f4ff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 10px 30px -8px rgba(0, 10, 30, 0.6), 0 0 18px -6px rgba(0, 229, 255, 0.5);
+    }
+    .inspect-sub { color: #a9c2e0; }
+    .air-panel { border-radius: 14px; }
+    .seal-tag, .reagent-card, .preset-card, .guide-btn-demo, .flame-act-btn, .flame-el-btn {
+      background: var(--key-fill);
+      border-color: var(--key-edge);
+      box-shadow: inset 0 1px 0 var(--glass-spec), 0 1px 2px rgba(15, 30, 60, 0.06);
+    }
+    .reagent-card, .preset-card { border-radius: 12px; transition: transform .14s ease, box-shadow .2s ease; }
+    .reagent-card:active, .preset-card:active { transform: scale(0.975); }
+    .guide-card { border-radius: 18px; }
+    .air-bar-bg { background: var(--track-bg); }
+    .ion-chip { border-radius: 999px; }
+    .flame-act-btn.active, .guide-btn-next { background: linear-gradient(180deg, #45a3ff, #1d6fe0); color: #fff; box-shadow: 0 4px 12px -3px rgba(29, 111, 224, 0.6); }
+    html[data-theme="dark"] .pt-cell { filter: saturate(0.7) brightness(0.92); }
+    html[data-theme="dark"] .pt-cat-alkali, html[data-theme="dark"] .pt-cat-alkaline, html[data-theme="dark"] .pt-cat-transition,
+    html[data-theme="dark"] .pt-cat-post, html[data-theme="dark"] .pt-cat-metalloid, html[data-theme="dark"] .pt-cat-nonmetal,
+    html[data-theme="dark"] .pt-cat-halogen, html[data-theme="dark"] .pt-cat-noble, html[data-theme="dark"] .pt-cat-actinide { background-color: rgba(20, 34, 56, 0.9); border-color: rgba(100, 160, 230, 0.28); color: var(--color-ink); }
+    .sheet-backdrop, .eln-backdrop, .guide-overlay { background: rgba(4, 10, 22, 0.42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+    .seg-btn.active, .eln-tab-btn.active { color: var(--color-ch-signal); box-shadow: inset 0 -2px 0 var(--color-ch-signal), 0 6px 14px -10px var(--hud-accent); }
+    .eln-action-btn { border-radius: 9px; background: var(--key-fill); border-color: var(--key-edge); }
+    .eln-action-btn.primary { background: linear-gradient(180deg, #45a3ff, #1d6fe0); border-color: #1d6fe0; color: #fff; box-shadow: 0 4px 12px -3px rgba(29, 111, 224, 0.55); }
+
+    /* ---- Chart cards: oscilloscope display bezel ---- */
+    .titration-plot-card { border-radius: 14px; }
+    .plot-canvas-wrap, html[data-theme="dark"] .plot-canvas-wrap {
+      border-radius: 9px;
+      border: 1px solid var(--glass-edge);
+      background: linear-gradient(180deg, #ffffff 0%, #f3f7fd 100%);
+      box-shadow: inset 0 1px 3px rgba(15, 40, 90, 0.10);
+    }
+    html[data-theme="dark"] .plot-canvas-wrap {
+      background: radial-gradient(120% 120% at 50% 0%, #0a1830 0%, #040912 80%);
+      border-color: rgba(0, 229, 255, 0.22);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 0, 0, 0.3);
+    }
+    .plot-ep-badge, .hplc-rs-chip { border-radius: 999px; }
+    .plot-cursor-readout { color: var(--color-ch-signal); }
+    .peak-table th { background: var(--accent-tint); color: var(--color-ch-signal); letter-spacing: 0.4px; }
+    .peak-table th, .peak-table td, .eln-lot-table th, .eln-lot-table td { border-color: var(--color-rule); }
+    .hplc-sdot.cur { box-shadow: 0 0 8px var(--hud-accent); }
+
+    /* ---- Motion primitives ---- */
+    @keyframes hudBreath { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
+    @keyframes hudPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
+
+    /* Low-end / narrow phones: keep glass cheaper, keep every pixel of layout */
+    @media (max-width: 344px) {
+      .temp-pill::after { top: 3px; right: 3px; width: 4px; height: 4px; }
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .electro-dock, .electro-eq-card, .equation-card, .titration-plot-card, .lab-ribbon, .air-panel, .sheet, .eln-sheet, .bench-nav-rail { background: var(--color-panel); }
+    }
   </style>
 </head>
 <body>
@@ -2065,7 +2611,7 @@
       <button class="bench-nav-btn" data-bench-idx="3" role="tab" aria-selected="false"><span class="bn-idx">4</span>核舱</button>
       <button class="bench-nav-btn" data-bench-idx="4" role="tab" aria-selected="false"><span class="bn-idx">5</span>色谱</button>
       <button class="bench-nav-btn" data-bench-idx="5" role="tab" aria-selected="false"><span class="bn-idx">6</span>综合</button>
-      <button class="bench-theme-btn" id="benchThemeBtn" title="切换日间理化实验台 / 低眩光暗室示波器模式">暗室</button>
+      <button class="bench-theme-btn" id="benchThemeBtn" title="切换至深空黑曜石遥测主题 (Dark Obsidian)">深空</button>
     </div>
   </nav>
 
@@ -3957,102 +4503,432 @@
         const dk = isDarkTheme();
         return {
           dark: dk,
-          ink: dk ? '#e6efec' : '#101715',
-          sub: dk ? '#a5b6b0' : '#46544f',
-          muted: dk ? '#7d918a' : '#6d7b75',
-          chartBg: dk ? '#0b1110' : '#ffffff',
-          chartGrid: dk ? '#1c2a26' : '#e4e8e6',
-          chartFrame: dk ? '#415852' : '#87968f',
-          panelBg: dk ? '#161f1d' : '#fafbfa',
-          sig: dk ? '#38bdf8' : '#0f5c8a',
-          deriv: dk ? '#f59e0b' : '#8a4b08',
-          blank: dk ? '#84cc16' : '#3f6212'
+          ink: dk ? '#e6f0ff' : '#0b1526',
+          sub: dk ? '#a3b5d1' : '#33435c',
+          muted: dk ? '#6f84a6' : '#5f6f86',
+          chartBg: dk ? '#050c18' : '#ffffff',
+          chartGrid: dk ? 'rgba(56, 189, 248, 0.12)' : 'rgba(29, 111, 224, 0.10)',
+          gridMinor: dk ? 'rgba(56, 189, 248, 0.22)' : 'rgba(51, 92, 150, 0.20)',
+          chartFrame: dk ? 'rgba(0, 229, 255, 0.34)' : 'rgba(80, 110, 155, 0.50)',
+          panelBg: dk ? '#0f1828' : '#f8fbff',
+          sig: dk ? '#00e5ff' : '#1d6fe0',
+          deriv: dk ? '#f59e0b' : '#d97706',
+          blank: dk ? '#10b981' : '#059669',
+          laser: dk ? '#3b82f6' : '#2563eb',
+          crimson: dk ? '#f43f5e' : '#e11d48',
+          accent: dk ? '#00e5ff' : '#0ea5e9',
+          readoutBg: dk ? 'rgba(3, 10, 22, 0.90)' : 'rgba(9, 18, 36, 0.88)',
+          readoutInk: '#eaf6ff',
+          glassRim: dk ? 'rgba(160, 230, 255, 0.85)' : 'rgba(255, 255, 255, 0.95)',
+          glassEdge: dk ? 'rgba(90, 200, 255, 0.55)' : 'rgba(70, 120, 185, 0.55)',
+          metalHi: dk ? '#5d6f8c' : '#f6f9fd',
+          metalMid: dk ? '#2a3850' : '#b9c6d8',
+          metalLo: dk ? '#0d1524' : '#6f7f98'
         };
+      }
+
+      // ---------- Next-Gen HUD canvas toolkit (shared by all charts & benches) ----------
+      function colorA(col, a) {
+        if (typeof col !== 'string') return col;
+        let m = col.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if (m) {
+          let h = m[1];
+          if (h.length === 3) h = h.split('').map(ch => ch + ch).join('');
+          const n = parseInt(h, 16);
+          return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+        }
+        m = col.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+        if (m) return `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${a})`;
+        return col;
+      }
+
+      function hudRoundRect(c, x, y, w, h, r) {
+        const rr = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.lineTo(x + w - rr, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + rr);
+        c.lineTo(x + w, y + h - rr);
+        c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        c.lineTo(x + rr, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - rr);
+        c.lineTo(x, y + rr);
+        c.quadraticCurveTo(x, y, x + rr, y);
+        c.closePath();
+      }
+
+      // Digital-oscilloscope display: phosphor background + sub-division dot lattice + centre tick axes
+      function scopeBackdrop(c, x, y, w, h, th, opts = {}) {
+        if (w < 8 || h < 8) return;
+        const cols = opts.cols || 10, rows = opts.rows || 8;
+        c.save();
+        const bg = c.createLinearGradient(0, y, 0, y + h);
+        if (th.dark) {
+          bg.addColorStop(0, 'rgba(9, 22, 44, 0.94)');
+          bg.addColorStop(1, 'rgba(3, 8, 18, 0.97)');
+        } else {
+          bg.addColorStop(0, 'rgba(255, 255, 255, 0.97)');
+          bg.addColorStop(1, 'rgba(238, 244, 252, 0.97)');
+        }
+        c.fillStyle = bg;
+        c.fillRect(x, y, w, h);
+        if (opts.vignette !== false && th.dark) {
+          const vg = c.createRadialGradient(x + w * 0.5, y + h * 0.45, Math.min(w, h) * 0.1, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.75);
+          vg.addColorStop(0, 'rgba(0, 229, 255, 0.05)');
+          vg.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+          c.fillStyle = vg;
+          c.fillRect(x, y, w, h);
+        }
+        // Sub-division dot lattice (5 per division)
+        c.fillStyle = th.gridMinor;
+        const sx = w / (cols * 5), sy = h / (rows * 5);
+        if (sx > 3 && sy > 3) {
+          for (let i = 1; i < cols; i++) {
+            const gx = x + (w * i) / cols;
+            for (let j = 1; j < rows * 5; j++) c.fillRect(gx - 0.5, y + j * sy - 0.5, 1, 1);
+          }
+          for (let j = 1; j < rows; j++) {
+            const gy = y + (h * j) / rows;
+            for (let i = 1; i < cols * 5; i++) c.fillRect(x + i * sx - 0.5, gy - 0.5, 1, 1);
+          }
+        }
+        // Centre graticule with fine ticks
+        c.strokeStyle = th.chartGrid;
+        c.lineWidth = 1;
+        const cx = Math.round(x + w * 0.5) + 0.5, cy = Math.round(y + h * 0.5) + 0.5;
+        c.beginPath();
+        c.moveTo(cx, y); c.lineTo(cx, y + h);
+        c.moveTo(x, cy); c.lineTo(x + w, cy);
+        for (let i = 1; i < cols * 5; i++) { const tx = x + i * sx; c.moveTo(tx, cy - 2); c.lineTo(tx, cy + 2); }
+        for (let j = 1; j < rows * 5; j++) { const ty = y + j * sy; c.moveTo(cx - 2, ty); c.lineTo(cx + 2, ty); }
+        c.stroke();
+        c.restore();
+      }
+
+      // Signal trace: vertical area-under-curve gradient + optical glow halo + razor core line
+      function scopeTrace(c, pts, color, baseY, opts = {}) {
+        if (!pts || pts.length < 2) return;
+        const dk = isDarkTheme();
+        const width = opts.width || 2;
+        c.save();
+        if (opts.clip) { c.beginPath(); c.rect(opts.clip[0], opts.clip[1], opts.clip[2], opts.clip[3]); c.clip(); }
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+        if (opts.area !== false) {
+          let top = Infinity;
+          for (const p of pts) if (p[1] < top) top = p[1];
+          const ag = c.createLinearGradient(0, Math.min(top, baseY - 1), 0, baseY);
+          ag.addColorStop(0, colorA(color, opts.areaAlpha != null ? opts.areaAlpha : (dk ? 0.34 : 0.24)));
+          ag.addColorStop(0.65, colorA(color, dk ? 0.08 : 0.06));
+          ag.addColorStop(1, colorA(color, 0));
+          c.beginPath();
+          c.moveTo(pts[0][0], baseY);
+          for (const p of pts) c.lineTo(p[0], p[1]);
+          c.lineTo(pts[pts.length - 1][0], baseY);
+          c.closePath();
+          c.fillStyle = ag;
+          c.fill();
+        }
+        const tracePath = () => {
+          c.beginPath();
+          c.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+        };
+        if (opts.dash) c.setLineDash(opts.dash);
+        if (opts.glow !== false) {
+          tracePath();
+          c.strokeStyle = colorA(color, dk ? 0.20 : 0.13);
+          c.lineWidth = width + (dk ? 6 : 4.5);
+          c.stroke();
+          tracePath();
+          c.strokeStyle = colorA(color, dk ? 0.38 : 0.24);
+          c.lineWidth = width + 2.2;
+          c.stroke();
+        }
+        tracePath();
+        c.strokeStyle = color;
+        c.lineWidth = width;
+        c.stroke();
+        if (dk && opts.core !== false && !opts.dash) {
+          tracePath();
+          c.strokeStyle = 'rgba(235, 252, 255, 0.55)';
+          c.lineWidth = Math.max(0.6, width * 0.35);
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      // Interactive cursor: dashed crosshair + reticle target ring + halo
+      function scopeReticle(c, x, y, color, th, rect, opts = {}) {
+        c.save();
+        c.strokeStyle = colorA(th.ink, th.dark ? 0.42 : 0.38);
+        c.lineWidth = 0.9;
+        c.setLineDash([3, 3]);
+        c.beginPath();
+        c.moveTo(Math.round(x) + 0.5, rect.y0); c.lineTo(Math.round(x) + 0.5, rect.y1);
+        if (opts.horiz !== false && y != null) { c.moveTo(rect.x0, Math.round(y) + 0.5); c.lineTo(rect.x1, Math.round(y) + 0.5); }
+        c.stroke();
+        c.setLineDash([]);
+        if (y != null && isFinite(y)) {
+          const halo = c.createRadialGradient(x, y, 0, x, y, 13);
+          halo.addColorStop(0, colorA(color, 0.38));
+          halo.addColorStop(1, colorA(color, 0));
+          c.fillStyle = halo;
+          c.beginPath(); c.arc(x, y, 13, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = color;
+          c.lineWidth = 1.4;
+          c.beginPath(); c.arc(x, y, 6.2, 0, Math.PI * 2); c.stroke();
+          c.beginPath();
+          c.moveTo(x - 11, y); c.lineTo(x - 8, y);
+          c.moveTo(x + 8, y); c.lineTo(x + 11, y);
+          c.moveTo(x, y - 11); c.lineTo(x, y - 8);
+          c.moveTo(x, y + 8); c.lineTo(x, y + 11);
+          c.stroke();
+          c.fillStyle = th.dark ? '#ffffff' : color;
+          c.beginPath(); c.arc(x, y, 1.9, 0, Math.PI * 2); c.fill();
+        }
+        c.restore();
+      }
+
+      // High-contrast floating readout tag that flips to stay inside the plot rect
+      function scopeReadout(c, x, y, lines, th, rect, color) {
+        if (!lines || !lines.length) return;
+        c.save();
+        c.font = '600 9.5px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
+        let tw = 0;
+        for (const ln of lines) tw = Math.max(tw, c.measureText(ln).width);
+        const bw = Math.ceil(tw) + 14, bh = lines.length * 12 + 7;
+        let bx = x + 13;
+        if (bx + bw > rect.x1 - 2) bx = x - 13 - bw;
+        bx = Math.max(rect.x0 + 2, Math.min(rect.x1 - bw - 2, bx));
+        let by = (y != null ? y : rect.y0 + 4) - bh - 9;
+        if (by < rect.y0 + 2) by = (y != null ? y : rect.y0) + 9;
+        by = Math.max(rect.y0 + 2, Math.min(rect.y1 - bh - 2, by));
+        hudRoundRect(c, bx, by, bw, bh, 4);
+        c.fillStyle = th.readoutBg;
+        c.fill();
+        c.strokeStyle = colorA(color, 0.75);
+        c.lineWidth = 1;
+        c.stroke();
+        c.fillStyle = color;
+        c.fillRect(bx, by + 3, 2, bh - 6);
+        c.fillStyle = th.readoutInk;
+        c.textAlign = 'left';
+        c.textBaseline = 'top';
+        lines.forEach((ln, i) => c.fillText(ln, bx + 7, by + 4 + i * 12));
+        c.restore();
+      }
+
+      // Quartz-glass Fresnel rim: luminous edge on a vessel outline path (call after building path)
+      function hudGlassRim(c, buildPath, th, opts = {}) {
+        c.save();
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+        buildPath();
+        c.strokeStyle = colorA(th.accent, th.dark ? 0.16 : 0.10);
+        c.lineWidth = (opts.width || 2) + 5;
+        c.stroke();
+        buildPath();
+        c.strokeStyle = th.glassEdge;
+        c.lineWidth = (opts.width || 2) + 0.4;
+        c.stroke();
+        buildPath();
+        c.strokeStyle = th.glassRim;
+        c.lineWidth = Math.max(0.7, (opts.width || 2) * 0.42);
+        c.stroke();
+        c.restore();
+      }
+
+      // Brushed titanium / anodized aluminium slab (vertical = column, else horizontal bar)
+      function hudBrushedMetal(c, x, y, w, h, th, opts = {}) {
+        if (w <= 0 || h <= 0) return;
+        const vertical = !!opts.vertical;
+        c.save();
+        const g = vertical ? c.createLinearGradient(x, 0, x + w, 0) : c.createLinearGradient(0, y, 0, y + h);
+        g.addColorStop(0, th.metalLo);
+        g.addColorStop(0.22, th.metalHi);
+        g.addColorStop(0.5, th.metalMid);
+        g.addColorStop(0.78, th.metalHi);
+        g.addColorStop(1, th.metalLo);
+        c.fillStyle = g;
+        if (opts.radius) { hudRoundRect(c, x, y, w, h, opts.radius); c.fill(); }
+        else c.fillRect(x, y, w, h);
+        // micro brushed streaks
+        c.globalAlpha = th.dark ? 0.10 : 0.16;
+        c.strokeStyle = th.dark ? '#9fb6d8' : '#ffffff';
+        c.lineWidth = 0.5;
+        c.beginPath();
+        if (vertical) {
+          for (let i = 1; i < w; i += 1.7) { const o = Math.sin(i * 12.9898) * 0.5 + 0.5; if (o > 0.55) { c.moveTo(x + i, y); c.lineTo(x + i, y + h); } }
+        } else {
+          for (let j = 1; j < h; j += 1.7) { const o = Math.sin(j * 12.9898) * 0.5 + 0.5; if (o > 0.55) { c.moveTo(x, y + j); c.lineTo(x + w, y + j); } }
+        }
+        c.stroke();
+        c.globalAlpha = 1;
+        if (opts.accent) {
+          c.fillStyle = colorA(th.accent, th.dark ? 0.85 : 0.65);
+          if (vertical) c.fillRect(x + w * 0.5 - 0.5, y + 3, 1, Math.max(0, h - 6));
+          else c.fillRect(x + 3, y + h * 0.5 - 0.5, Math.max(0, w - 6), 1);
+        }
+        c.strokeStyle = th.dark ? 'rgba(140, 190, 255, 0.28)' : 'rgba(60, 80, 110, 0.45)';
+        c.lineWidth = 0.8;
+        if (opts.radius) { hudRoundRect(c, x + 0.4, y + 0.4, w - 0.8, h - 0.8, opts.radius); c.stroke(); }
+        else c.strokeRect(x + 0.4, y + 0.4, w - 0.8, h - 0.8);
+        c.restore();
+      }
+
+      // Collimated laser / photon beam with soft bloom
+      function hudGlowBeam(c, x1, y1, x2, y2, color, width, alpha = 1) {
+        c.save();
+        c.lineCap = 'round';
+        c.globalAlpha = alpha;
+        c.strokeStyle = colorA(color, 0.16);
+        c.lineWidth = width * 4.2;
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        c.strokeStyle = colorA(color, 0.45);
+        c.lineWidth = width * 1.9;
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        c.strokeStyle = color;
+        c.lineWidth = width;
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        c.lineWidth = Math.max(0.5, width * 0.32);
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        c.restore();
+      }
+
+      // Infra-red heat field halo (elliptical, additive feel)
+      function hudHeatHalo(c, cx, cy, rx, ry, intensity) {
+        if (intensity <= 0.01) return;
+        c.save();
+        c.translate(cx, cy);
+        c.scale(1, ry / Math.max(1, rx));
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+        g.addColorStop(0, `rgba(255, 120, 40, ${0.38 * intensity})`);
+        g.addColorStop(0.45, `rgba(255, 70, 30, ${0.16 * intensity})`);
+        g.addColorStop(1, 'rgba(255, 40, 20, 0)');
+        c.fillStyle = g;
+        c.beginPath(); c.arc(0, 0, rx, 0, Math.PI * 2); c.fill();
+        c.restore();
       }
 
       // Crisp optical DAQ viewport reticles + calibrated micro-scale + telemetry stamp
       function drawStemViewportHUD(c, w, topY, botY, tagText) {
         if (!c || botY - topY < 90) return;
         const dk = isDarkTheme();
+        const acc = dk ? '0, 229, 255' : '14, 120, 220';
         const xL = 8, xR = w - 8;
         const yT = Math.round(topY) + 3, yB = Math.round(botY) - 3;
-        const arm = 8;
+        const arm = 11;
         c.save();
-        c.strokeStyle = dk ? 'rgba(148, 179, 169, 0.42)' : 'rgba(70, 84, 79, 0.38)';
-        c.lineWidth = 1;
-        c.beginPath();
-        // Top-left & Top-right reticles
-        c.moveTo(xL, yT + arm); c.lineTo(xL, yT); c.lineTo(xL + arm, yT);
-        c.moveTo(xR - arm, yT); c.lineTo(xR, yT); c.lineTo(xR, yT + arm);
-        // Bottom-left & Bottom-right reticles
-        c.moveTo(xL, yB - arm); c.lineTo(xL, yB); c.lineTo(xL + arm, yB);
-        c.moveTo(xR - arm, yB); c.lineTo(xR, yB); c.lineTo(xR, yB - arm);
-        c.stroke();
+        c.lineCap = 'round';
+        const bracket = () => {
+          c.beginPath();
+          c.moveTo(xL, yT + arm); c.lineTo(xL, yT); c.lineTo(xL + arm, yT);
+          c.moveTo(xR - arm, yT); c.lineTo(xR, yT); c.lineTo(xR, yT + arm);
+          c.moveTo(xL, yB - arm); c.lineTo(xL, yB); c.lineTo(xL + arm, yB);
+          c.moveTo(xR - arm, yB); c.lineTo(xR, yB); c.lineTo(xR, yB - arm);
+        };
+        c.strokeStyle = `rgba(${acc}, ${dk ? 0.16 : 0.10})`;
+        c.lineWidth = 4;
+        bracket(); c.stroke();
+        c.strokeStyle = `rgba(${acc}, ${dk ? 0.75 : 0.6})`;
+        c.lineWidth = 1.3;
+        bracket(); c.stroke();
 
-        // Subtle right-edge optical vernier ticks (every 16 px)
-        c.strokeStyle = dk ? 'rgba(148, 179, 169, 0.20)' : 'rgba(70, 84, 79, 0.18)';
+        // Right-edge optical vernier ticks (every 16 px)
+        c.strokeStyle = `rgba(${acc}, ${dk ? 0.28 : 0.22})`;
+        c.lineWidth = 1;
         c.beginPath();
         for (let ty = yT + 18; ty < yB - 16; ty += 16) {
           const major = ((ty - yT) % 48) < 16;
           c.moveTo(xR, ty);
-          c.lineTo(xR - (major ? 5.5 : 3), ty);
+          c.lineTo(xR - (major ? 6 : 3), ty);
         }
         c.stroke();
 
         if (tagText) {
-          c.font = '600 9px "JetBrains Mono", ui-monospace, monospace';
-          c.fillStyle = dk ? 'rgba(165, 182, 176, 0.68)' : 'rgba(70, 84, 79, 0.66)';
+          c.font = '600 9px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
           c.textAlign = 'right';
           c.textBaseline = 'top';
+          const tw = c.measureText(tagText).width;
+          const blink = 0.55 + 0.45 * Math.sin(performance.now() * 0.004);
+          c.fillStyle = `rgba(${dk ? '16, 240, 160' : '5, 150, 105'}, ${blink.toFixed(2)})`;
+          c.beginPath(); c.arc(xR - 10 - tw, yT + 7.5, 2.2, 0, Math.PI * 2); c.fill();
+          c.fillStyle = `rgba(${acc}, ${dk ? 0.85 : 0.72})`;
           c.fillText(tagText, xR - 4, yT + 3);
         }
         c.restore();
       }
 
-      // Realistic 3D Phenolic-Resin Physical Chemistry Lab Benchtop (耐酸碱实心理化板实验台面)
+      // CNC anodized-aluminium optical bench deck with LED light-strip (replaces phenolic resin slab)
       function drawLabBenchSurface(c, x1, x2, benchY, depthH) {
         const dk = isDarkTheme();
         const h = Math.max(10, depthH || 18);
         c.save();
-        // Top perspective deck (receding back-to-front)
+        // Top perspective deck
         const deckH = Math.min(8, h * 0.44);
         const dg = c.createLinearGradient(0, benchY - deckH, 0, benchY);
         if (dk) {
-          dg.addColorStop(0, 'rgba(24, 34, 32, 0.55)');
-          dg.addColorStop(1, '#1f2d2a');
+          dg.addColorStop(0, 'rgba(20, 34, 56, 0.0)');
+          dg.addColorStop(1, 'rgba(28, 46, 74, 0.85)');
         } else {
-          dg.addColorStop(0, 'rgba(206, 215, 211, 0.55)');
-          dg.addColorStop(1, '#b8c4bf');
+          dg.addColorStop(0, 'rgba(214, 226, 242, 0.0)');
+          dg.addColorStop(1, 'rgba(196, 210, 230, 0.95)');
         }
         c.fillStyle = dg;
         c.fillRect(x1, benchY - deckH, x2 - x1, deckH);
 
-        // Crisp 1.2px specular bullnose front chamfer highlight
-        c.fillStyle = dk ? 'rgba(226, 240, 235, 0.24)' : 'rgba(255, 255, 255, 0.85)';
-        c.fillRect(x1, benchY, x2 - x1, 1.4);
-
-        // Solid phenolic resin slab thickness (matte charcoal/slate edge)
+        // Brushed anodized slab
         const slabH = Math.max(6, h - deckH);
-        const sg = c.createLinearGradient(0, benchY + 1.4, 0, benchY + 1.4 + slabH);
+        const sg = c.createLinearGradient(0, benchY, 0, benchY + 1.4 + slabH);
         if (dk) {
-          sg.addColorStop(0, '#182320');
-          sg.addColorStop(1, '#0c1211');
+          sg.addColorStop(0, '#26364f');
+          sg.addColorStop(0.18, '#162236');
+          sg.addColorStop(1, '#070d18');
         } else {
-          sg.addColorStop(0, '#5a6863');
-          sg.addColorStop(0.55, '#424e4a');
-          sg.addColorStop(1, '#2c3532');
+          sg.addColorStop(0, '#eef3fa');
+          sg.addColorStop(0.16, '#b7c4d6');
+          sg.addColorStop(0.6, '#8f9db2');
+          sg.addColorStop(1, '#66748a');
         }
         c.fillStyle = sg;
-        c.fillRect(x1, benchY + 1.4, x2 - x1, slabH);
+        c.fillRect(x1, benchY, x2 - x1, slabH + 1.4);
+        c.globalAlpha = dk ? 0.10 : 0.18;
+        c.strokeStyle = dk ? '#a9c4ea' : '#ffffff';
+        c.lineWidth = 0.5;
+        c.beginPath();
+        for (let j = 3; j < slabH; j += 1.6) {
+          if (Math.sin(j * 7.31) > 0.1) { c.moveTo(x1, benchY + j); c.lineTo(x2, benchY + j); }
+        }
+        c.stroke();
+        c.globalAlpha = 1;
 
-        // Subtle millimeter scale rule engraved along front bullnose edge
-        c.strokeStyle = dk ? 'rgba(165, 182, 176, 0.20)' : 'rgba(255, 255, 255, 0.26)';
+        // Specular chamfer + luminous LED strip
+        c.fillStyle = dk ? 'rgba(200, 230, 255, 0.30)' : 'rgba(255, 255, 255, 0.95)';
+        c.fillRect(x1, benchY, x2 - x1, 1);
+        const led = c.createLinearGradient(x1, 0, x2, 0);
+        const lc = dk ? '0, 229, 255' : '14, 165, 233';
+        led.addColorStop(0, `rgba(${lc}, 0)`);
+        led.addColorStop(0.5, `rgba(${lc}, ${dk ? 0.85 : 0.55})`);
+        led.addColorStop(1, `rgba(${lc}, 0)`);
+        c.fillStyle = led;
+        c.fillRect(x1, benchY + 1.4, x2 - x1, 1.2);
+        if (dk) {
+          c.fillStyle = led;
+          c.globalAlpha = 0.25;
+          c.fillRect(x1, benchY - 1.5, x2 - x1, 5);
+          c.globalAlpha = 1;
+        }
+
+        // Laser-etched millimetre scale along the front edge
+        c.strokeStyle = dk ? 'rgba(0, 229, 255, 0.22)' : 'rgba(255, 255, 255, 0.45)';
         c.lineWidth = 0.8;
         c.beginPath();
         for (let tx = x1 + 12; tx < x2 - 10; tx += 12) {
           const tall = ((Math.round(tx - x1)) % 60) === 12;
-          c.moveTo(tx, benchY + 1.8);
-          c.lineTo(tx, benchY + (tall ? 5.8 : 3.8));
+          c.moveTo(tx, benchY + 3);
+          c.lineTo(tx, benchY + (tall ? 7 : 5));
         }
         c.stroke();
         c.restore();
@@ -9355,17 +10231,26 @@
       });
 
       const benchThemeBtn = document.getElementById('benchThemeBtn');
-      function applyBenchTheme(mode) {
+      let themeXfadeTimer = null;
+      function applyBenchTheme(mode, animate = false) {
         const dark = mode === 'dark';
-        if (dark) {
-          document.documentElement.dataset.theme = 'dark';
-        } else {
-          delete document.documentElement.dataset.theme;
+        const rootEl = document.documentElement;
+        if (animate) {
+          rootEl.classList.add('theme-xfade');
+          clearTimeout(themeXfadeTimer);
+          themeXfadeTimer = setTimeout(() => rootEl.classList.remove('theme-xfade'), 460);
         }
+        if (dark) {
+          rootEl.dataset.theme = 'dark';
+        } else {
+          delete rootEl.dataset.theme;
+        }
+        try { localStorage.setItem('beaker_hud_theme_v5', dark ? 'dark' : 'light'); } catch (_) {}
         const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', dark ? '#0e1413' : '#edf1ef');
+        if (metaTheme) metaTheme.setAttribute('content', dark ? '#060a12' : '#eef3fa');
         if (benchThemeBtn) {
-          benchThemeBtn.textContent = dark ? '日间' : '暗室';
+          benchThemeBtn.textContent = dark ? '钛白' : '深空';
+          benchThemeBtn.title = dark ? '切换至冷白钛金光学主题 (Light Titanium)' : '切换至深空黑曜石遥测主题 (Dark Obsidian)';
           benchThemeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
         }
         if (window.BeakerThermogram) window.BeakerThermogram.render();
@@ -9375,9 +10260,30 @@
       }
       if (benchThemeBtn) {
         benchThemeBtn.addEventListener('click', () => {
-          applyBenchTheme(isDarkTheme() ? 'light' : 'dark');
+          applyBenchTheme(isDarkTheme() ? 'light' : 'dark', true);
         });
       }
+      try {
+        const savedTheme = localStorage.getItem('beaker_hud_theme_v5');
+        if (savedTheme === 'dark') applyBenchTheme('dark');
+      } catch (_) {}
+
+      // CNC fader luminous fill: mirror every range input's value into --p
+      function syncRangeFill(el) {
+        const min = parseFloat(el.min) || 0;
+        const max = parseFloat(el.max);
+        const span = (isNaN(max) ? 100 : max) - min;
+        const pct = span > 0 ? ((parseFloat(el.value) - min) / span) * 100 : 0;
+        el.style.setProperty('--p', Math.max(0, Math.min(100, pct)).toFixed(1) + '%');
+      }
+      function syncAllRangeFills() {
+        document.querySelectorAll('input[type="range"]').forEach(syncRangeFill);
+      }
+      document.addEventListener('input', (e) => {
+        if (e.target && e.target.matches && e.target.matches('input[type="range"]')) syncRangeFill(e.target);
+      }, true);
+      syncAllRangeFills();
+      setInterval(syncAllRangeFills, 600);
 
       document.getElementById('toApparatusBtn').addEventListener('click', () => goToPage(1));
       document.getElementById('appToBeakerBtn').addEventListener('click', () => goToPage(0));
